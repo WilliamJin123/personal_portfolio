@@ -61,6 +61,8 @@ agent dev.williamjin.internships-poll poll.sh internships-poll '<key>StartCalend
 # Three apply workers, sharded by posting key (APPLY_SHARD), each with its own lock and browser profiles.
 for k in 0 1 2; do
   printf '#!/usr/bin/env bash\ncd "%s" && APPLY_SHARD=%s/3 APPLY_PER_RUN=${APPLY_PER_RUN:-10} exec ./watchdog.sh "$HOME/Library/Logs/internships-apply-%s.log" node apply.mjs\n' "$dest" "$k" "$k" > "$dest/apply-$k.sh"; chmod +x "$dest/apply-$k.sh"
+  # paused (apply-toggle.sh off): leave the agent off
+  if [ -f "$state/apply.paused" ]; then echo "apply-$k paused; ./apply-toggle.sh on to start"; continue; fi
   agent dev.williamjin.internships-apply-$k apply-$k.sh internships-apply-$k '<key>KeepAlive</key><true/><key>ThrottleInterval</key><integer>30</integer>'
 done
 # prepare: its own loop (no browser for most rows).
