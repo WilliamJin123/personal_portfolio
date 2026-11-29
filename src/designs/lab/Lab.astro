@@ -1,0 +1,186 @@
+---
+// b25 abstract layout lab: one shell (header, hero, work history, about, contact as bars), 7 catalog layouts; real titles + media shapes, static night still
+import './lab.css';
+import { getImage } from 'astro:assets';
+import split from '../b6/film/split.jpg';
+import { LABS } from './nav';
+interface Props { v: 'stack' | 'split' | 'deck' | 'rail' | 'index' | 'bento' | 'depth' | 'dutch' | 'spread' | 'orbit' | 'collage' }
+const { v } = Astro.props;
+const bg = await getImage({ src: split, width: 1920, format: 'webp', quality: 70 });
+const L = LABS;
+// b27: expressive set gets the tiered entrances (html.tr)
+const TR = ['dutch', 'spread', 'orbit', 'collage'].includes(v);
+// heading split into masked words for the rise
+const H = (t: string) => t.split(' ').map((w, k) => `<span class="w" style="--k:${k}"><span>${w}</span></span>`).join(' ');
+// spread: 12 tiles in 4 columns; first 5 are the projects, the rest extra shots
+const SG = [[0, 7], [5, 4], [1, 5], [6, 3], [2, 6], [7, 4], [3, 4], [8, 6], [9, 3], [4, 5], [10, 4], [11, 3]];
+const XM = ['video', 'diagram', 'phones', 'video', 'diagram', 'video', 'phones'];
+const XH = [210, 160, 14, 280, 40, 230, 120];
+const DR = [-4, 3, -2.5, 4.5, -3];
+const CR = ['0.82', '1.18', '0.94', '1.1', '0.88'];
+// m: media shape (phones = 3 portrait shots, video 16:9, diagram 4:3, hold = placeholder plate)
+const items = [
+  { t: 'Backtrack', k: 'iOS app', y: '2026', m: 'phones', h: 14 },
+  { t: 'Stitch', k: 'Agent', y: '2026', m: 'video', h: 200 },
+  { t: 'Batch', k: 'Tool', y: '2025', m: 'diagram', h: 160 },
+  { t: 'Solana Swift SDK', k: 'SDK', y: '2024', m: 'hold', h: 270 },
+  { t: 'autobrowse', k: 'Agent', y: '2026', m: 'hold', h: 32 },
+];
+const W = (a: number[]) => a.map((w) => `<i class="b" style="width:${w}%"></i>`).join('');
+---
+<html lang="en" class:list={["js", { tr: TR }]} data-v={v}>
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Layout lab · {v}</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400..650&display=swap" rel="stylesheet" />
+  <script is:inline>if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('rm');</script>
+</head>
+<body>
+  <div class="bg" style={`background-image:url(${bg.src})`} aria-hidden="true"></div>
+  <header class="hd">
+    <span class="hd-n"><i class="b" style="width:92px"></i></span>
+    <nav><a href="#hist">Work history</a><a href="#cat">Catalog</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
+  </header>
+
+  <section class="hero">
+    <div class="nm"><i class="b"></i><i class="b"></i></div>
+    <div class="sub" set:html={W([46])} />
+    <div class="lk" set:html={W([8, 10, 22])} />
+  </section>
+
+  <section class="sec" id="hist">
+    <p class="meta">01 — Experience</p><h2 set:html={H('Work history')} />
+    <ol class="rows">{[0, 1, 2, 3, 4].map((i) => <li set:html={W([28 - i * 2, 34 - i * 3, 14])} />)}</ol>
+  </section>
+
+  <section class="sec cat" id="cat" data-v={v}>
+    <p class="meta">02 — Projects</p><h2 set:html={H('Catalog')} />
+
+    {v === 'stack' && (
+      <ol class="st">{items.map((it, i) => (
+        <li class="gl st-c">
+          <div class={`m m-${it.m}`} style={`--h:${it.h}`}>{it.m === 'phones' && <><b></b><b></b><b></b></>}{it.m === 'diagram' && <><b></b><b></b><b></b><b></b></>}</div>
+          <div class="tx"><p class="meta">{String(i + 1).padStart(2, '0')} — {it.k} — {it.y}</p><h3>{it.t}</h3><div set:html={W([92, 70])} /><ul set:html={W([80, 66, 72]).replaceAll('<i', '<li><i').replaceAll('</i>', '</i></li>')} /></div>
+        </li>
+      ))}</ol>
+    )}
+
+    {v === 'split' && (
+      <div class="sp">
+        <ol class="sp-l">{items.map((it, i) => (
+          <li class="sp-r" data-i={i}>
+            <p class="meta">{String(i + 1).padStart(2, '0')} — {it.k}</p><h3>{it.t}</h3><div class="sp-s" set:html={W([72, 54])} />
+            <div class={`m sp-in m-${it.m}`} style={`--h:${it.h}`}>{it.m === 'phones' && <><b></b><b></b><b></b></>}{it.m === 'diagram' && <><b></b><b></b><b></b><b></b></>}</div>
+          </li>
+        ))}</ol>
+        <div class="sp-p gl" aria-hidden="true">{items.map((it, i) => (
+          <div class="sp-v" data-i={i}>
+            <div class={`m m-${it.m}`} style={`--h:${it.h}`}>{it.m === 'phones' && <><b></b><b></b><b></b></>}{it.m === 'diagram' && <><b></b><b></b><b></b><b></b></>}</div>
+            <div set:html={W([86, 64, 74])} />
+          </div>
+        ))}</div>
+      </div>
+    )}
+
+    {v === 'deck' && (
+      <ol class="dk">{items.map((it, i) => (
+        <li class="gl dk-c" style={`--i:${i}`}>
+          <div class={`m m-${it.m}`} style={`--h:${it.h}`}>{it.m === 'phones' && <><b></b><b></b><b></b></>}{it.m === 'diagram' && <><b></b><b></b><b></b><b></b></>}</div>
+          <div class="tx"><p class="meta">{String(i + 1).padStart(2, '0')} — {it.k} — {it.y}</p><h3>{it.t}</h3><div set:html={W([92, 70, 80])} /></div>
+        </li>
+      ))}</ol>
+    )}
+
+    {v === 'rail' && (
+      <div class="rl"><div class="rl-s"><ol class="rl-t">{items.map((it, i) => (
+        <li class="gl rl-c">
+          <div class={`m m-${it.m}`} style={`--h:${it.h}`}>{it.m === 'phones' && <><b></b><b></b><b></b></>}{it.m === 'diagram' && <><b></b><b></b><b></b><b></b></>}</div>
+          <p class="meta">{String(i + 1).padStart(2, '0')} — {it.k} — {it.y}</p><h3>{it.t}</h3><div set:html={W([86, 60])} />
+        </li>
+      ))}</ol><div class="rl-bar" aria-hidden="true"><i></i></div></div></div>
+    )}
+
+    {v === 'index' && (
+      <ol class="ix">{items.map((it, i) => (
+        <li class:list={['ix-r', { on: i === 0 }]}>
+          <button class="ix-h" aria-expanded={i === 0 ? 'true' : 'false'}><span class="ix-n">{String(i + 1).padStart(2, '0')}</span><span class="ix-t">{it.t}</span><span class="ix-k">{it.k}</span><span class="ix-y">{it.y}</span></button>
+          <div class="ix-p"><div><div class="ix-b">
+            <div class={`m m-${it.m}`} style={`--h:${it.h}`}>{it.m === 'phones' && <><b></b><b></b><b></b></>}{it.m === 'diagram' && <><b></b><b></b><b></b><b></b></>}</div>
+            <div set:html={W([90, 72, 80, 50])} />
+          </div></div></div>
+        </li>
+      ))}</ol>
+    )}
+
+    {v === 'bento' && (
+      <ol class="bn">{items.map((it, i) => (
+        <li class={`gl bn-c bn-${i}`}>
+          <div class={`m m-${it.m}`} style={`--h:${it.h}`}>{it.m === 'phones' && <><b></b><b></b><b></b></>}{it.m === 'diagram' && <><b></b><b></b><b></b><b></b></>}</div>
+          <div class="bn-x"><p class="meta">{String(i + 1).padStart(2, '0')} — {it.k}</p><h3>{it.t}</h3></div>
+        </li>
+      ))}</ol>
+    )}
+
+    {v === 'depth' && (
+      <div class="dp"><div class="dp-s">{items.map((it, i) => (
+        <div class="gl dp-c" data-i={i}>
+          <div class={`m m-${it.m}`} style={`--h:${it.h}`}>{it.m === 'phones' && <><b></b><b></b><b></b></>}{it.m === 'diagram' && <><b></b><b></b><b></b><b></b></>}</div>
+          <div class="tx"><p class="meta">{String(i + 1).padStart(2, '0')} — {it.k} — {it.y}</p><h3>{it.t}</h3><div set:html={W([90, 66])} /></div>
+        </div>
+      ))}</div></div>
+    )}
+
+    {v === 'dutch' && (
+      <div class="du"><div class="du-s"><div class="du-p">
+        <ol class="du-bk" aria-hidden="true">{[0, 1, 2, 3, 4, 5, 6, 7].map((k) => <li class={`m m-${XM[k % 7]}`} style={`--h:${XH[k % 7]}`}>{XM[k % 7] === 'phones' && <><b></b><b></b><b></b></>}</li>)}</ol>
+        <ol class="du-t">{items.map((it, i) => (
+          <li class="gl du-c" style={`--r:${DR[i]}deg`}>
+            <div class={`m m-${it.m}`} style={`--h:${it.h}`}>{it.m === 'phones' && <><b></b><b></b><b></b></>}{it.m === 'diagram' && <><b></b><b></b><b></b><b></b></>}</div>
+            <div class="tx"><p class="meta">{String(i + 1).padStart(2, '0')} — {it.k} — {it.y}</p><h3>{it.t}</h3><div set:html={W([86, 60])} /></div>
+          </li>
+        ))}</ol>
+      </div></div></div>
+    )}
+
+    {v === 'spread' && (
+      <div class="sg"><div class="sg-s"><div class="sg-g">{[0, 1, 2, 3].map((c) => (
+        <div class="sg-col">{SG.filter((_, j) => j % 4 === c).map(([id, fx]) => {
+          const it = id < 5 ? items[id] : null, m = it ? it.m : XM[id - 5], h = it ? it.h : XH[id - 5];
+          return (
+            <div class:list={['gl sg-c', { 'sg-x': !it }]} style={`--fx:${fx}`}>
+              <div class={`m m-${m}`} style={`--h:${h}`}>{m === 'phones' && <><b></b><b></b><b></b></>}{m === 'diagram' && <><b></b><b></b><b></b><b></b></>}</div>
+              {it && <p class="sg-t"><span class="meta">{String(id + 1).padStart(2, '0')}</span> {it.t}</p>}
+            </div>
+          );
+        })}</div>
+      ))}</div></div></div>
+    )}
+
+    {v === 'orbit' && (
+      <div class="ob"><div class="ob-s"><ol class="ob-r">{items.map((it, i) => (
+        <li class="gl ob-c" style={`--i:${i}`}>
+          <div class={`m m-${it.m}`} style={`--h:${it.h}`}>{it.m === 'phones' && <><b></b><b></b><b></b></>}{it.m === 'diagram' && <><b></b><b></b><b></b><b></b></>}</div>
+          <p class="meta">{String(i + 1).padStart(2, '0')} — {it.k} — {it.y}</p><h3>{it.t}</h3>
+        </li>
+      ))}</ol></div></div>
+    )}
+
+    {v === 'collage' && (
+      <div class="cl"><p class="cl-w" aria-hidden="true" data-r="0.55">Catalog</p>{items.map((it, i) => (
+        <div class={`gl cl-c cl-${i}`} data-r={CR[i]}>
+          <div class={`m m-${it.m}`} style={`--h:${it.h}`}>{it.m === 'phones' && <><b></b><b></b><b></b></>}{it.m === 'diagram' && <><b></b><b></b><b></b><b></b></>}</div>
+          <div class="tx"><p class="meta">{String(i + 1).padStart(2, '0')} — {it.k} — {it.y}</p><h3>{it.t}</h3><div set:html={W([86, 60])} /></div>
+        </div>
+      ))}</div>
+    )}
+  </section>
+
+  <section class="sec" id="about"><p class="meta">03 — About</p><h2 set:html={H('About')} /><div class="ab" set:html={W([96, 92, 98, 60])} /></section>
+  <section class="sec ct" id="contact"><p class="meta">04 — Contact</p><div class="ct-b" set:html={W([62, 48])} /><div class="lk" set:html={W([18, 8, 10, 10])} /></section>
+
+  <nav class="sw" aria-label="Layouts">{L.map(([k, n]) => <a href={`/l-${k}`} class:list={{ on: k === v }}>{n}</a>)}</nav>
+  <script src="./lab.ts"></script>
+</body>
+</html>

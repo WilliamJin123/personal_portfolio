@@ -1,0 +1,199 @@
+---
+import '../designs/contour/contour.css';
+import { site, work, jobs, stack } from '../designs/content';
+import { STEPS, ETA, BETA } from '../designs/contour/field';
+import { MOTIF_IDS } from '../designs/contour/motifs';
+
+const pad = (n: number, w = 2) => String(n).padStart(w, '0');
+const N = work.length;
+const kind: Record<string, string> = { project: 'Project', work: 'Employment', research: 'Research', hackathon: 'Hackathon' };
+const alt: Record<string, string> = {
+  autobrowse: 'Contour rings around three page frames and a cursor path that runs through them.',
+  'food-for-good': 'A week grid of shift bumps; the ring count of each shows its weighted score.',
+  backtrack: 'A waveform ring with its last stretch lifted outward.',
+  'solana-sdk': 'Two peaks that meet in a saddle, like two keys in a handshake.',
+  csc: 'An answer block with threads that run to four source paragraphs.',
+  tract: 'A main line of commits with a branch that leaves and merges back.',
+  'swarm-rag': 'Graph nodes joined by pheromone ridges; one trail is strongest.',
+  'kan-cppn': 'A smooth field of spline-like contours drawn from x, y and radius.',
+  stitch: 'Three timeline tracks of clips under a playhead.',
+  hiya: 'Stacked FM waves: a carrier bent by a modulator.',
+  batch: 'A version chain that forks into two branches and folds back.',
+  volleyclip: 'A long video strip with four plays cut out below it.',
+};
+const who = (w: (typeof work)[number]) =>
+  w.kind === 'work' ? `${w.role}, ${w.org}` : w.kind === 'hackathon' ? w.org : null;
+const email = site.links.email.split('@');
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>William Jin, software engineer</title>
+    <meta name="description" content={site.intro} />
+    <meta name="theme-color" content="#ff4a1c" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <script is:inline>
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('rm');
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#work">Skip to work</a>
+    <canvas id="gl" aria-hidden="true"></canvas>
+    <div class="marks" aria-hidden="true">
+      <span class="mk" id="mk0">θ₀ start</span>
+      <span class="mk" id="mk1">θ* minimum</span>
+      <span class="tag" id="tag"></span>
+    </div>
+    <div class="edge" aria-hidden="true"></div>
+
+    <div class="sheet">
+      <header class="bar">
+        <a class="c mark" href="#top" aria-label="William Jin, top of page">WJ</a>
+        <p class="c who"><b>{site.name}</b><span>{site.role}, {site.city}</span></p>
+        <nav class="c nav" aria-label="Main">
+          <a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact</a>
+        </nav>
+        <a class="c ic" href={site.links.cv}>CV</a>
+        <a class="c ic" href={site.links.github} rel="me">GH</a>
+        <a class="c ic" href={site.links.linkedin} rel="me">IN</a>
+        <p class="c st"><span>{site.city.split(',')[0]} <time id="clock">--:--:--</time></span><span><i class="dot"></i>{site.status}</span></p>
+      </header>
+
+      <section class="hero" id="top" aria-labelledby="hero-h">
+        <div class="win hero-win" id="win-hero" role="img" aria-label="A field of contour lines: a loss landscape. A white point runs gradient descent from the top right to the minimum as the page scrolls. Hover or press to dig a basin."></div>
+        <div class="tick">
+          <span class="c">▸ Fig. 1  Loss landscape L(<i class="g">θ</i>)</span>
+          <span class="c" data-ro="step">Step 000/{STEPS}</span>
+          <span class="c" data-ro="loss">L 0.0000</span>
+          <span class="c hide-s" data-ro="grad">‖∇L‖ 0.0000</span>
+          <span class="c hide-s g">η {ETA}  β {BETA}</span>
+          <span class="c grow r hide-s"><span class="scroll-hint">Scroll to descend ↓</span></span>
+        </div>
+        <h1 class="name" id="hero-h">
+          <span class="fit" data-fit><span>{site.first} {site.last}</span></span>
+          <span class="fit s1" data-fit="name"><span>{site.first}</span></span>
+          <span class="fit s1" data-fit="name"><span>{site.last}</span></span>
+        </h1>
+        <div class="row intro">
+          <p class="c lede">{site.intro}</p>
+          <ul class="c focus" aria-label="Focus">
+            {site.focus.map((f, i) => <li><span>{pad(i + 1)}</span>{f}</li>)}
+          </ul>
+        </div>
+      </section>
+
+      <div class="body">
+        <aside class="dock" id="dock" aria-label="Descent readout">
+          <div class="win dock-win" id="win-dock"><canvas class="mini" id="mini" aria-hidden="true"></canvas></div>
+          <dl class="ro">
+            <div class="c"><dt>Step</dt><dd data-ro="step-n">000/{STEPS}</dd></div>
+            <div class="c"><dt class="g">L(θ) − L*</dt><dd data-ro="loss-n">0.0000</dd></div>
+            <div class="c hide-s"><dt>‖∇L‖</dt><dd data-ro="grad-n">0.0000</dd></div>
+            <div class="c hide-s"><dt class="g">θ</dt><dd data-ro="theta">(+0.000, +0.000)</dd></div>
+            <div class="c hide-s"><dt>GD with momentum</dt><dd class="g">η {ETA}  β {BETA}</dd></div>
+            <div class="c"><dt>State</dt><dd data-ro="state">Descending</dd></div>
+          </dl>
+          <p class="c cap hide-s">L(θ) is a quadratic bowl, five Gaussian wells and six plane waves. One gradient step per scroll tick. With less momentum it stalls in the top-right well.</p>
+        </aside>
+
+        <main class="main">
+          <section id="work" aria-labelledby="work-h">
+            <div class="head">
+              <span class="c n">01</span>
+              <h2 class="c ttl" id="work-h">Work</h2>
+              <span class="c r">{N} plates · hover or tap a plate</span>
+            </div>
+            {work.map((w, i) => (
+              <article class="plate" id={`p-${w.id}`}>
+                <div class="pm">
+                  <span class="c no">{pad(i + 1)}<i>/{N}</i></span>
+                  <span class="c">{kind[w.kind]}</span>
+                  <span class="c">{w.year}</span>
+                  <span class="c grow r">{w.date}</span>
+                </div>
+                <h3 class="pt">
+                  <button type="button" aria-expanded="false" aria-controls={`f-${w.id}`}>
+                    <span class="fit" data-fit><span>{w.title}</span></span>
+                  </button>
+                </h3>
+                <div class="pb">
+                  <div class="c pl">
+                    {who(w) && <p class="org">{who(w)}</p>}
+                    <p>{w.line}</p>
+                  </div>
+                  <canvas class="c mo" data-m={MOTIF_IDS.indexOf(w.id as (typeof MOTIF_IDS)[number])} role="img" aria-label={alt[w.id]}></canvas>
+                </div>
+                <div class="pf" id={`f-${w.id}`}>
+                  <div class="pfi">
+                    <ol>
+                      {w.facts.map((f, k) => <li class="c"><span>{pad(k + 1)}</span>{f}</li>)}
+                    </ol>
+                    <div class="pk">
+                      <span class="c grow">{w.stack.join(' / ')}</span>
+                      {w.links.map((l) => <a class="c lk" href={l.href} target="_blank" rel="noopener">{l.label} ↗</a>)}
+                    </div>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </section>
+
+          <section id="about" aria-labelledby="about-h">
+            <div class="head">
+              <span class="c n">02</span>
+              <h2 class="c ttl" id="about-h">About</h2>
+              <span class="c r">{site.city}</span>
+            </div>
+            <p class="c big">{site.program} at the {site.school}. Graduating {site.grad}.</p>
+            <h3 class="c sub">Experience</h3>
+            <table class="tbl">
+              <tbody>
+                {jobs.map((j) => <tr><th scope="row">{j.org}</th><td>{j.role}</td><td class="r">{j.date}</td></tr>)}
+              </tbody>
+            </table>
+            <h3 class="c sub">Education</h3>
+            <table class="tbl">
+              <tbody>
+                <tr><th scope="row">{site.school}</th><td>{site.program}</td><td class="r">Grad {site.grad}</td></tr>
+              </tbody>
+            </table>
+            <h3 class="c sub">Stack</h3>
+            <table class="tbl">
+              <tbody>
+                {Object.entries(stack).map(([k, v]) => <tr><th scope="row">{k}</th><td colspan="2">{v.join(' / ')}</td></tr>)}
+              </tbody>
+            </table>
+          </section>
+
+          <section id="contact" aria-labelledby="contact-h">
+            <div class="head">
+              <span class="c n">03</span>
+              <h2 class="c ttl" id="contact-h">Contact</h2>
+              <span class="c r">{site.status}</span>
+            </div>
+            <a class="c mail" href={site.links.mail}>
+              <span class="fit" data-fit><span>{email[0]}@</span></span>
+              <span class="fit" data-fit><span>{email[1]}</span></span>
+            </a>
+            <div class="row links">
+              <a class="c lk" href={site.links.cv}>CV (PDF) ↗</a>
+              <a class="c lk" href={site.links.github} target="_blank" rel="me noopener">GitHub ↗</a>
+              <a class="c lk" href={site.links.linkedin} target="_blank" rel="me noopener">LinkedIn ↗</a>
+              <a class="c lk" href={site.links.devpost} target="_blank" rel="me noopener">Devpost ↗</a>
+            </div>
+            <p class="c colo">Set in Big Shoulders Display and JetBrains Mono. Every contour on this page is drawn live by one WebGL renderer.</p>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <script>
+      import '../designs/contour/main';
+    </script>
+  </body>
+</html>

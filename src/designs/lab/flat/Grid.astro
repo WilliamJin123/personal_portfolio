@@ -1,0 +1,34 @@
+---
+import { items, W, H, M, words } from '../data';
+import Rows from './Rows.astro';
+const ws = words(30, 5);
+const CH: Record<number, string> = { 4: 'Backtrack', 13: 'Stitch', 22: 'autobrowse' };
+---
+<Rows />
+
+<section class="gf" id="cat">
+  <div class="gf-hd rv">
+    <div><p class="meta">02 — Projects</p><h2 set:html={H('Catalog')} /></div>
+    <div class="gf-tg gl" role="group" aria-label="Layout"><button aria-pressed="true" data-l="lg">Large</button><button aria-pressed="false" data-l="sm">Small</button></div>
+  </div>
+  <ul class="gf-g" data-l="lg">{items.map((it, i) => (
+    <li class="gf-c gl q" data-i={i}>
+      <Fragment set:html={M(it)} />
+      <div class="tx"><p class="meta">{String(i + 1).padStart(2, '0')} — {it.k} — {it.y}</p><h3>{it.t}</h3><div class="gf-x" set:html={W([86, 60])} /></div>
+    </li>
+  ))}</ul>
+</section>
+
+<section class="st2 rv" id="about">
+  <p class="meta">03 — About</p>
+  <div class="st2-p">{ws.map((w, k) => CH[k]
+    ? <span class="ir" style={`--k:${k}`} tabindex="0"><span class="ir-t">{CH[k]}</span><span class="ir-pop" set:html={M(items.find((x) => x.t === CH[k])!, 'span')} /></span>
+    : <i class="hw" style={`--k:${k};width:${w}em`}></i>)}</div>
+</section>
+
+<section class="fp" id="contact" data-pp="enter" data-span="0.9">
+  <div class="fp-in">
+    <p class="meta">04 — Contact</p>
+    <div class="gl jband"><div class="ct-b" set:html={W([62, 48])} /><div class="lk" set:html={W([18, 8, 10, 10])} /></div>
+  </div>
+</section>

@@ -1,0 +1,265 @@
+---
+import '../designs/aurora/aurora.css';
+import { site, work, jobs, stack } from '../designs/content';
+import { CHARTS, VIEW, CORE, trim } from '../designs/aurora/charts';
+import { tree, TREE_W, spruce, FIGURE, TUBE, TRIPOD, TRIPOD_HEAD, ROCKET } from '../designs/aurora/silhouettes';
+
+const pad = (n: number) => String(n).padStart(2, '0');
+const N = work.length;
+const KIND: Record<string, string> = { project: 'Project', work: 'Work', research: 'Research', hackathon: 'Hackathon' };
+const GREEK = ['α', 'β', 'γ'];
+const PAL = ['mint', 'lilac', 'peach'];
+
+// charts: precompute markup data
+const charts = work.map((w, i) => {
+  const c = CHARTS[w.id]();
+  const step = Math.min(70, 1600 / c.stars.length);
+  const stars = c.stars.map((s, k) => ({ ...s, r: CORE[s.m], d: Math.round(160 + k * step) }));
+  const links = c.links.map((l) => ({ d: trim(c.stars[l.a], c.stars[l.b]), f: !!l.f, t: Math.round(220 + Math.max(l.a, l.b) * step) })).filter((l) => l.d);
+  const greek = c.greek.filter((g) => c.stars[g]).slice(0, 3).map((g, k) => ({ x: c.stars[g].x + CORE[c.stars[g].m] + 6, y: c.stars[g].y - 6, ch: GREEK[k] }));
+  return { ...c, stars, links, greek, pal: PAL[i % 3], fig: pad(i + 1) };
+});
+
+// experience on a month axis, Jun 2025 .. now
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const now = new Date();
+const mi = (y: number, m: number) => (y - 2025) * 12 + m - 5;
+const NOW = mi(now.getFullYear(), now.getMonth());
+const span = (date: string) => {
+  const [a, b] = date.split('–').map((s) => s.trim());
+  const open = b === 'now';
+  const [bm, by] = open ? [MON[now.getMonth()], String(now.getFullYear())] : b.split(' ');
+  const [am, ay = by] = a.split(' ');
+  return { s: mi(+ay, MON.indexOf(am)), e: mi(+by, MON.indexOf(bm)), open };
+};
+const M = NOW + 1; // months on the axis
+const TX = (m: number) => 12 + (m / Math.max(1, M - 1)) * 576;
+const linked = (org: string) => work.find((w) => w.org === org)?.id;
+const exp = jobs.map((j, i) => ({ ...j, ...span(j.date), id: linked(j.org), pal: PAL[(i + 1) % 3] }));
+const ticks = Array.from({ length: M }, (_, m) => { const mo = (m + 5) % 12, yy = String(2025 + Math.floor((m + 5) / 12)).slice(2); return { m, x: TX(m), lab: m % 3 === 0 ? `${MON[mo]}${m === 0 || mo < 3 ? ` ’${yy}` : ''}` : '' }; });
+
+// horizon
+const treeL = tree(4, 7);
+const spruces = [
+  { a: -0.37, h: 15, s: 1 }, { a: -0.345, h: 21, s: 2 }, { a: -0.322, h: 12, s: 3 }, { a: -0.3, h: 17, s: 4 }, { a: -0.272, h: 9, s: 5 },
+  { a: -0.25, h: 13, s: 6 }, { a: 0.2, h: 11, s: 7 }, { a: 0.222, h: 16, s: 8 }, { a: 0.248, h: 8, s: 9 }, { a: 0.31, h: 12, s: 10 }, { a: 0.33, h: 18, s: 11 },
+].map((o) => ({ ...o, d: spruce(o.h, o.s) }));
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>William Jin, software engineer</title>
+    <meta name="description" content={site.intro} />
+    <meta name="theme-color" content="#070a18" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400..700&family=Cormorant+Garamond:ital,wght@1,500&display=swap" rel="stylesheet" />
+    <script is:inline>
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('rm');
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#work">Skip to work</a>
+
+    <div class="sky" aria-hidden="true">
+      <canvas id="gl"></canvas>
+      <svg class="hz" id="hz">
+        <defs>
+          <radialGradient id="mhalo"><stop offset="0" stop-color="#f4ead6" stop-opacity=".16" /><stop offset="1" stop-color="#f4ead6" stop-opacity="0" /></radialGradient>
+          <mask id="mcut" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="#fff" /><circle cx=".36" cy=".44" r=".5" fill="#000" /></mask>
+          <linearGradient id="trailg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d9d6ee" stop-opacity="0" /><stop offset="1" stop-color="#d9d6ee" stop-opacity=".7" /></linearGradient>
+        </defs>
+        <g id="moon">
+          <circle r="3.4" fill="url(#mhalo)" />
+          <circle r="1" class="m-dark" />
+          <g mask="url(#mcut)"><circle r="1" class="m-lit" /></g>
+        </g>
+        <path id="trail" class="trail" />
+        <g id="rocket" class="rocket">
+          <path d={ROCKET.fin} /><path d={ROCKET.nozzle} /><path d={ROCKET.body} /><path class="ln" d={ROCKET.band} />
+          <circle cx="-11.6" r="1.1" class="flame" />
+        </g>
+        <path id="sight" class="sight" />
+        <g id="ground">
+          {spruces.map((o) => (
+            <g data-a={o.a} class="el"><path class="rim" d={o.d} /><path class="sil" d={o.d} /></g>
+          ))}
+          <g data-a="-0.155" class="el">
+            <g class="rim tree">{treeL.map((d, i) => <path d={d} stroke-width={TREE_W[i]} />)}</g>
+            <g class="sil tree">{treeL.map((d, i) => <path d={d} stroke-width={TREE_W[i]} />)}</g>
+          </g>
+          <g data-a="-0.062" class="el" id="obs">
+            <g transform="translate(17 -46)">
+              <path class="rim legs" d={TRIPOD} /><path class="sil legs" d={TRIPOD} />
+              <path class="sil" d={TRIPOD_HEAD} />
+              <g id="tube">
+                {['rim', 'sil'].map((c) => (
+                  <g class={c}><path d={TUBE.body} /><path d={TUBE.shield} /><path d={TUBE.ep} /><path d={TUBE.diag} /><path d={TUBE.finder} /></g>
+                ))}
+              </g>
+            </g>
+            <path class="rim" d={FIGURE} /><path class="sil" d={FIGURE} />
+          </g>
+        </g>
+      </svg>
+    </div>
+    <div class="grain" aria-hidden="true"></div>
+    <div class="scrim" aria-hidden="true"></div>
+    <svg class="defs" aria-hidden="true" width="0" height="0">
+      {PAL.map((p) => (
+        <radialGradient id={`h-${p}`}><stop offset="0" stop-color={p === 'mint' ? '#a6f2d4' : p === 'lilac' ? '#c9b8ff' : '#ffc9ab'} stop-opacity=".42" /><stop offset=".35" stop-color={p === 'mint' ? '#a6f2d4' : p === 'lilac' ? '#c9b8ff' : '#ffc9ab'} stop-opacity=".12" /><stop offset="1" stop-color="#fff" stop-opacity="0" /></radialGradient>
+      ))}
+    </svg>
+
+    <header class="frame">
+      <a class="f-name" href="#top"><b>{site.name}</b><span>{site.role} · {site.city}</span></a>
+      <nav class="f-nav" aria-label="Main">
+        <a href="#work">Work</a><a href="#experience">Experience</a><a href="#about">About</a><a href="#contact">Contact</a><a href={site.links.cv}>CV</a>
+      </nav>
+      <p class="f-time">Waterloo <time id="clock">--:--</time></p>
+      <p class="f-now" id="fnow" aria-hidden="true"><span>Scroll</span> {N} projects, {jobs.length} roles, charted</p>
+      <p class="f-status"><i></i>{site.status}</p>
+    </header>
+
+    <main>
+      <section class="hero" id="top" aria-labelledby="hero-h">
+        <div class="hero-top">
+          <p class="hook">{site.intro}</p>
+          <p class="meta hero-meta"><span>{site.program}</span><span>{site.school}</span><span>Grad {site.grad}</span></p>
+        </div>
+        <h1 id="hero-h" class="name"><span>{site.first}</span> <span>{site.last}</span></h1>
+      </section>
+
+      <section class="work" id="work" aria-labelledby="work-h">
+        <header class="sec-head">
+          <p class="meta"><span>01</span><span>Selected work</span></p>
+          <h2 id="work-h">Work</h2>
+          <p class="sec-sub">Twelve projects from 2025 and 2026. Each is drawn as a star chart of what it does.</p>
+        </header>
+        {work.map((w, i) => {
+          const c = charts[i];
+          return (
+            <article class="item" id={`w-${w.id}`} data-pal={c.pal} data-title={w.title} data-i={i} aria-labelledby={`t-${w.id}`}>
+              <div class="txt">
+                <p class="meta"><span>{pad(i + 1)} / {pad(N)}</span><span>{KIND[w.kind]}{w.org && w.kind === 'hackathon' ? `, ${w.org}` : ''}</span><span>{w.date}</span></p>
+                <h3 class="title" id={`t-${w.id}`}>{w.title}</h3>
+                {w.role && <p class="role">{w.role}, {w.org}</p>}
+                <p class="line">{w.line}</p>
+                <ul class="facts">{w.facts.map((f) => <li>{f}</li>)}</ul>
+                <p class="meta stack">{w.stack.map((s) => <span>{s}</span>)}</p>
+                {w.links.length > 0 && <p class="links">{w.links.map((l) => <a href={l.href}>{l.label}<span aria-hidden="true">↗</span></a>)}</p>}
+              </div>
+              <figure class={`chart pal-${c.pal}`}>
+                <svg viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} role="img" aria-label={`Star chart for ${w.title}: ${c.label}.`}>
+                  <g class="grat">
+                    <path d={`M-20 ${VIEW.h * 0.82}Q${VIEW.w / 2} ${VIEW.h * 0.62} ${VIEW.w + 20} ${VIEW.h * 0.82}`} />
+                    <path d={`M${VIEW.w * 0.28} -10L${VIEW.w * 0.24} ${VIEW.h + 10}M${VIEW.w * 0.72} -10L${VIEW.w * 0.76} ${VIEW.h + 10}`} />
+                  </g>
+                  {c.boxes?.map((b) => <rect class="box" x={b.x} y={b.y} width={b.w} height={b.h} />)}
+                  {c.guides?.map((g) => <path class="guide" d={g} />)}
+                  {c.links.map((l) => <path class={l.f ? 'lk f' : 'lk'} d={l.d!} pathLength="1" style={`--t:${l.t}ms`} />)}
+                  {c.stars.map((s) => (
+                    <g class={`st m${s.m}`} style={`--t:${s.d}ms`} transform={`translate(${s.x.toFixed(1)} ${s.y.toFixed(1)})`}>
+                      {s.m <= 2 && <circle class="halo" r={s.m === 1 ? 16 : 9} fill={`url(#h-${c.pal})`} />}
+                      {s.m === 1 && <path class="spk" d="M-10 0H10M0 -10V10" />}
+                      <circle class="core" r={s.r} />
+                    </g>
+                  ))}
+                  {c.greek.map((g) => <text class="gk" x={g.x.toFixed(1)} y={g.y.toFixed(1)}>{g.ch}</text>)}
+                </svg>
+                <figcaption><span class="meta">Fig. {c.fig}</span><em>{c.label}</em></figcaption>
+              </figure>
+            </article>
+          );
+        })}
+      </section>
+
+      <section class="exp" id="experience" aria-labelledby="exp-h">
+        <header class="sec-head">
+          <p class="meta"><span>02</span><span>Experience</span></p>
+          <h2 id="exp-h">Experience</h2>
+          <p class="sec-sub">Five roles, one star per month.</p>
+        </header>
+        <div class="tl">
+          <div class="tl-axis" aria-hidden="true">
+            <svg viewBox="0 0 600 28" preserveAspectRatio="none" class="ax">
+              {ticks.map((t) => <path d={`M${t.x.toFixed(1)} ${t.lab ? 14 : 19}V24`} />)}
+              <path d="M0 24H600" />
+            </svg>
+            <div class="ax-lab">{ticks.filter((t) => t.lab).map((t) => <span style={`left:${((t.x / 600) * 100).toFixed(2)}%`}>{t.lab}</span>)}</div>
+          </div>
+          <ol class="tl-rows">
+            {exp.map((j) => (
+              <li class={`tl-row pal-${j.pal}`}>
+                <div class="tl-txt">
+                  <p class="tl-role">{j.role}</p>
+                  <p class="tl-org">{j.id ? <a href={`#w-${j.id}`}>{j.org}</a> : j.org}</p>
+                  <p class="meta">{j.date}</p>
+                </div>
+                <svg class="tl-chart" viewBox="0 0 600 40" preserveAspectRatio="none" aria-hidden="true">
+                  {Array.from({ length: j.e - j.s }, (_, k) => <path class="lk" d={`M${(TX(j.s + k) + 6).toFixed(1)} 20H${(TX(j.s + k + 1) - 6).toFixed(1)}`} />)}
+                  {j.open && <path class="lk f" d={`M${(TX(j.e) + 6).toFixed(1)} 20H596`} />}
+                </svg>
+                <div class="tl-stars" aria-hidden="true">
+                  {Array.from({ length: j.e - j.s + 1 }, (_, k) => <i class={k === 0 || (k === j.e - j.s && !j.open) ? 'b' : ''} style={`left:${((TX(j.s + k) / 600) * 100).toFixed(2)}%`}></i>)}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section class="about" id="about" aria-labelledby="about-h">
+        <header class="sec-head">
+          <p class="meta"><span>03</span><span>Index</span></p>
+          <h2 id="about-h">About</h2>
+        </header>
+        <div class="ab-lead">
+          <p class="lead">{site.intro} I study {site.program.replace(', 2nd year', '')} at the {site.school} and graduate in {site.grad}.</p>
+          <p class="meta focus">{site.focus.map((f) => <span>{f}</span>)}</p>
+        </div>
+        <div class="ix">
+          <h3 class="ix-h meta">Work</h3>
+          <ol class="ledger">
+            {work.map((w, i) => (
+              <li><a href={`#w-${w.id}`}><span class="n">{pad(i + 1)}</span><b>{w.title}</b><span class="k">{w.kind === 'work' || w.kind === 'hackathon' ? w.org : KIND[w.kind]}</span><span class="d">{w.date}</span><span class="l">{w.line}</span></a></li>
+            ))}
+          </ol>
+          <h3 class="ix-h meta">Experience</h3>
+          <ol class="ledger">
+            {jobs.map((j) => <li><div><span class="n"></span><b>{j.role}</b><span class="k">{j.org}</span><span class="d">{j.date}</span></div></li>)}
+          </ol>
+          <h3 class="ix-h meta">Education</h3>
+          <ol class="ledger">
+            <li><div><span class="n"></span><b>{site.program}</b><span class="k">{site.school}</span><span class="d">Grad {site.grad}</span></div></li>
+          </ol>
+          <h3 class="ix-h meta">Toolkit</h3>
+          <dl class="kit">
+            {Object.entries(stack).map(([k, v]) => <div><dt class="meta">{k}</dt><dd>{v.join(', ')}</dd></div>)}
+          </dl>
+        </div>
+      </section>
+
+      <section class="contact" id="contact" aria-labelledby="contact-h">
+        <p class="meta"><span>04</span><span>Contact</span></p>
+        <h2 id="contact-h" class="sr">Contact</h2>
+        <p class="c-status"><i></i>{site.status}. Graduating {site.grad}.</p>
+        <a class="c-mail" href={site.links.mail}>{site.links.email}</a>
+        <ul class="c-links">
+          <li><a href={site.links.cv}>CV<span aria-hidden="true">↗</span></a></li>
+          <li><a href={site.links.github}>GitHub<span aria-hidden="true">↗</span></a></li>
+          <li><a href={site.links.linkedin}>LinkedIn<span aria-hidden="true">↗</span></a></li>
+          <li><a href={site.links.devpost}>Devpost<span aria-hidden="true">↗</span></a></li>
+        </ul>
+        <footer class="foot meta"><span>© 2026 {site.name}</span><span>{site.city}</span><span>Built with Astro and three.js</span></footer>
+      </section>
+    </main>
+
+    <script>
+      import '../designs/aurora/main';
+    </script>
+  </body>
+</html>

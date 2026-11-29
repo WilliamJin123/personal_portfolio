@@ -1,0 +1,30 @@
+---
+// b31 shared tail: short about (William: the b30 03 About was overkill) + footer-parallax contact
+//   full (b32): site facts from content.ts only (focus line = site.focus); no city or time (William: no time or place)
+import { W } from '../data';
+import { site } from '../../content';
+interface Props { full?: boolean; about?: boolean } // about off (b33 /one): the basic info moved under the hero name
+const { full = false, about = true } = Astro.props;
+const L = site.links;
+---
+{about && <section class="ab3 rv" id="about">
+  <p class="meta">03 — About</p>
+  {full
+    ? <p class="ab3-p ab3-t">{site.program} at the {site.school}, graduating {site.grad}. I work across agentic systems, applied ML, full stack and iOS.</p>
+    : <div class="ab3-p" set:html={W([92, 84, 58])} />}
+</section>}
+
+<section class="fp" id="contact" data-pp="enter" data-span="0.9">
+  <div class="fp-in">
+    <p class="meta">{about ? '04' : '03'} — Contact</p>
+    {full ? (
+      <div class="gl jband ct-f">
+        <p class="ct-h">{site.status}.</p>
+        <a class="ct-m" href={L.mail}>{L.email}<span aria-hidden="true"> ↗</span></a>
+        <p class="ct-l"><a href={L.cv}>CV ↗</a><a href={L.github}>GitHub ↗</a><a href={L.linkedin}>LinkedIn ↗</a><a href={L.devpost}>Devpost ↗</a></p>
+      </div>
+    ) : (
+      <div class="gl jband"><div class="ct-b" set:html={W([62, 48])} /><div class="lk" set:html={W([18, 8, 10, 10])} /></div>
+    )}
+  </div>
+</section>

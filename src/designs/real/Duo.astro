@@ -1,0 +1,78 @@
+---
+// night/day switch in the frame; parent passes the two route paths
+// kind text: the pill (batches 17-19); others: one frosted icon button that animates, then navigates (toggle.css, batch 21)
+import './toggle.css';
+export type DuoKind = 'text' | 'flip' | 'eclipse' | 'dial' | 'comet';
+// swap (batch 22, flip only): no page load; sky/daynight.ts swaps the sky in place, the link is the no-GL fallback
+interface Props { time: 'night' | 'day'; night: string; day: string; kind?: DuoKind; swap?: boolean }
+const { time, night, day, kind = 'text', swap = false } = Astro.props;
+const to = time === 'night' ? day : night, next = time === 'night' ? 'day' : 'night';
+// one crescent, centre 0,0, outer r 3.5: outer circle minus a circle r 3 at (1.6, -1.6)
+const MOON = 'M3.408 0.792A3.5 3.5 0 1 1-0.792-3.408A3 3 0 0 0 3.408 0.792Z';
+// 8 rays as end points (no transform attr: CSS transform-origin would double its centre)
+const rays = (cx: number, cy: number, r1: number, r2: number) => [0, 45, 90, 135, 180, 225, 270, 315].map((d) => { const a = (d * Math.PI) / 180, s = Math.sin(a), c = Math.cos(a), f = (n: number) => +n.toFixed(2); return { x1: f(cx + s * r1), y1: f(cy - c * r1), x2: f(cx + s * r2), y2: f(cy - c * r2) }; });
+const MS = { flip: 460, eclipse: 520, dial: 560, comet: 560, text: 0 }[kind];
+---
+{kind === 'text' ? (
+  <div class="duo" role="group" aria-label="Time of day">
+    <a href={night} aria-current={time === 'night' ? 'page' : undefined}>Night</a>
+    <a href={day} aria-current={time === 'day' ? 'page' : undefined}>Day</a>
+  </div>
+) : (
+  <a class={`tg tg-${kind}`} href={to} data-t={time} data-ms={MS} data-swap={swap ? '' : undefined} aria-label={`Switch to ${next}`} title={`Switch to ${next}`}>
+    {!swap && <link rel="prefetch" href={to} />}
+    {kind === 'flip' && (
+      <span class="tg-coin" aria-hidden="true">
+        {[time, next].map((t, i) => (
+          <svg class={`${i ? 'tg-b' : 'tg-f'} tg-${t[0]}`} viewBox="0 0 24 24">
+            {t === 'night' ? <path d={MOON} transform="translate(12 12) scale(1.9)" /> : <g class="tg-sun"><circle cx="12" cy="12" r="4" />{rays(12, 12, 7.4, 9.4).map((l) => <line {...l} />)}</g>}
+          </svg>
+        ))}
+      </span>
+    )}
+    {kind === 'eclipse' && (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <defs><mask id="tg-sh" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff" /><circle class="tg-shade" cx="15.04" cy="8.96" r="5.7" fill="#000" /></mask></defs>
+        <g class="tg-rays">{rays(12, 12, 7.6, 9.6).map((l) => <line {...l} />)}</g>
+        <circle class="tg-disc" cx="12" cy="12" r="6.65" mask="url(#tg-sh)" />
+      </svg>
+    )}
+    {kind === 'dial' && (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <defs><clipPath id="tg-sky"><rect width="24" height="15.6" /></clipPath></defs>
+        <g clip-path="url(#tg-sky)"><g class="tg-wheel">
+          <g class="tg-sun"><circle cx="12" cy="8.4" r="2.9" />{rays(12, 8.4, 4.5, 5.7).map((l) => <line {...l} />)}</g>
+          <path class="tg-moon" d={MOON} transform="translate(12 22.6) rotate(180) scale(1.05)" />
+        </g></g>
+        <line class="tg-hz" x1="3.5" y1="16.6" x2="20.5" y2="16.6" />
+      </svg>
+    )}
+    {kind === 'comet' && (
+      <span class="tg-sw" aria-hidden="true">
+        {[time, next].map((t, i) => (
+          <svg class={i ? 'tg-b' : 'tg-f'} viewBox="0 0 24 24">
+            {t === 'night' ? <path d={MOON} transform="translate(12 12) scale(1.9)" /> : <g class="tg-sun"><circle cx="12" cy="12" r="4" />{rays(12, 12, 7.4, 9.4).map((l) => <line {...l} />)}</g>}
+          </svg>
+        ))}
+        <i class="tg-streak" />
+      </span>
+    )}
+  </a>
+)}
+
+<script>
+  // play, then go; a modified click, reduced motion or a second click navigates as a plain link
+  const rm = () => document.documentElement.classList.contains('rm') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  for (const a of document.querySelectorAll<HTMLAnchorElement>('a.tg')) {
+    if (a.dataset.swap !== undefined) continue; // daynight.ts owns it
+    a.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0 || rm()) return;
+      e.preventDefault();
+      if (a.classList.contains('go')) return;
+      a.classList.add('go');
+      setTimeout(() => location.assign(a.href), +(a.dataset.ms || 0));
+    });
+  }
+  // back/forward cache: show the rest state again
+  addEventListener('pageshow', (e) => { if (e.persisted) document.querySelectorAll('a.tg.go').forEach((a) => a.classList.remove('go')); });
+</script>

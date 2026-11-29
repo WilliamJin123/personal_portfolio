@@ -1,0 +1,143 @@
+---
+import '../designs/papercut/papercut.css';
+import { site, stack, jobs, work } from '../designs/content';
+import { ENTRIES } from '../designs/papercut/feed';
+
+const pad = (n: number) => String(n).padStart(2, '0');
+const N = ENTRIES.length;
+// rough top edge of the index sheet
+const edge = (() => {
+  let s = 7; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  const pts: string[] = [];
+  for (let i = 0; i <= 80; i++) pts.push(`${((i / 80) * 100).toFixed(2)}% ${(30 + Math.sin(i * 0.7) * 18 + r() * 30).toFixed(1)}%`);
+  return `polygon(0 100%, ${pts.join(', ')}, 100% 100%)`;
+})();
+const jobId = (org: string) => ENTRIES.find((e) => e.org === org || e.title === org)?.id;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>William Jin, software engineer</title>
+    <meta name="description" content={site.intro} />
+    <meta name="theme-color" content="#b8d6f0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT@9..144,400..700,0..100&display=swap" rel="stylesheet" />
+    <script is:inline>
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('rm');
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#work">Skip to work</a>
+    <canvas id="gl" aria-hidden="true"></canvas>
+
+    <header class="top">
+      <a class="brand" href="#top">{site.name}</a>
+      <nav aria-label="Main">
+        <a href="#work">Work</a><a href="#experience">Experience</a><a href="#about">About</a><a href="#contact">Contact</a><a href={site.links.cv}>CV</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" id="top" aria-labelledby="hero-h">
+        <div class="hero-copy">
+          <p class="eyebrow">{site.program}, {site.school}</p>
+          <h1 id="hero-h"><span>{site.first}</span> <span>{site.last}</span></h1>
+          <p class="hook">{site.intro}</p>
+          <p class="status"><i aria-hidden="true"></i>{site.status}</p>
+        </div>
+      </section>
+
+      <section class="feed" id="work" aria-labelledby="work-h" style={`--edge:${edge}`}>
+        <header class="feed-head">
+          <h2 id="work-h">Work</h2>
+          <p>{N} things I have built or worked on: projects, research, a hackathon and jobs. Each one has its own small moon.</p>
+        </header>
+        {ENTRIES.map((e, i) => (
+          <article class="entry" id={`w-${e.id}`}>
+            <div class="slot" aria-hidden="true"><img alt="" width="88" height="74" /></div>
+            <p class="meta"><span>{pad(i + 1)}</span><span>{e.kind}{e.org && e.kind !== 'Job' ? ` · ${e.org}` : ''}</span><span>{e.date}</span></p>
+            <h3>{e.title}</h3>
+            {e.role && <p class="role">{e.role}{e.org && e.org !== e.title ? `, ${e.org}` : ''}</p>}
+            {e.line && <p class="line">{e.line}</p>}
+            {e.facts.length > 0 && <ul class="facts">{e.facts.map((f) => <li>{f}</li>)}</ul>}
+            {e.stack.length > 0 && <p class="stack"><span>Stack</span> {e.stack.join(', ')}</p>}
+            {e.links.length > 0 && <p class="links">{e.links.map((l) => <a href={l.href}>{l.label}<span aria-hidden="true"> ↗</span></a>)}</p>}
+          </article>
+        ))}
+      </section>
+
+      <section class="sheet" aria-label="Index" style={`--edge:${edge}`}>
+        <div class="block" id="about">
+          <h2>About</h2>
+          <div class="body">
+            <p class="lead">{site.intro}</p>
+            <p>I am a second-year Software Engineering student at the {site.school}. I graduate in {site.grad}.</p>
+            <ul class="focus">{site.focus.map((f) => <li>{f}</li>)}</ul>
+          </div>
+        </div>
+
+        <div class="block">
+          <h2>All work <span>{work.length}</span></h2>
+          <ol class="rows">
+            {work.map((w) => (
+              <li>
+                <a href={`#w-${w.id}`} class="r-title">{w.title}</a>
+                <span class="r-line">{w.line}</span>
+                <span class="r-kind">{w.kind === 'work' ? w.org : w.kind[0].toUpperCase() + w.kind.slice(1)}</span>
+                <span class="r-date">{w.date}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        <div class="block" id="experience">
+          <h2>Experience <span>{jobs.length}</span></h2>
+          <ol class="rows rows-3">
+            {jobs.map((j) => (
+              <li>
+                <a href={`#w-${jobId(j.org)}`} class="r-title">{j.role}</a>
+                <span class="r-kind">{j.org}</span>
+                <span class="r-date">{j.date}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        <div class="block">
+          <h2>Education</h2>
+          <ol class="rows rows-3">
+            <li><span class="r-title">{site.program}</span><span class="r-kind">{site.school}</span><span class="r-date">Graduating {site.grad}</span></li>
+          </ol>
+        </div>
+
+        <div class="block">
+          <h2>Toolkit</h2>
+          <dl class="kit">
+            {Object.entries(stack).map(([k, v]) => <div><dt>{k}</dt><dd>{v.join(', ')}</dd></div>)}
+          </dl>
+        </div>
+      </section>
+
+      <section class="contact" id="contact" aria-labelledby="contact-h">
+        <h2 id="contact-h" class="eyebrow">Contact</h2>
+        <p class="c-status"><i aria-hidden="true"></i>{site.status}. Graduating {site.grad}.</p>
+        <a class="c-mail" href={site.links.mail}>{site.links.email}</a>
+        <ul class="c-links">
+          <li><a href={site.links.cv}>CV (PDF)</a></li>
+          <li><a href={site.links.github}>GitHub</a></li>
+          <li><a href={site.links.linkedin}>LinkedIn</a></li>
+          <li><a href={site.links.devpost}>Devpost</a></li>
+        </ul>
+        <footer class="foot"><span>&copy; 2026 {site.name}</span><span>{site.city}</span></footer>
+      </section>
+    </main>
+
+    <script>
+      import '../designs/papercut/main';
+    </script>
+  </body>
+</html>

@@ -1,0 +1,26 @@
+---
+// b25 tab icon options: each at 16 px in a light and a dark tab strip, then 32 and 64; current icon first
+const ic = [['now', '/favicon.svg', 'Current'], ['f1', '/fav/f1.svg', '1 Comet'], ['f2', '/fav/f2.svg', '2 Split comet'], ['f3', '/fav/f3.svg', '3 Day / night'], ['f4', '/fav/f4.svg', '4 W + star'], ['f5', '/fav/f5.svg', '5 Glass pane'], ['f6', '/fav/f6.svg', '6 Horizon']];
+---
+<html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><title>Tab icons</title><link rel="icon" href="/favicon.svg" />
+<style>
+  body { margin: 0; padding: 32px 20px; font: 14px/1.4 ui-sans-serif, system-ui, sans-serif; background: #0b1030; color: #f1f1fb; }
+  h1 { font-size: 18px; font-weight: 600; margin: 0 0 20px; }
+  .row { display: grid; grid-template-columns: 120px 1fr 1fr auto; gap: 16px; align-items: center; padding: 14px 0; border-top: 1px solid rgb(255 255 255 / 0.1); }
+  .strip { display: flex; align-items: end; height: 40px; padding: 0 8px; border-radius: 8px 8px 0 0; }
+  .strip.l { background: #dfe1e5; } .strip.d { background: #202124; }
+  .tab { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 8px 8px 0 0; font-size: 12px; width: 190px; }
+  .l .tab { background: #fff; color: #202124; } .d .tab { background: #35363a; color: #e8eaed; }
+  .tab img { width: 16px; height: 16px; }
+  .big { display: flex; gap: 14px; align-items: end; } .big img:first-child { width: 32px; } .big img:last-child { width: 64px; }
+  @media (max-width: 760px) { .row { grid-template-columns: 1fr; } }
+</style></head>
+<body><h1>Tab icon options (b25)</h1>
+{ic.map(([, src, name]) => (
+  <div class="row"><b>{name}</b>
+    <div class="strip l"><div class="tab"><img src={src} alt="" />William Jin</div></div>
+    <div class="strip d"><div class="tab"><img src={src} alt="" />William Jin</div></div>
+    <div class="big"><img src={src} alt="" /><img src={src} alt="" /></div>
+  </div>
+))}
+</body></html>

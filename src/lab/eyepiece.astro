@@ -1,0 +1,160 @@
+---
+import '../designs/eyepiece/eyepiece.css';
+import { site, work, jobs, stack } from '../designs/content';
+import { SIGHTS, PASTEL, EARLIER, byId } from '../designs/eyepiece/data';
+
+const N = SIGHTS.length;
+const pad = (n: number) => String(n).padStart(2, '0');
+const kindLabel = (w: (typeof work)[number]) =>
+  w.kind === 'work' ? 'Job' : w.kind === 'research' ? 'Research' : w.kind === 'hackathon' ? `Hackathon, ${w.org}` : 'Project';
+const toneOf = (id: string) => PASTEL[SIGHTS.find((s) => s.id === id)?.tone ?? 'sky'];
+const listed = SIGHTS.filter((s) => s.id !== 'earlier').map((s) => byId(s.id));
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>William Jin, software engineer</title>
+    <meta name="description" content={site.intro} />
+    <meta name="theme-color" content="#a59cca" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..600,0..100;1,9..144,300..500,0..100&family=Figtree:ital,wght@0,400..700;1,400..500&display=swap" rel="stylesheet" />
+    <script is:inline>
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('rm');
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#work">Skip to work</a>
+    <div class="bg" aria-hidden="true"></div>
+    <canvas id="gl" aria-hidden="true"></canvas>
+
+    <header class="top">
+      <a class="brand" href="#top">William Jin</a>
+      <nav aria-label="Main">
+        <a href="#work">Work</a><a href="#experience">Experience</a><a href="#about">About</a><a href="#contact">Contact</a><a href={site.links.cv}>CV</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" id="top" aria-labelledby="hero-h">
+        <div class="hero-copy">
+          <h1 id="hero-h">{site.first} <span>{site.last}</span></h1>
+          <p class="hook">{site.intro}</p>
+          <p class="meta">{site.program}, {site.school}<br />{site.status}</p>
+        </div>
+        <p class="cue"><span aria-hidden="true"></span>Scroll to look through the telescope</p>
+      </section>
+
+      <section class="sky" id="work" aria-labelledby="work-h">
+        <h2 id="work-h" class="sr">Work, seen through the telescope</h2>
+        {SIGHTS.map((s, i) => {
+          const tone = PASTEL[s.tone];
+          if (s.id === 'earlier') {
+            return (
+              <article class="sight" id="s-earlier" data-i={i} style={`--tone:${tone}`}>
+                <figure class="still"><img alt={`Through the lens: ${s.seen}`} width="640" height="640" /></figure>
+                <div class="panel">
+                  <p class="p-meta"><span>{pad(i + 1)} / {pad(N)}</span><span>Jobs</span><span>2025</span></p>
+                  <h3>Earlier work</h3>
+                  <ul class="p-jobs">
+                    {EARLIER.map((j) => <li><b>{j.role}</b><span>{j.org}</span><span>{j.date}</span></li>)}
+                  </ul>
+                  <p class="p-seen"><span>In the lens</span>{s.seen}</p>
+                </div>
+              </article>
+            );
+          }
+          const w = byId(s.id);
+          return (
+            <article class="sight" id={`s-${w.id}`} data-i={i} style={`--tone:${tone}`}>
+              <figure class="still"><img alt={`Through the lens: ${s.seen}`} width="640" height="640" /></figure>
+              <div class="panel">
+                <p class="p-meta"><span>{pad(i + 1)} / {pad(N)}</span><span>{kindLabel(w)}</span><span>{w.date}</span></p>
+                <h3>{w.title}</h3>
+                {w.role && <p class="p-role">{w.role}, {w.org}</p>}
+                <p class="p-line">{w.line}</p>
+                <ul class="p-facts">{w.facts.map((f) => <li>{f}</li>)}</ul>
+                <p class="p-stack">{w.stack.join(' · ')}</p>
+                {w.links.length > 0 && <p class="p-links">{w.links.map((l) => <a href={l.href}>{l.label}</a>)}</p>}
+                <p class="p-seen"><span>In the lens</span>{s.seen}</p>
+              </div>
+            </article>
+          );
+        })}
+      </section>
+      <div class="outro" aria-hidden="true"></div>
+
+      <section class="index" id="about" aria-labelledby="about-h">
+        <div class="wrap">
+          <header class="ix-head">
+            <h2 id="about-h">The whole sky, listed</h2>
+            <p>{site.intro} I study {site.program.replace(', 2nd year', '')} at the {site.school} (2nd year, graduating {site.grad}) and live in {site.city}.</p>
+            <ul class="focus">{site.focus.map((f) => <li>{f}</li>)}</ul>
+          </header>
+
+          <div class="ix-block" aria-labelledby="ix-work">
+            <h3 id="ix-work" class="ix-h">Work</h3>
+            <ol class="ix-work">
+              {listed.map((w) => (
+                <li style={`--tone:${toneOf(w.id)}`}>
+                  <div class="iw-head">
+                    <h4><i aria-hidden="true"></i>{w.title}</h4>
+                    <p>{w.role ? `${w.role}, ${w.org}` : kindLabel(w)}</p>
+                    <p>{w.date}</p>
+                  </div>
+                  <div class="iw-body">
+                    <p class="iw-line">{w.line}</p>
+                    <ul>{w.facts.map((f) => <li>{f}</li>)}</ul>
+                    <p class="iw-stack">{w.stack.join(' · ')}</p>
+                    {w.links.length > 0 && <p class="iw-links">{w.links.map((l) => <a href={l.href}>{l.label}</a>)}</p>}
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          <div class="ix-block" id="experience" aria-labelledby="ix-exp">
+            <h3 id="ix-exp" class="ix-h">Experience</h3>
+            <ol class="ix-rows">
+              {jobs.map((j) => <li><b>{j.role}</b><span>{j.org}</span><span>{j.date}</span></li>)}
+            </ol>
+          </div>
+
+          <div class="ix-block" aria-labelledby="ix-edu">
+            <h3 id="ix-edu" class="ix-h">Education</h3>
+            <ol class="ix-rows">
+              <li><b>{site.program}</b><span>{site.school}</span><span>Graduating {site.grad}</span></li>
+            </ol>
+          </div>
+
+          <div class="ix-block" aria-labelledby="ix-kit">
+            <h3 id="ix-kit" class="ix-h">Toolkit</h3>
+            <dl class="kit">
+              {Object.entries(stack).map(([k, v]) => <div><dt>{k}</dt><dd>{v.join(', ')}</dd></div>)}
+            </dl>
+          </div>
+
+          <div class="contact" id="contact" aria-labelledby="contact-h">
+            <h3 id="contact-h" class="ix-h">Contact</h3>
+            <p class="c-status">{site.status}. Graduating {site.grad}.</p>
+            <a class="c-mail" href={site.links.mail}>{site.links.email}</a>
+            <ul class="c-links">
+              <li><a href={site.links.cv}>CV (PDF)</a></li>
+              <li><a href={site.links.github}>GitHub</a></li>
+              <li><a href={site.links.linkedin}>LinkedIn</a></li>
+              <li><a href={site.links.devpost}>Devpost</a></li>
+            </ul>
+          </div>
+          <footer class="foot"><span>&copy; 2026 {site.name}</span><span>{site.city}</span><span>Built with Astro and three.js</span></footer>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      import '../designs/eyepiece/main';
+    </script>
+  </body>
+</html>

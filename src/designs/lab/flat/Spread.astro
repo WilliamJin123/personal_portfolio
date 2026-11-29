@@ -1,0 +1,30 @@
+---
+// b31 spread (b27, as before): pinned stage; 12 tiles burst from a ring and settle into four columns. Burst engine in flat.ts ([data-burst])
+import { items, H } from '../data';
+import Hist from './Hist.astro';
+import Tail from './Tail.astro';
+// [item id, flex weight]; ids 0-4 are the projects, the rest extra shots
+const SG = [[0, 7], [5, 4], [1, 5], [6, 3], [2, 6], [7, 4], [3, 4], [8, 6], [9, 3], [4, 5], [10, 4], [11, 3]];
+const XM = ['video', 'diagram', 'phones', 'video', 'diagram', 'video', 'phones'];
+const XH = [210, 160, 14, 280, 40, 230, 120];
+---
+<Hist />
+
+<section class="sg sg2" id="cat" data-burst>
+  <div class="sg-s" data-stage>
+    <div class="bn2-hd rv"><p class="meta">02 — Projects</p><h2 set:html={H('Catalog')} /></div>
+    <div class="sg-g">{[0, 1, 2, 3].map((c) => (
+      <div class="sg-col">{SG.filter((_, j) => j % 4 === c).map(([id, fx]) => {
+        const it = id < 5 ? items[id] : null, m = it ? it.m : XM[id - 5], h = it ? it.h : XH[id - 5];
+        return (
+          <div class:list={['gl sg-c', { 'sg-x': !it }]} style={`--fx:${fx}`} data-bt>
+            <div class={`m m-${m}`} style={`--h:${h}`}>{m === 'phones' && <><b></b><b></b><b></b></>}{m === 'diagram' && <><b></b><b></b><b></b><b></b></>}</div>
+            {it && <p class="sg-t"><span class="meta">{String(id + 1).padStart(2, '0')}</span> {it.t}</p>}
+          </div>
+        );
+      })}</div>
+    ))}</div>
+  </div>
+</section>
+
+<Tail />

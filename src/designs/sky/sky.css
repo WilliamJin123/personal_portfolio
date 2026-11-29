@@ -1,0 +1,211 @@
+/* batch 18: one timing system for every move; enters use one expo-out curve, three durations, one stagger step */
+.sk { --ez: cubic-bezier(0.16, 1, 0.3, 1); --d1: 0.6s; --d2: 0.95s; --d3: 1.5s; --st: 70ms;
+  --sweep: cubic-bezier(0.55, 0, 0.2, 1) 1.3s;
+  --dust: 255 214 166; --cool: 180 205 255; --spark: #fff; --hair: rgba(255, 255, 255, 0.85); --pit: #0a0d24; --screen: #000; } /* named exception: a sweep with a visible light front needs even speed; expo-out spends it in 100 ms */
+.sk { position: relative; padding: 18vh 0 6vh; }
+.sk .cw-head { max-width: 1320px; }
+.sk-wrap { position: relative; max-width: 1320px; margin: 0 auto; padding: 0 var(--pad); }
+.sk-list { display: grid; gap: 24vh; }
+.sk-media { position: relative; }
+
+/* ---- row stagger: meta, title, org, line, facts, stack, foot; .in set once by main.ts ---- */
+.rc-k { --k: 0; } .rc-t { --k: 1; } .rc-org { --k: 2; } .rc-line { --k: 3; }
+.rc-facts li:nth-child(1) { --k: 4; } .rc-facts li:nth-child(2) { --k: 5; } .rc-facts li:nth-child(3) { --k: 6; }
+.rc-stack { --k: 7; } .rc-foot { --k: 8; }
+.sk .rc-t { overflow: hidden; padding-bottom: 0.06em; margin-bottom: -0.06em; }
+.rc-tx { display: inline-block; }
+html.js:not(.rm) .sk :is(.rc-k, .rc-org, .rc-line, .rc-facts li, .rc-stack, .rc-foot) {
+  opacity: 0; translate: 0 14px; transition: opacity var(--d2) var(--ez), translate var(--d2) var(--ez); transition-delay: calc(var(--k) * var(--st)); }
+html.js:not(.rm) .sk .rc-tx { translate: 0 108%; transition: translate var(--d2) var(--ez); transition-delay: var(--st); }
+html.js:not(.rm) .sk .rc.in :is(.rc-k, .rc-org, .rc-line, .rc-facts li, .rc-stack, .rc-foot) { opacity: 1; translate: 0 0; }
+html.js:not(.rm) .sk .rc.in .rc-tx { translate: 0 0; }
+
+/* ---- strike: a diagonal edge at the comet's angle (34°) sweeps the plate open, a light line on its front ---- */
+@property --sw { syntax: '<percentage>'; inherits: true; initial-value: 100%; }
+.sk-split .sk-it { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 5vw; align-items: center; }
+.sk-split .sk-it:nth-child(even) .sk-media { order: 2; }
+html.js:not(.rm) .sk-sw .rp-plate { --sw: 0%; background: transparent; box-shadow: 0 0 0 1px transparent, 0 60px 110px -50px transparent;
+  transition: --sw var(--sweep), box-shadow var(--d2) var(--ez) 0.5s; }
+html.js:not(.rm) .sk-sw .rp-plate.in { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 60px 110px -50px rgba(0, 0, 0, 0.8); }
+html.js:not(.rm) .sk-sw .rp-plate.in { --sw: 100%; }
+html.js:not(.rm) .sk-sw .rp-m {
+  -webkit-mask-image: linear-gradient(146deg, #000 calc(var(--sw) * 1.24 - 14%), transparent calc(var(--sw) * 1.24 - 8%));
+  mask-image: linear-gradient(146deg, #000 calc(var(--sw) * 1.24 - 14%), transparent calc(var(--sw) * 1.24 - 8%));
+  scale: 1.08; transition: scale var(--sweep); }
+html.js:not(.rm) .sk-sw .rp-plate.in .rp-m { scale: 1; }
+html.js:not(.rm) .sk-sw .rp-plate::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; mix-blend-mode: screen;
+  background: linear-gradient(146deg, transparent calc(var(--sw) * 1.24 - 26%), rgb(var(--dust) / 0.08) calc(var(--sw) * 1.24 - 16%),
+    rgb(var(--dust) / 0.42) calc(var(--sw) * 1.24 - 9%), var(--spark) calc(var(--sw) * 1.24 - 8.1%), rgb(var(--cool) / 0.5) calc(var(--sw) * 1.24 - 7.7%), transparent calc(var(--sw) * 1.24 - 7%)); }
+.sk-split .rp-play { z-index: 2; }
+
+/* ---- thread: newest first on one hairline the scroll draws; a date lights as the line reaches it ---- */
+.sk-thread .sk-wrap { --rx: calc(var(--pad) + 4px); }
+.st-rail { position: absolute; left: var(--rx); top: 0; height: 0; width: 1px; background: var(--line); }
+.st-rail i { display: block; height: 100%; transform-origin: 50% 0; transform: scaleY(var(--tp, 1)); background: linear-gradient(var(--gold), var(--hair)); }
+.sk-thread .sk-it { display: grid; grid-template-columns: 150px minmax(0, 7fr) minmax(0, 5fr); gap: 0 4vw; align-items: start; }
+.st-date { position: relative; display: flex; align-items: center; gap: 12px; padding-top: 2px; white-space: nowrap; transition: color var(--d1) var(--ez); }
+.st-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; border: 1px solid var(--mute); background: var(--pit); transition: background-color var(--d1) var(--ez), border-color var(--d1) var(--ez), box-shadow var(--d1) var(--ez), scale var(--d1) var(--ez); }
+.sk-thread .sk-it.on .st-date { color: var(--ink); }
+.sk-thread .sk-it.on .st-dot { background: var(--gold); border-color: var(--gold); box-shadow: 0 0 0 5px rgb(var(--dust) / 0.14), 0 0 18px rgb(var(--dust) / 0.55); scale: 1.15; }
+.sk-thread .rc { padding-top: 0; }
+.sk-thread .rc-k span:last-child { display: none; } /* the date is on the rail */
+.sk-thread .rc-t { margin-top: 8px; }
+html.js:not(.rm) .sk-thread .rp-plate { opacity: 0; translate: 0 48px; transition: opacity var(--d3) var(--ez), translate var(--d3) var(--ez); }
+html.js:not(.rm) .sk-thread .sk-it.seen .rp-plate { opacity: 1; translate: 0 0; }
+
+/* ---- scene: the frame opens from a slit; the film inside holds at 2.39:1 with black bars, then fills the 3:2 frame (scrubbed) ---- */
+.sk-scene .sk-wrap { max-width: 1180px; }
+.sk-scene .sk-list { gap: 26vh; }
+.sk-scene .sk-it { display: grid; gap: 44px; width: min(100%, 112vh); margin: 0 auto; }
+.sk-scene .rp-plate { background: var(--screen); }
+html.js:not(.rm) .sk-scene .rp-plate { clip-path: inset(var(--fb, 0%) 0 round 10px); }
+html.js:not(.rm) .sk-scene .rp-m { clip-path: inset(var(--lb, 0%) 0); scale: var(--lz, 1); }
+.sk-scene .rc { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 5vw; align-items: start; }
+.sk-scene .rc-t { margin-top: 12px; }
+.sk-scene .rc-bd .rc-line { margin-top: 0; max-width: 40ch; font-size: clamp(19px, 1.6vw, 24px); }
+
+/* ---- focus: blocks across the screen's middle are sharp; the rest soften; crop marks close on the sharp plate (scrubbed) ---- */
+.sk-focus :is(.sk-media, .rc) { --f: 0; }
+.sk-focus .sk-it { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 5vw; align-items: center; }
+.sk-focus .sk-media { order: 2; }
+html.js:not(.rm) .sk-focus .rc { filter: blur(calc(var(--f) * 7px)); opacity: calc(1 - var(--f) * 0.55); }
+html.js:not(.rm) .sk-focus .rp-m { filter: blur(calc(var(--f) * 10px)) brightness(calc(1 - var(--f) * 0.35)); scale: calc(1 + var(--f) * 0.05); }
+.sf-marks { --c: var(--hair); --o: calc(-12px - var(--f, 0) * 26px); position: absolute; inset: var(--o); z-index: 2; pointer-events: none; opacity: calc(1 - var(--f, 0) * 0.85);
+  background:
+    linear-gradient(var(--c), var(--c)) 0 0 / 16px 1px, linear-gradient(var(--c), var(--c)) 0 0 / 1px 16px,
+    linear-gradient(var(--c), var(--c)) 100% 0 / 16px 1px, linear-gradient(var(--c), var(--c)) 100% 0 / 1px 16px,
+    linear-gradient(var(--c), var(--c)) 0 100% / 16px 1px, linear-gradient(var(--c), var(--c)) 0 100% / 1px 16px,
+    linear-gradient(var(--c), var(--c)) 100% 100% / 16px 1px, linear-gradient(var(--c), var(--c)) 100% 100% / 1px 16px;
+  background-repeat: no-repeat; }
+
+@media (max-width: 900px) {
+  .sk-list { gap: 15vh; }
+  .sk-split .sk-it, .sk-focus .sk-it, .sk-scene .rc { grid-template-columns: 1fr; gap: 24px; }
+  .sk-split .sk-it:nth-child(even) .sk-media, .sk-focus .sk-media { order: 0; }
+  .sk-scene .sk-it { gap: 28px; }
+  .sk-scene .rc-bd .rc-line { margin-top: 16px; font-size: 18px; }
+  .sf-marks { --o: calc(-8px - var(--f, 0) * 14px); }
+  /* thread: the rail is the marker column; dates hang on it, content starts one step in */
+  .sk-thread .sk-it { grid-template-columns: 1fr; gap: 16px; padding-left: 24px; }
+  .st-date { margin-left: -24px; }
+}
+
+/* ==== batch 19: strike variants; each changes one thing ==== */
+/* ---- glass (pane, lit, sheen): one frosted pane per project; plate inside drops its own ring (one layer) ---- */
+.sk-split { --glint: 255 255 255; }
+.sk-glass { --gp: clamp(14px, 1.6vw, 22px); --gl-f: rgb(8 11 30 / 0.26); --gl-bf: blur(22px) saturate(1.35) brightness(0.8); }
+.sk-glass[data-time='day'] { --gl-f: rgb(26 38 76 / 0.12); --gl-bf: blur(24px) saturate(1.4) brightness(0.74); }
+.sk-glass .sk-list { gap: 14vh; }
+.sk-glass .sk-it { position: relative; overflow: hidden; padding: var(--gp); border-radius: calc(var(--gp) + 8px); gap: 4vw;
+  background: var(--gl-f); -webkit-backdrop-filter: var(--gl-bf); backdrop-filter: var(--gl-bf); }
+.sk-glass .sk-it::before { content: ''; position: absolute; inset: 0; z-index: 3; padding: 1px; border-radius: inherit; pointer-events: none; /* full rim, brightest on the comet side */
+  background: linear-gradient(146deg, rgb(var(--glint) / 0.36), rgb(var(--glint) / 0.08) 36%, rgb(var(--glint) / 0.05) 66%, rgb(var(--dust) / 0.24));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+.sk-glass .rp-plate, html.js:not(.rm) .sk-glass .rp-plate.in { border-radius: 8px; box-shadow: none; }
+.sk-glass .sk-it > .rc { padding-right: var(--gp); }
+.sk-glass .sk-it:nth-child(even) > .rc { padding: 0 0 0 var(--gp); }
+
+/* ---- lit: the comet front sweeps the pane into being, then the plate ---- */
+@property --pw { syntax: '<percentage>'; inherits: false; initial-value: 100%; }
+html.js:not(.rm) .sk-lit .sk-it { --pw: 0%; transition: --pw var(--sweep);
+  -webkit-mask-image: linear-gradient(146deg, #000 calc(var(--pw) * 1.24 - 14%), transparent calc(var(--pw) * 1.24 - 8%));
+  mask-image: linear-gradient(146deg, #000 calc(var(--pw) * 1.24 - 14%), transparent calc(var(--pw) * 1.24 - 8%)); }
+html.js:not(.rm) .sk-lit .sk-it.in { --pw: 100%; }
+html.js:not(.rm) .sk-lit .sk-it::after { content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none; mix-blend-mode: screen;
+  background: linear-gradient(146deg, transparent calc(var(--pw) * 1.24 - 30%), rgb(var(--dust) / 0.06) calc(var(--pw) * 1.24 - 18%),
+    rgb(var(--dust) / 0.3) calc(var(--pw) * 1.24 - 9.5%), var(--spark) calc(var(--pw) * 1.24 - 8.2%), transparent calc(var(--pw) * 1.24 - 7.4%)); }
+html.js:not(.rm) .sk-lit .rp-plate { transition: --sw var(--sweep) 0.4s; }
+
+/* ---- sheen: a soft light band crosses the glass at the comet angle as the pane moves up the screen (scrubbed, -1..1) ---- */
+.sk-shine { position: absolute; inset: -60%; z-index: 2; pointer-events: none;
+  background: linear-gradient(146deg, transparent 38%, rgb(var(--glint) / 0.05) 44%, rgb(var(--glint) / 0.2) 49%, rgb(var(--glint) / 0.28) 49.6%, rgb(var(--dust) / 0.16) 50.6%, rgb(var(--glint) / 0.06) 54%, transparent 60%); mix-blend-mode: screen; } /* translate set on the element by main.ts (FR-7) */
+html.rm .sk-shine { translate: 8% 12%; }
+
+/* ---- trail: a comet streak crosses the plate along the sweep line; the plate opens out from its path ---- */
+@property --cw { syntax: '<percentage>'; inherits: true; initial-value: 80%; }
+html.js:not(.rm) .sk-sw.sk-trail .rp-plate { --cw: 0%; transition: --cw 1.15s var(--ez) 0.3s, box-shadow var(--d2) var(--ez) 0.5s; }
+html.js:not(.rm) .sk-sw.sk-trail .rp-plate.in { --cw: 80%; }
+html.js:not(.rm) .sk-sw.sk-trail .rp-m {
+  -webkit-mask-image: linear-gradient(146deg, transparent calc(50% - var(--cw)), #000 calc(50% - var(--cw) + 3%), #000 calc(50% + var(--cw) - 3%), transparent calc(50% + var(--cw)));
+  mask-image: linear-gradient(146deg, transparent calc(50% - var(--cw)), #000 calc(50% - var(--cw) + 3%), #000 calc(50% + var(--cw) - 3%), transparent calc(50% + var(--cw))); }
+html.js:not(.rm) .sk-sw.sk-trail .rp-plate::after { inset: auto; left: 50%; top: 50%; width: 140%; height: 2px; margin-top: -1px; opacity: 0; filter: drop-shadow(0 0 5px rgb(var(--dust) / 0.9));
+  transform-origin: 0 50%; transform: rotate(-34deg) translateX(57%);
+  background: linear-gradient(90deg, var(--spark), rgb(var(--dust) / 0.95) 1.5%, rgb(var(--dust) / 0.4) 18%, rgb(var(--cool) / 0.12) 45%, transparent 75%); }
+html.js:not(.rm) .sk-sw.sk-trail .rp-plate.in::after { animation: sk-streak 0.8s linear both; }
+html.js:not(.rm) .sk-sw.sk-trail .rp-plate::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; mix-blend-mode: screen; opacity: 0;
+  background: linear-gradient(146deg, transparent 42%, rgb(var(--dust) / 0.28) 49%, rgb(var(--glint) / 0.5) 50%, rgb(var(--dust) / 0.28) 51%, transparent 58%); }
+html.js:not(.rm) .sk-sw.sk-trail .rp-plate.in::before { animation: sk-seam 1.5s var(--ez) 0.25s both; }
+@keyframes sk-streak { 0% { opacity: 0; } 8%, 72% { opacity: 1; } 100% { opacity: 0; transform: rotate(-34deg) translateX(-57%); } }
+@keyframes sk-seam { 0% { opacity: 0; } 18% { opacity: 1; } 100% { opacity: 0; } }
+
+@media (max-width: 900px) {
+  .sk-glass { --gp: 12px; }
+  .sk-glass .sk-list { gap: 9vh; }
+  .sk-glass .sk-it { gap: 22px; }
+  .sk-glass .sk-it > .rc, .sk-glass .sk-it:nth-child(even) > .rc { padding: 0 6px 8px; }
+}
+
+/* ==== batch 20: glass openings with no diagonal sweep; Your Name motifs: rain on the glass, star glints ==== */
+.sk-glass .sk-media, .sk-glass .sk-it > .rc { position: relative; z-index: 1; }
+
+/* ---- wet: seeded drops on the pane, over the plate; faded behind the copy column; 3 per pane carry a short trail ---- */
+.sk-wet { position: absolute; inset: 0; z-index: 2; pointer-events: none; /* over the plate: rain on the window */
+  -webkit-mask: linear-gradient(90deg, #000 56%, rgb(0 0 0 / 0.3) 64%); mask: linear-gradient(90deg, #000 56%, rgb(0 0 0 / 0.3) 64%); }
+.sk-it:nth-child(even) .sk-wet { -webkit-mask: linear-gradient(270deg, #000 56%, rgb(0 0 0 / 0.3) 64%); mask: linear-gradient(270deg, #000 56%, rgb(0 0 0 / 0.3) 64%); }
+.sk-wet i { position: absolute; left: var(--x); top: var(--y); width: var(--s); height: calc(var(--s) * var(--e)); border-radius: 50% 50% 50% 50% / 44% 44% 56% 56%;
+  background: radial-gradient(circle at 36% 28%, rgb(var(--glint) / 0.95) 0 10%, transparent 18%), radial-gradient(ellipse at 50% 82%, rgb(var(--glint) / 0.4), transparent 56%), rgb(8 12 30 / 0.22);
+  box-shadow: inset 0 1px 1px rgb(0 0 0 / 0.35), 0 0 0 0.5px rgb(var(--glint) / 0.2), 0 1px 2px rgb(0 0 0 / 0.35); }
+.sk-wet i.t::before { content: ''; position: absolute; left: 38%; right: 38%; bottom: 70%; height: var(--t); border-radius: 1px;
+  background: linear-gradient(transparent, rgb(var(--glint) / 0.22)); }
+@media (max-width: 900px) {
+  .sk-wet, .sk-it:nth-child(even) .sk-wet { -webkit-mask: linear-gradient(#000 52%, rgb(0 0 0 / 0.3) 60%); mask: linear-gradient(#000 52%, rgb(0 0 0 / 0.3) 60%); }
+}
+
+/* ---- clear: the plate starts fogged (blur + haze) and clears like breath on cold glass ---- */
+html.js:not(.rm) .sk-clear .rp-m { filter: blur(14px) saturate(0.6); scale: 1.04; transition: filter var(--d3) var(--ez), scale var(--d3) var(--ez); }
+html.js:not(.rm) .sk-clear .rp-plate::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: rgb(var(--glint) / 0.2);
+  transition: opacity var(--d3) var(--ez); }
+html.js:not(.rm) .sk-clear .rp-plate.in .rp-m { filter: blur(0); scale: 1; }
+html.js:not(.rm) .sk-clear .rp-plate.in::after { opacity: 0; }
+
+/* ---- drop: a drop hits the glass at a seeded point; a ring runs out and the plate opens behind it ---- */
+html.js:not(.rm) .sk-drop .rp-m { clip-path: circle(0% at var(--px) var(--py)); transition: clip-path 1.3s var(--ez) 0.12s; }
+html.js:not(.rm) .sk-drop .rp-plate.in .rp-m { clip-path: circle(150% at var(--px) var(--py)); }
+html.js:not(.rm) .sk-drop .rp-plate::before, html.js:not(.rm) .sk-drop .rp-plate::after { content: ''; position: absolute; z-index: 1; pointer-events: none;
+  left: var(--px); top: var(--py); width: 260%; aspect-ratio: 1; margin: -130% 0 0 -130%; border-radius: 50%;
+  border: 1px solid rgb(var(--glint) / 0.7); box-shadow: 0 0 14px rgb(var(--dust) / 0.35), inset 0 0 14px rgb(var(--cool) / 0.2); opacity: 0; scale: 0; }
+html.js:not(.rm) .sk-drop .rp-plate.in::before { animation: sk-ring 1.5s var(--ez) 0.12s both; }
+html.js:not(.rm) .sk-drop .rp-plate.in::after { animation: sk-ring 1.7s var(--ez) 0.32s both; }
+@keyframes sk-ring { 0% { opacity: 0; scale: 0; } 10% { opacity: 1; } 100% { opacity: 0; scale: 1; } }
+
+/* ---- halftone: the plate prints in as a dot screen whose dots swell and merge ---- */
+@property --ht { syntax: '<length>'; inherits: false; initial-value: 11px; }
+html.js:not(.rm) .sk-halftone .rp-m { --ht: 0px; transition: --ht 1.5s cubic-bezier(0.3, 0, 0.2, 1) 0.1s; /* named exception: even speed keeps the dot screen visible */
+  -webkit-mask: radial-gradient(circle, #000 var(--ht), transparent calc(var(--ht) + 0.6px)) 0 0 / 14px 14px;
+  mask: radial-gradient(circle, #000 var(--ht), transparent calc(var(--ht) + 0.6px)) 0 0 / 14px 14px; }
+html.js:not(.rm) .sk-halftone .rp-plate.in .rp-m { --ht: 11px; }
+
+/* ---- stars: four-point glints at the pane corners; each flashes once when the pane enters ---- */
+.sk-stars { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.sk-stars i { position: absolute; width: 22px; aspect-ratio: 1; margin: -11px; opacity: 0;
+  clip-path: polygon(50% 0, 56% 44%, 100% 50%, 56% 56%, 50% 100%, 44% 56%, 0 50%, 44% 44%);
+  background: radial-gradient(circle, var(--spark) 12%, rgb(var(--dust) / 0.9) 30%, rgb(var(--cool) / 0.4) 60%, transparent 72%); }
+.sk-stars i:nth-child(1) { left: 22px; top: 22px; }
+.sk-stars i:nth-child(2) { right: 34px; bottom: 30px; width: 14px; margin: -7px; }
+.sk-stars i:nth-child(3) { right: 18%; top: 14px; width: 10px; margin: -5px; }
+html.js:not(.rm) .sk-it.in .sk-stars i { animation: sk-glint 1.1s var(--ez) var(--gd, 0.9s) both; }
+.sk-stars i:nth-child(1) { --gd: 0.9s; }
+.sk-stars i:nth-child(2) { --gd: 1.15s; }
+.sk-stars i:nth-child(3) { --gd: 1.35s; }
+@keyframes sk-glint { 0% { opacity: 0; scale: 0.2; rotate: -45deg; } 30% { opacity: 1; scale: 1; } 100% { opacity: 0; scale: 0.6; rotate: 0deg; } }
+html.rm .sk-stars i { opacity: 0.55; scale: 0.7; }
+
+/* ---- orbit: one star runs once around the pane rim while the plate comes into focus ---- */
+@property --oa { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.sk-ring { position: absolute; inset: 0; z-index: 3; padding: 1.5px; border-radius: inherit; pointer-events: none; opacity: 0;
+  background: conic-gradient(from var(--oa), transparent 0 84%, rgb(var(--dust) / 0.5) 94%, var(--spark) 97.5%, transparent 98%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+html.js:not(.rm) .sk-it.in .sk-ring { animation: sk-orbit 1.8s cubic-bezier(0.45, 0, 0.25, 1) 0.15s both; }
+@keyframes sk-orbit { 0% { --oa: 0deg; opacity: 0; } 8%, 80% { opacity: 1; } 100% { --oa: 360deg; opacity: 0; } }
+html.js:not(.rm) .sk-orbit .rp-m { filter: blur(10px); scale: 1.05; transition: filter 1.6s var(--ez) 0.15s, scale 1.6s var(--ez) 0.15s; }
+html.js:not(.rm) .sk-orbit .rp-plate.in .rp-m { filter: blur(0); scale: 1; }

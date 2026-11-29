@@ -1,0 +1,18 @@
+---
+// b31 shared work history (b30 Type, picked by William): arc sheet + step timeline
+import { roles, H } from '../data';
+---
+<section class="arc gl" id="hist" data-pp="enter" data-span="0.9" data-arc>
+  <div class="tl">
+    <div class="tl-hd rv"><p class="meta">01 — Experience</p><h2 set:html={H('Work history')} /><p class="cnt"><b class="cnt-n">01</b> / {String(roles.length).padStart(2, '0')}</p></div>
+    <ol class="tl-l" data-pp="center" data-latch>
+      <li class="tl-tr" aria-hidden="true"><i></i></li>
+      {roles.map((r, i) => (
+        <li class="tl-s" data-step={i}><span class="tl-d" aria-hidden="true"></span>
+          <div class="role-h"><p class="meta">{r.date}</p><h3>{r.role}</h3><p class="org">{r.org}</p></div>
+          <ul class="role-b">{r.b.map((t) => <li>{t}</li>)}</ul>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>

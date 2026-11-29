@@ -1,0 +1,37 @@
+/* twilight: name on the dark sea under the gold horizon; a 2-column catalog the comet trail snakes through */
+#sky { background: linear-gradient(to top, #120f2a 0%, #2a2140 30%, #e9a27a 36%, #c8657c 44%, #4a3a7e 62%, #0b1030 100%); }
+#trail { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 1; pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 70px, #000 150px); mask-image: linear-gradient(to bottom, transparent 70px, #000 150px); }
+
+.hero { position: relative; height: 100vh; height: 100svh; min-height: 620px; padding: 0 var(--pad) max(72px, 9vh); display: flex; align-items: flex-end; }
+.h-low { display: grid; grid-template-columns: auto 1fr; column-gap: 5vw; align-items: end; width: 100%; }
+.h-meta { grid-column: 1 / -1; margin-bottom: 18px; color: rgba(225, 222, 245, 0.66); }
+.name { font-weight: 600; font-size: clamp(64px, 10.4vw, 160px); line-height: 0.86; letter-spacing: -0.045em; margin-left: -0.04em; white-space: nowrap; }
+.name .ln { display: inline-block; }
+.hook { max-width: 26ch; justify-self: end; font-size: clamp(18px, 1.5vw, 22px); line-height: 1.38; color: var(--ink2); padding-bottom: 0.4em; }
+
+.work { position: relative; padding: 26vh var(--pad) 18vh; max-width: 1240px; margin: 0 auto; }
+.w-head { display: grid; gap: 18px; margin: 0 0 140px 0; max-width: 1000px; }
+.w-head h2 { font-weight: 550; font-size: clamp(38px, 5vw, 72px); line-height: 0.98; letter-spacing: -0.035em; max-width: 15ch; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 7vw; row-gap: 132px; padding: 0 28px; }
+.card article { opacity: 0.68; transition: opacity 0.7s; }
+.card.lit article { opacity: 1; }
+.card .title { margin-top: 18px; }
+.p-n { transition: color 0.5s; }
+.card.lit .p-n { color: var(--gold); }
+
+@media (max-width: 760px) {
+  .hero { padding-bottom: 68px; min-height: 0; }
+  .h-low { grid-template-columns: 1fr; }
+  .h-meta > span:nth-child(2) { display: none; }
+  .name { font-size: 24vw; white-space: normal; }
+  .name .ln { display: block; }
+  .hook { justify-self: start; margin-top: 18px; font-size: 18px; }
+  .work { padding: 16vh 0 14vh; }
+  .w-head { padding: 0 var(--pad); margin-bottom: 96px; }
+  .grid { grid-template-columns: 1fr; row-gap: 96px; padding: 0 30px; }
+}
+
+/* film still: hook under the name, clear of the figure on the right */
+html.film .h-low { grid-template-columns: 1fr; }
+html.film .hook { justify-self: start; margin-top: 22px; }

@@ -1,0 +1,24 @@
+---
+// b24: CV preview sheet; any link to the CV opens it (modifier clicks still open the PDF). Image = public/resume.pdf, page 1 (npm run resume renders both)
+import { site } from '../content';
+---
+<dialog class="cv" aria-labelledby="cv-h" data-lenis-prevent>
+  <div class="cv-bar">
+    <p id="cv-h" class="meta">Résumé</p>
+    <a class="cv-dl" href={site.links.cv} download="William-Jin-Resume.pdf">Download PDF</a>
+    <button type="button" class="cv-x" aria-label="Close" data-close><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" /></svg></button>
+  </div>
+  <div class="cv-page"><img src="/resume-preview.webp" width="1870" height="2420" alt="William Jin's résumé, page 1" loading="lazy" decoding="async" /></div>
+</dialog>
+
+<script>
+  const d = document.querySelector<HTMLDialogElement>('dialog.cv')!;
+  const cv = d.querySelector<HTMLAnchorElement>('.cv-dl')!.getAttribute('href');
+  document.addEventListener('click', (e) => {
+    const a = (e.target as Element).closest<HTMLAnchorElement>('a[href]');
+    if (!a || d.contains(a) || a.getAttribute('href') !== cv || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    d.showModal();
+  });
+  d.addEventListener('click', (e) => { if (e.target === d || (e.target as Element).closest('[data-close]')) d.close(); }); // backdrop or ×
+</script>

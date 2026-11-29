@@ -1,0 +1,220 @@
+---
+import '../designs/terminal/terminal.css';
+import { site, work, stack } from '../designs/content';
+import { rows, size, owner, flags, lsDate, log } from '../designs/terminal/data';
+
+const pad = (n: number, w = 2) => String(n).padStart(w, ' ');
+const kinds = work.reduce<Record<string, number>>((a, w) => ((a[w.kind] = (a[w.kind] ?? 0) + 1), a), {});
+const techCount = new Set(work.flatMap((w) => w.stack)).size;
+const edgeCount = work.reduce((a, w) => a + w.stack.length, 0);
+const focus = site.focus.map((f) => f.replace(/^[A-Z][a-z]/, (m) => m.toLowerCase()));
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>William Jin, software engineer</title>
+    <meta name="description" content={site.intro} />
+    <meta name="theme-color" content="#0b0b0b" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <script is:inline>
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('rm');
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#work">Skip to work</a>
+
+    <header class="ledger" id="top">
+      <div class="lg-col">
+        <h1 class="lg-name">{site.name}</h1>
+        <p>{site.role}</p>
+        <p class="dim">{site.city}</p>
+      </div>
+      <dl class="lg-col">
+        <dt>program</dt>
+        <dd>{site.program}</dd>
+        <dd>{site.school}</dd>
+        <dd class="dim">grad {site.grad}</dd>
+      </dl>
+      <dl class="lg-col">
+        <dt>status</dt>
+        <dd><span class="sig-dot" aria-hidden="true"></span>{site.status}</dd>
+        <dt>index</dt>
+        <dd>{work.length} entries · {kinds.project} project · {kinds.work} work · {kinds.research} research · {kinds.hackathon} hack</dd>
+      </dl>
+      <dl class="lg-col lg-focus">
+        <dt>focus</dt>
+        {site.focus.map((f) => <dd>{f}</dd>)}
+      </dl>
+      <dl class="lg-col lg-links">
+        <dt>links</dt>
+        <dd><a href={site.links.cv}>CV <span aria-hidden="true">↗</span></a></dd>
+        <dd><a href={site.links.github}>GitHub <span aria-hidden="true">↗</span></a></dd>
+        <dd><a href={site.links.linkedin}>LinkedIn <span aria-hidden="true">↗</span></a></dd>
+        <dd><a href={site.links.mail}>Email <span aria-hidden="true">↗</span></a></dd>
+      </dl>
+      <dl class="lg-col lg-time">
+        <dt>local · Waterloo</dt>
+        <dd class="big" data-r="clock">--:--:--</dd>
+        <dd class="dim" data-r="date">&nbsp;</dd>
+      </dl>
+    </header>
+
+    <nav class="status" aria-label="Sections and live readouts">
+      <div class="st-read" aria-hidden="true">
+        <span class="st-cell st-up"><b>up</b><span data-r="up">00:00:00</span></span>
+        <span class="st-cell st-xy"><b>x</b><span data-r="x">0000</span><b>y</b><span data-r="y">0000</span></span>
+        <span class="st-cell"><b>scroll</b><span data-r="scroll">000%</span></span>
+        <span class="st-cell"><b>fps</b><span data-r="fps">--</span></span>
+        <span class="st-cell st-pwd" data-r="pwd">~/</span>
+      </div>
+      <ul class="st-nav">
+        <li><a href="#work">work</a></li>
+        <li><a href="#about">about</a></li>
+        <li><a href="#contact">contact</a></li>
+        <li><a href={site.links.cv}>cv</a></li>
+      </ul>
+    </nav>
+
+    <div class="split">
+      <div class="main">
+        <section class="hero" data-pwd="~/" aria-label="Intro">
+          <p class="statement">{site.intro}</p>
+          <p class="hero-sub dim">
+            <span>Fig. 1 links {work.length} projects to the {techCount} tools they use. <span class="hint-fine">Hover a node to name it. Click to open it.</span><span class="hint-touch">Tap a node to open it.</span></span>
+            <span class="kbd-hint-inline">In the list: <kbd>j</kbd> <kbd>k</kbd> to move, <kbd>enter</kbd> to open.</span>
+          </p>
+        </section>
+
+        <section id="work" class="work" data-pwd="~/work" aria-labelledby="work-h">
+          <div class="sec-head">
+            <h2 id="work-h"><span class="prompt" aria-hidden="true">$</span> ls -lt ~/work</h2>
+            <span class="dim">total {work.length}</span>
+          </div>
+          <div class="ls-head" aria-hidden="true">
+            <span>pwrh</span><span>ln</span><span>owner</span><span class="r">size</span><span>date</span><span>name</span>
+          </div>
+          <ol class="ls" role="list">
+            {rows.map((w, i) => (
+              <li class="ls-item" data-id={w.id}>
+                <button class="ls-row" type="button" aria-expanded="false" aria-controls={`x-${w.id}`} tabindex={i === 0 ? 0 : -1} data-i={i}>
+                  <span class="c-kind" aria-label={w.kind}>{flags(w.kind)}</span>
+                  <span class="c-ln" aria-label={`${w.links.length} links`}>{pad(w.links.length)}</span>
+                  <span class="c-own">{owner(w)}</span>
+                  <span class="c-size r">{size[w.id]}</span>
+                  <span class="c-date">{lsDate(w)}</span>
+                  <span class="c-name">{w.title}</span>
+                </button>
+                <div class="ls-x" id={`x-${w.id}`} hidden>
+                  <p class="x-line">{w.line}</p>
+                  <ul class="x-facts">{w.facts.map((f) => <li>{f}</li>)}</ul>
+                  <dl class="x-meta">
+                    {w.role && (<><dt>role</dt><dd>{w.role}{w.org ? `, ${w.org}` : ''}</dd></>)}
+                    {!w.role && w.org && (<><dt>event</dt><dd>{w.org}</dd></>)}
+                    <dt>date</dt><dd>{w.date}</dd>
+                    <dt>stack</dt><dd>{w.stack.join(' · ')}</dd>
+                    {w.links.length > 0 && (
+                      <><dt>links</dt><dd class="x-links">{w.links.map((l) => <a href={l.href}>{l.label} <span aria-hidden="true">↗</span></a>)}</dd></>
+                    )}
+                  </dl>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <p class="keys" aria-hidden="true">
+            <span><kbd>↑</kbd><kbd>↓</kbd> or <kbd>j</kbd><kbd>k</kbd> move</span>
+            <span><kbd>enter</kbd> open</span>
+            <span><kbd>esc</kbd> close</span>
+            <span class="dim">p project · w work · r research · h hackathon · ln links</span>
+          </p>
+        </section>
+      </div>
+
+      <aside class="panel" aria-label="Figure: work graph">
+        <div class="pn-head">
+          <span>fig.1 work graph</span>
+          <span class="dim">{work.length} projects × {techCount} tools · {edgeCount} edges</span>
+        </div>
+        <div class="pn-stage">
+          <canvas class="gl" role="img" aria-label={`A rotating 3D graph drawn in mono glyphs: ${work.length} projects linked to the ${techCount} tools they use. Hover a node to name it; click to open it in the list.`}></canvas>
+        </div>
+        <div class="pn-foot" aria-hidden="true">
+          <span><b>node</b><span data-g="node">—</span></span>
+          <span><b>yaw</b><span data-g="yaw">000°</span></span>
+          <span><b>energy</b><span data-g="energy">0.0000</span></span>
+          <span><b>grid</b><span data-g="grid">0×0</span></span>
+        </div>
+      </aside>
+    </div>
+
+    <section id="about" class="about" data-pwd="~/about" aria-labelledby="about-h">
+      <div class="sec-head">
+        <h2 id="about-h"><span class="prompt" aria-hidden="true">$</span> cat about</h2>
+      </div>
+      <div class="ab-grid">
+        <p class="ab-intro">{site.program} at the {site.school}, graduating {site.grad}. I work on {focus.slice(0, -1).join(', ')} and {focus.at(-1)}.</p>
+
+        <div class="ab-log">
+          <h3 class="sub-h">jobs.log</h3>
+          <ol class="log" role="list">
+            {log.map((j) => (
+              <li>
+                <span class="lg-t">{j.start} <span class="dim">→</span> {j.end}</span>
+                <span class="lg-r">{j.role}</span>
+                <span class="lg-o">{j.org}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        <div class="ab-edu">
+          <h3 class="sub-h">education</h3>
+          <dl class="kv">
+            <dt>school</dt><dd>{site.school}</dd>
+            <dt>program</dt><dd>{site.program}</dd>
+            <dt>grad</dt><dd>{site.grad}</dd>
+            <dt>city</dt><dd>{site.city}</dd>
+          </dl>
+        </div>
+
+        <div class="ab-stack">
+          <h3 class="sub-h">stack</h3>
+          <div class="stk">
+            {Object.entries(stack).map(([k, v]) => (
+              <dl><dt>{k.toLowerCase()}</dt>{v.map((x) => <dd>{x}</dd>)}</dl>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="contact" data-pwd="~/contact" aria-labelledby="contact-h">
+      <div class="sec-head">
+        <h2 id="contact-h"><span class="prompt" aria-hidden="true">$</span> contact</h2>
+      </div>
+      <p class="ct-big">{site.status}.</p>
+      <div class="cmd">
+        <code class="cmd-text"><span class="prompt" aria-hidden="true">$</span> mail <a href={site.links.mail}>{site.links.email}</a></code>
+        <button class="cmd-copy" type="button" data-copy={site.links.email}><span data-copy-label aria-live="polite">copy</span></button>
+      </div>
+      <ul class="ct-links" role="list">
+        <li><a href={site.links.cv}><span class="dim">open</span> resume.pdf</a></li>
+        <li><a href={site.links.github}><span class="dim">open</span> github.com/WilliamJin123 <span aria-hidden="true">↗</span></a></li>
+        <li><a href={site.links.linkedin}><span class="dim">open</span> linkedin <span aria-hidden="true">↗</span></a></li>
+        <li><a href={site.links.devpost}><span class="dim">open</span> devpost <span aria-hidden="true">↗</span></a></li>
+      </ul>
+      <footer class="foot dim">
+        <span>{site.name} · {site.city}</span>
+        <a href="#top">back to top ↑</a>
+      </footer>
+    </section>
+
+    <script>
+      import '../designs/terminal/main';
+    </script>
+  </body>
+</html>

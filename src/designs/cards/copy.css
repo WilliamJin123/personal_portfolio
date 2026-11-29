@@ -1,0 +1,39 @@
+/* copy + scroll variants (copy.ts); keyed by html[data-copy] */
+
+/* dock */
+.ndock { position: fixed; left: 0; top: 0; z-index: 11; transform-origin: 0 0; font-weight: 600; color: var(--ink); pointer-events: none; white-space: nowrap; will-change: transform; text-shadow: 0 1px 3px rgba(4, 8, 30, 0.4); }
+.ndock span { display: inline-block; }
+html.dock-on .hero .name { visibility: hidden; }
+html.dock-on .f-name b { opacity: 0; }
+@media (max-width: 760px) { .ndock { white-space: normal; } .ndock span { display: block; } }
+
+/* chapters: fixed rail + sticky titles */
+.rail { position: fixed; left: calc(var(--pad) * 0.5 - 6px); top: 50%; z-index: 9; transform: translateY(-50%); display: grid; gap: 22px; pointer-events: none; transition: opacity 0.5s; }
+html:not(.past) .rail { opacity: 0; }
+.rail p { position: relative; display: grid; justify-items: center; gap: 8px; font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--mute); transition: color 0.3s; }
+.rail span { writing-mode: vertical-rl; transform: rotate(180deg); }
+.rail i { width: 1px; height: 34px; background: var(--line); position: relative; overflow: hidden; }
+.rail i::after { content: ''; position: absolute; inset: 0; background: var(--ink); transform-origin: top; transform: scaleY(var(--p, 0)); }
+.rail p.on { color: var(--ink); }
+@media (min-width: 1001px) {
+  html[data-copy='chapters'] :is(.sec.exp, .sec.about) { display: grid; grid-template-columns: minmax(220px, 0.42fr) 1fr; column-gap: 6vw; align-items: start; }
+  html[data-copy='chapters'] :is(.sec.exp, .sec.about) > .s-head { position: sticky; top: 140px; margin-bottom: 0; }
+  html[data-copy='chapters'] .sec.about h2.sr { position: static; width: auto; height: auto; clip: auto; font-weight: 550; font-size: clamp(38px, 5vw, 72px); line-height: 1; letter-spacing: -0.035em; }
+  html[data-copy='chapters'] .sec.about .ab { grid-template-columns: 1fr; gap: 56px; }
+  html[data-copy='chapters'] main { padding-left: 34px; }
+}
+@media (max-width: 1000px) { .rail { display: none; } }
+
+/* marquee */
+.mq { overflow: hidden; margin: 0 calc(-1 * var(--pad)) 28px; pointer-events: none; }
+#contact > .mq { margin-bottom: 8px; }
+.mq-t { display: flex; gap: 0.35em; white-space: nowrap; font-weight: 600; font-size: clamp(72px, 15vw, 240px); line-height: 0.9; letter-spacing: -0.05em; will-change: transform; }
+.mq-t em { font-style: normal; color: transparent; -webkit-text-stroke: 1px rgba(230, 232, 250, 0.55); }
+.mq-t i { font-style: normal; color: var(--mute); font-weight: 300; }
+
+/* ruled: lines drawn by --rl */
+html.ruled-on :is(.rows, .kit) { border-top: 0; }
+html.ruled-on .rl { position: relative; border-color: transparent !important; }
+html.ruled-on .rl::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: rgba(220, 225, 255, 0.22); transform-origin: left; transform: scaleX(var(--rl, 0)); }
+html.ruled-on :is(.s-head, .cw-head).rl { padding-bottom: 22px; }
+html.ruled-on .foot.rl::after { top: 0; bottom: auto; }

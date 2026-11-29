@@ -1,0 +1,16 @@
+---
+// one project, plain HTML: meta, title, org, line, facts, stack, links
+import type { Work } from '../content';
+interface Props { w: Work; i: number }
+const { w, i } = Astro.props;
+const KIND: Record<string, string> = { project: 'Project', work: 'Work', research: 'Research', hackathon: 'Hackathon' };
+---
+<article aria-labelledby={`t-${w.id}`}>
+  <p class="meta p-meta"><span class="p-n">{String(i + 1).padStart(2, '0')}</span><span>{KIND[w.kind]}</span><span>{w.date}</span></p>
+  <h3 class="title" id={`t-${w.id}`} data-rv>{w.title}</h3>
+  {w.org && <p class="org">{w.role ? `${w.role}, ` : ''}{w.org}</p>}
+  <p class="line">{w.line}</p>
+  <ul class="facts">{w.facts.map((f) => <li>{f}</li>)}</ul>
+  <p class="meta stack">{w.stack.map((s) => <span>{s}</span>)}</p>
+  {w.links.length > 0 && <p class="links">{w.links.map((l) => <a href={l.href}>{l.label}<span aria-hidden="true">↗</span></a>)}</p>}
+</article>

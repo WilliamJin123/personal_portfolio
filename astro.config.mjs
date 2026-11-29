@@ -1,11 +1,20 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import { readdirSync } from 'node:fs';
 
-// https://astro.build/config
-// Static site — the paper landing page (src/pages/index.astro) plus the dark
-// WebGL second site (src/pages/3d.astro).
+// prod: src/pages only (/ = the redesign). LAB=1 adds every src/lab/<name>.astro at /<name> (design variants, old landing).
+const lab = {
+  name: 'lab-pages',
+  hooks: {
+    'astro:config:setup': ({ injectRoute }) => {
+      if (!process.env.LAB) return;
+      for (const f of readdirSync(new URL('./src/lab/', import.meta.url)))
+        if (f.endsWith('.astro')) injectRoute({ pattern: `/${f.slice(0, -6)}`, entrypoint: `./src/lab/${f}` });
+    },
+  },
+};
+
 export default defineConfig({
   output: 'static',
-  // the 3D mode briefly shipped as /studio — keep the old URL working
-  redirects: { '/studio': '/3d' },
+  integrations: [lab],
 });

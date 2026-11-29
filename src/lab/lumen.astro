@@ -1,0 +1,171 @@
+---
+import '../designs/lumen/lumen.css';
+import { site, work, jobs, stack } from '../designs/content';
+
+const pad = (n: number) => String(n).padStart(2, '0');
+const KIND: Record<string, string> = { project: 'Project', work: 'Role', research: 'Research', hackathon: 'Hackathon' };
+const linked = (org: string) => work.find((w) => w.org === org && w.kind === 'work')?.id;
+const first = jobs[jobs.length - 1].date;
+const since = `${first.split(' ')[0]} ${first.slice(-4)}`;
+const years = [...new Set(work.map((w) => w.year))].sort();
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>William Jin, software engineer</title>
+    <meta name="description" content={site.intro} />
+    <meta name="theme-color" content="#06081a" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@1,6..72,300..400&display=swap" rel="stylesheet" />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('rm');
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#work">Skip to work</a>
+    <div class="sky" aria-hidden="true"><canvas id="gl"></canvas></div>
+    <div class="grain" aria-hidden="true"></div>
+    <div class="scrim" aria-hidden="true"></div>
+
+    <header class="frame">
+      <a class="f-name" href="#top" aria-label="William Jin, back to top"><b>{site.name}</b><span>{site.role}</span></a>
+      <nav class="f-nav" aria-label="Main">
+        <a href="#work"><i>01</i>Work</a><a href="#experience"><i>02</i>Experience</a><a href="#about"><i>03</i>About</a><a href="#contact"><i>04</i>Contact</a><a href={site.links.cv} class="cv">CV<span aria-hidden="true">↗</span></a>
+      </nav>
+      <p class="f-time">{site.city} <time id="clock">--:--</time></p>
+      <p class="f-sec" aria-hidden="true"><span id="fsec">Index</span><b class="f-bar"><i id="fbar"></i></b></p>
+      <p class="f-status"><i></i>{site.status}</p>
+    </header>
+
+    <main>
+      <section class="hero" id="top" aria-labelledby="hero-h">
+        <div class="hero-grid">
+          <p class="hook" data-rv="hero">I build agents, ML systems and the software around them, <em>from the database to the pixels.</em></p>
+          <dl class="hero-meta" data-fade="hero">
+            <div><dt>Study</dt><dd>{site.program}<br />{site.school}</dd></div>
+            <div><dt>Focus</dt><dd>{site.focus.join(', ')}</dd></div>
+            <div><dt>Graduating</dt><dd>{site.grad}</dd></div>
+          </dl>
+        </div>
+        <h1 id="hero-h" class="name" data-rv="name"><span class="nw">{site.first}</span> <span class="nw">{site.last}</span></h1>
+      </section>
+
+      <section class="sec work" id="work" aria-labelledby="work-h">
+        <header class="sec-head">
+          <p class="lab" data-fade><span>01</span>Index</p>
+          <h2 id="work-h" data-rv>Selected work</h2>
+          <p class="sec-note" data-fade>{work.length} entries, {years[0]}–{years[years.length - 1]}. Open a row to read it.</p>
+        </header>
+        <div class="idx-cols" aria-hidden="true" data-fade><span>No.</span><span>Title</span><span>Kind</span><span>Year</span></div>
+        <ol class="idx">
+          {work.map((w, i) => (
+            <li class="row" id={`w-${w.id}`} data-row>
+              <h3 class="head-h">
+                <button class="head" type="button" aria-expanded="false" aria-controls={`p-${w.id}`} id={`b-${w.id}`}>
+                  <span class="c-n"><span class="mk">{pad(i + 1)}</span></span>
+                  <span class="c-t"><span class="mk">{w.title}</span></span>
+                  <span class="c-k"><span class="mk">{KIND[w.kind]}{w.kind === 'hackathon' && w.org ? `, ${w.org}` : ''}</span></span>
+                  <span class="c-y"><span class="mk">{w.year}</span></span>
+                  <span class="c-x" aria-hidden="true"><i></i><i></i></span>
+                </button>
+              </h3>
+              <div class="panel" id={`p-${w.id}`} role="region" aria-labelledby={`b-${w.id}`}>
+                <div class="p-in">
+                  <div class="p-main">
+                    <p class="p-line" data-pl>{w.line}</p>
+                    <ol class="p-facts">
+                      {w.facts.map((f, k) => <li><span class="fn">{String.fromCharCode(97 + k)}</span><span data-pl>{f}</span></li>)}
+                    </ol>
+                  </div>
+                  <dl class="p-meta">
+                    {w.role && <div><dt>Role</dt><dd data-pl>{w.role}</dd></div>}
+                    {w.org && <div><dt>{w.kind === 'hackathon' ? 'Event' : 'With'}</dt><dd data-pl>{w.org}</dd></div>}
+                    <div><dt>When</dt><dd data-pl>{w.date}</dd></div>
+                    <div><dt>Stack</dt><dd data-pl>{w.stack.join(', ')}</dd></div>
+                  </dl>
+                  <div class="p-links">
+                    {w.links.length > 0
+                      ? w.links.map((l) => <a href={l.href} data-pl>{l.label}<span aria-hidden="true">↗</span></a>)
+                      : <span class="none" data-pl>No public link</span>}
+                  </div>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section class="sec exp" id="experience" aria-labelledby="exp-h">
+        <header class="sec-head">
+          <p class="lab" data-fade><span>02</span>Experience</p>
+          <h2 id="exp-h" data-rv>Where I have worked</h2>
+          <p class="sec-note" data-fade>{jobs.length} roles since {since}.</p>
+        </header>
+        <ol class="jobs">
+          {jobs.map((j) => {
+            const id = linked(j.org);
+            return (
+              <li class="job" data-row>
+                <span class="j-d"><span class="mk">{j.date}</span></span>
+                <span class="j-r"><span class="mk">{j.role}</span></span>
+                <span class="j-o"><span class="mk">{id ? <a href={`#w-${id}`} data-open={id}>{j.org}<span aria-hidden="true">↘</span></a> : j.org}</span></span>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+
+      <section class="sec about" id="about" aria-labelledby="about-h">
+        <header class="sec-head">
+          <p class="lab" data-fade><span>03</span>About</p>
+          <h2 id="about-h" class="sr">About</h2>
+        </header>
+        <div class="ab">
+          <p class="lead" data-rv>I work across agentic systems, applied ML, <em>full stack and iOS.</em></p>
+          <div class="ab-cols">
+            <div class="ab-col" data-fade>
+              <h3 class="lab">Education</h3>
+              <p class="ab-big">{site.school}</p>
+              <p class="ab-sm">{site.program}. Graduating {site.grad}.</p>
+            </div>
+            <div class="ab-col" data-fade>
+              <h3 class="lab">Now</h3>
+              <p class="ab-big">{jobs[0].role}, {jobs[0].org}</p>
+              <p class="ab-sm">{jobs[0].date}. {site.status}.</p>
+            </div>
+          </div>
+          <div class="kit-wrap">
+            <h3 class="lab" data-fade>Toolkit</h3>
+            <dl class="kit">
+              {Object.entries(stack).map(([k, v]) => <div data-row><dt><span class="mk">{k}</span></dt><dd><span class="mk">{v.join(', ')}</span></dd></div>)}
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec contact" id="contact" aria-labelledby="contact-h">
+        <header class="sec-head">
+          <p class="lab" data-fade><span>04</span>Contact</p>
+        </header>
+        <h2 id="contact-h" class="c-h" data-rv>Open to 2027 internships. <em>Say hello.</em></h2>
+        <a class="c-mail" href={site.links.mail} data-fade>{site.links.email}<span aria-hidden="true">↗</span></a>
+        <ul class="c-links" data-fade>
+          <li><a href={site.links.cv}>CV<span aria-hidden="true">↗</span></a></li>
+          <li><a href={site.links.github}>GitHub<span aria-hidden="true">↗</span></a></li>
+          <li><a href={site.links.linkedin}>LinkedIn<span aria-hidden="true">↗</span></a></li>
+          <li><a href={site.links.devpost}>Devpost<span aria-hidden="true">↗</span></a></li>
+        </ul>
+        <footer class="foot"><span>© 2026 {site.name}</span><span>{site.city}</span><span>Astro, three.js</span></footer>
+      </section>
+    </main>
+
+    <script>
+      import '../designs/lumen/main';
+    </script>
+  </body>
+</html>

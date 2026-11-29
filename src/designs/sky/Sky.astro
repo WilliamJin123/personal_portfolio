@@ -1,0 +1,78 @@
+---
+// batch 18: the 5 real builds, four transitions tied to the Your Name sky; one timing system (sky.css), one trigger per row
+import Page from '../b6/Page.astro';
+import Plate from '../real/Plate.astro';
+import Copy from '../real/Copy.astro';
+import Duo, { type DuoKind } from '../real/Duo.astro';
+import Hero from '../real/Hero.astro';
+import Cv from '../real/Cv.astro';
+import '../comet/comet.css';
+import '../cards/cards.css';
+import '../real/real.css';
+import './sky.css';
+import './b22.css';
+import { reals } from '../real/data';
+export type Move = 'strike' | 'thread' | 'scene' | 'focus' | 'pane' | 'lit' | 'sheen' | 'trail' | 'clear' | 'drop' | 'halftone' | 'orbit' | 'window' | 'rise' | 'slats' | 'cord' | 'dusk' | 'pop';
+// dv: batch 20 day backdrop re-cuts; tg: batch 21 icon toggle (routes /t-<kind>[-day]/)
+// b22: in-place night/day (flip swap, both skies on the page), lean copy, five more photo entries (routes /u-<move>[-day]/)
+// b23: b22 plus the day re-cut (clouds hold to 80% of the page) (routes /v-<move>[-day]/)
+interface Props { move: Move; time: 'night' | 'day'; dv?: 'slow' | 'fade' | 'drift'; tg?: Exclude<DuoKind, 'text'>; b22?: boolean; b23?: boolean }
+const { move, time, dv, tg, b23 = false } = Astro.props, b22 = Astro.props.b22 || b23;
+const sw = b23 ? 'v' : 'u';
+const night = b22 ? `/${sw}-${move}/` : tg ? `/t-${tg}/` : `/s-${move}/`, day = b22 ? `/${sw}-${move}-day/` : tg ? `/t-${tg}-day/` : `/s-${move}-day${dv ? `-${dv}` : ''}/`;
+const NIGHT = 'aifall', DAY = b23 ? 'ydfade' : 'yopenhold';
+const SUB = 'Software engineering student at Waterloo. I build AI agents, iOS apps and the backends behind them.';
+const POP = move === 'pop', SUB24 = 'SWE @ UWaterloo · Class of 2028'; // b24 iterates on pop only
+// thread is a timeline: newest first
+const DATED = ['backtrack', 'batch', 'kan-cppn', 'volleyclip', 'stitch'];
+// batch 19: strike family shares the sweep (.sk-sw); pane, lit, sheen sit on glass
+const SW = ['strike', 'pane', 'lit', 'sheen', 'trail'].includes(move);
+// batch 20: glass openings, no diagonal sweep; wet = drops on the glass, stars = four-point glints
+const OPEN = ['clear', 'drop', 'halftone', 'orbit', 'window', 'rise', 'slats', 'cord', 'dusk', 'pop'].includes(move);
+const GLASS = OPEN || ['pane', 'lit', 'sheen'].includes(move), SPLIT = SW || OPEN;
+const WET = move === 'clear' || move === 'drop', STARS = move === 'halftone' || move === 'orbit';
+// seeded per row: same drops every build
+const rng = (seed: number) => () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+const drops = (i: number) => {
+  const r = rng(97 + i * 31);
+  return Array.from({ length: 34 }, (_, k) => { const t = k < 3; return { x: 1 + r() * 98, y: 2 + r() * 96, s: (t ? 7 : 2.2) + r() * r() * 9, e: 1.05 + r() * 0.25, t: t ? 18 + r() * 54 : 0 }; });
+};
+const hit = (i: number) => { const r = rng(7 + i * 13); return `--px:${(28 + r() * 44).toFixed(1)}%;--py:${(30 + r() * 40).toFixed(1)}%`; };
+const list = move === 'thread' ? DATED.flatMap((id) => reals.filter((r) => r.w.id === id)) : reals;
+---
+<Page still={time === 'day' ? (dv ? (`yd${dv}` as const) : DAY) : NIGHT} alt={b22 ? (time === 'day' ? NIGHT : DAY) : undefined} time={b22 ? time : undefined} copy={b22 ? 'b22' : undefined} hist={POP} hint="Scroll for work">
+  <Duo slot="nav" time={time} night={night} day={day} kind={b22 ? 'flip' : tg} swap={b22} />
+  <Hero slot="hero" sub={POP ? SUB24 : b22 ? SUB : undefined} status={POP} />
+
+  <section slot="work" class:list={['sk', `sk-${move}`, { 'sk-sw': SW, 'sk-glass': GLASS, 'sk-split': SPLIT }]} id="work" data-move={move} data-time={time} data-fade={POP ? 1200 : undefined} aria-labelledby="work-h">
+    <header class="cw-head">
+      <p class="meta" data-fd><span>{POP ? '02' : '01'}</span><span>Projects</span></p>
+      <h2 id="work-h" data-rv>{POP ? 'Catalog' : 'Selected work'}</h2>
+    </header>
+    <div class="sk-wrap">
+      {move === 'thread' && <div class="st-rail" aria-hidden="true"><i></i></div>}
+      <ol class="sk-list">
+        {list.map((r, i) => (
+          <li class="sk-it" data-i={i} style={move === 'drop' ? hit(i) : undefined}>
+            {move === 'sheen' && <span class="sk-shine" aria-hidden="true"></span>}
+            {WET && <span class="sk-wet" aria-hidden="true">{drops(i).map((d) => <i class:list={{ t: d.t > 0 }} style={`--x:${d.x.toFixed(1)}%;--y:${d.y.toFixed(1)}%;--s:${d.s.toFixed(1)}px;--e:${d.e.toFixed(2)};--t:${d.t.toFixed(0)}px`}></i>)}</span>}
+            {STARS && <span class="sk-stars" aria-hidden="true"><i></i><i></i><i></i></span>}
+            {move === 'orbit' && <span class="sk-ring" aria-hidden="true"></span>}
+            {move === 'cord' && <span class="sk-kumi" aria-hidden="true"></span>}
+            {move === 'thread' && <p class="meta st-date" aria-hidden="true"><b class="st-dot"></b><span>{r.w.date}</span></p>}
+            <div class="sk-media">
+              {move === 'focus' && <span class="sf-marks" aria-hidden="true"></span>}
+              <Plate r={r} eager={i === 0} sizes={move === 'scene' ? '(max-width: 900px) 100vw, 1180px' : undefined} />
+            </div>
+            <Copy r={r} i={i} split={move === 'scene'} rv={false} />
+          </li>
+        ))}
+      </ol>
+    </div>
+    {POP && <Cv />}
+  </section>
+</Page>
+
+<script>
+  import './main';
+</script>

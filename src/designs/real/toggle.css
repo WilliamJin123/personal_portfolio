@@ -1,0 +1,64 @@
+/* batch 21: night/day as one frosted icon button; .go = the other state (plays ~0.5 s, then the page changes) */
+/* rest state of page B = end state of page A: the root crossfade (cards.css) shows no jump, so no named transition (it would drop the backdrop blur) */
+.tg { --e-io: cubic-bezier(0.77, 0, 0.175, 1); --e-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --tg-pit: 8 12 30; --tg-lit: 255 255 255; --tg-glow: 190 215 255; --tg-ink: 6 8 20; /* glass tint as the pill's (cards.css .duo); light; comet glow; moon on the light face */
+  position: absolute; right: var(--pad); top: 58px; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%;
+  border: 1px solid var(--line); background: rgb(var(--tg-pit) / 0.35); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  color: var(--ink); pointer-events: auto; overflow: hidden; isolation: isolate;
+  transition: scale 0.12s var(--e-out), border-color 0.25s ease, background-color 0.25s ease; }
+.tg:active { scale: 0.96; }
+@media (hover: hover) and (pointer: fine) { .tg:hover { border-color: rgb(var(--tg-lit) / 0.32); background-color: rgb(var(--tg-pit) / 0.5); } }
+.tg:focus-visible { outline: 1.5px solid var(--ink); outline-offset: 3px; }
+.tg svg { width: 20px; height: 20px; overflow: visible; fill: currentColor; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; }
+.tg svg :is(path, circle) { stroke: none; }
+.tg svg * { transform-box: view-box; }
+@media (max-width: 760px) { .tg { top: 54px; } }
+
+/* flip: a coin, moon on one face and sun on the other; turns on Y */
+.tg-coin { position: relative; width: 20px; height: 20px; transform-style: preserve-3d; transition: rotate 0.46s var(--e-io); }
+.tg-flip { perspective: 120px; }
+.tg-coin svg { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.tg-coin .tg-b { rotate: y 180deg; }
+.tg-flip.go .tg-coin { rotate: y 180deg; }
+
+/* eclipse: night = disc under a shadow (crescent); the shadow slides off on the comet diagonal, the disc shrinks to a sun, rays grow */
+.tg-eclipse .tg-shade { transition: translate 0.52s var(--e-io); }
+.tg-eclipse .tg-disc { transform-origin: 12px 12px; transition: scale 0.52s var(--e-io); }
+.tg-eclipse .tg-rays line { transform-origin: 12px 12px; transition: scale 0.3s var(--e-out), opacity 0.3s var(--e-out); }
+.tg-eclipse:is([data-t=night]:not(.go), [data-t=day].go) .tg-rays line { scale: 0.4; opacity: 0; transition-delay: 0s; }
+.tg-eclipse:is([data-t=day]:not(.go), [data-t=night].go) .tg-shade { translate: 9px -9px; }
+.tg-eclipse:is([data-t=day]:not(.go), [data-t=night].go) .tg-disc { scale: 0.62; }
+.tg-eclipse[data-t=night].go .tg-rays line { transition-delay: calc(0.22s + var(--i, 0) * 25ms); }
+.tg-eclipse .tg-rays line:nth-child(2) { --i: 1; } .tg-eclipse .tg-rays line:nth-child(3) { --i: 2; } .tg-eclipse .tg-rays line:nth-child(4) { --i: 3; }
+.tg-eclipse .tg-rays line:nth-child(5) { --i: 4; } .tg-eclipse .tg-rays line:nth-child(6) { --i: 5; } .tg-eclipse .tg-rays line:nth-child(7) { --i: 6; } .tg-eclipse .tg-rays line:nth-child(8) { --i: 7; }
+.tg-eclipse[data-t=day].go .tg-shade { transition-delay: 0.08s; }
+
+/* dial: sun and moon on one wheel behind a horizon line; a half turn sets one and raises the other (always clockwise) */
+.tg-dial .tg-wheel { transform-origin: 12px 15.5px; transition: rotate 0.56s var(--e-io); }
+.tg-dial[data-t=night] .tg-wheel { rotate: 180deg; }
+.tg-dial[data-t=night].go .tg-wheel { rotate: 360deg; }
+.tg-dial[data-t=day].go .tg-wheel { rotate: 180deg; }
+.tg-dial .tg-hz { stroke-width: 1.1; opacity: 0.7; }
+
+/* comet: a streak crosses at the comet angle; the icon swaps as its head passes the centre */
+.tg-sw { position: relative; width: 20px; height: 20px; }
+.tg-sw svg { position: absolute; inset: 0; transition: opacity 0.2s ease, scale 0.2s var(--e-out), filter 0.2s ease; }
+.tg-sw .tg-b { opacity: 0; scale: 0.8; filter: blur(2px); }
+.tg-comet.go .tg-f { opacity: 0; scale: 0.8; filter: blur(2px); transition-delay: 0.18s; transition-duration: 0.16s; }
+.tg-comet.go .tg-b { opacity: 1; scale: 1; filter: blur(0); transition-delay: 0.18s; transition-duration: 0.24s; }
+.tg-streak { position: absolute; left: 50%; top: 50%; width: 54px; height: 1.5px; margin: -0.75px 0 0 -27px; border-radius: 1px; pointer-events: none; opacity: 0;
+  background: linear-gradient(90deg, rgb(var(--tg-lit) / 0) 0%, rgb(var(--tg-lit) / 0.25) 55%, rgb(var(--tg-lit)) 100%); box-shadow: 0 0 6px rgb(var(--tg-glow) / 0.9);
+  rotate: 146deg; translate: 0 0; transform: translateX(-46px); }
+.tg-comet.go .tg-streak { animation: tg-streak 0.56s cubic-bezier(0.3, 0, 0.2, 1) both; }
+@keyframes tg-streak { 0% { opacity: 0; transform: translateX(-46px); } 15% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; transform: translateX(46px); } }
+
+/* swap flip (batch 22; colours b23): night = black disc, light moon; day = white disc, dark sun; one way round, --turn += 180deg per tap (daynight.ts) */
+.tg-flip[data-swap] { perspective: 160px; }
+.tg-flip[data-swap] .tg-coin { width: 100%; height: 100%; rotate: y var(--turn, 0deg); }
+.tg-flip[data-swap] .tg-coin svg { width: 100%; height: 100%; padding: 10px; border-radius: 50%; box-sizing: border-box; }
+.tg-flip[data-swap] .tg-n { background: rgb(var(--tg-ink) / 0.92); color: rgb(var(--tg-lit)); }
+.tg-flip[data-swap] .tg-d { background: rgb(var(--tg-lit) / 0.92); color: rgb(var(--tg-ink)); }
+@media (hover: hover) and (pointer: fine) { .tg-flip[data-swap]:hover .tg-n { background: rgb(var(--tg-ink)); } .tg-flip[data-swap]:hover .tg-d { background: rgb(var(--tg-lit)); } }
+
+/* reduced: no play; the link changes page at once (Duo.astro script) */
+html.rm .tg *, html.rm .tg { transition: none !important; animation: none !important; }

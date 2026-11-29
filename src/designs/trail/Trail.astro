@@ -1,0 +1,37 @@
+---
+import type { Film } from '../b6/film';
+import Page from '../b6/Page.astro';
+import Project from '../b6/Project.astro';
+import './trail.css';
+import { site, work } from '../content';
+const { still } = Astro.props as { still?: Film };
+---
+<Page still={still} hint="Ride the tail" theme="#0d1440">
+  <section slot="hero" class="hero" id="top" aria-labelledby="hero-h">
+    <p class="meta h-meta" data-fd><span>{site.program}</span><span>{site.school}</span><span>Grad {site.grad}</span></p>
+    <h1 id="hero-h" class="name"><span class="ln" data-rv>{site.first}</span> <span class="ln" data-rv>{site.last}</span></h1>
+    <p class="hook" data-rv>{site.intro}</p>
+  </section>
+
+  <section slot="work" class="work" id="work" aria-labelledby="work-h">
+    <div class="pin">
+      <header class="w-head">
+        <div>
+          <p class="meta" data-fd><span>01</span><span>Selected work</span></p>
+          <h2 id="work-h" data-rv>Twelve builds along the tail</h2>
+        </div>
+        <p class="meta count" aria-hidden="true"><b id="count">00</b><span>{String(work.length).padStart(2, '0')}</span></p>
+      </header>
+      <div class="rail" aria-hidden="true"></div>
+      <ol class="track">
+        {work.map((w, i) => (
+          <li class="card dk" id={`w-${w.id}`}><span class="dock" aria-hidden="true"></span><Project w={w} i={i} /></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+</Page>
+
+<script>
+  import './main';
+</script>

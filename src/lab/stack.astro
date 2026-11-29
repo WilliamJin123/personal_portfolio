@@ -1,0 +1,151 @@
+---
+import '../designs/stack/stack.css';
+import { site, work, jobs, stack } from '../designs/content';
+
+const pad = (n: number) => String(n).padStart(2, '0');
+const N = work.length;
+const KIND: Record<string, string> = { project: 'Project', work: 'Work', research: 'Research', hackathon: 'Hackathon' };
+const PAL = ['mint', 'lilac', 'peach'];
+const linked = (org: string) => work.find((w) => w.org === org)?.id;
+const years = [...new Set(work.map((w) => w.year))].sort();
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>William Jin, software engineer</title>
+    <meta name="description" content={site.intro} />
+    <meta name="theme-color" content="#070a18" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300..700&display=swap" rel="stylesheet" />
+    <script is:inline>
+      document.documentElement.classList.add(matchMedia('(prefers-reduced-motion: reduce)').matches ? 'rm' : 'js');
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#work">Skip to work</a>
+
+    <div class="sky" aria-hidden="true"><canvas id="gl"></canvas></div>
+    <div class="grain" aria-hidden="true"></div>
+    <div class="scrim" aria-hidden="true"></div>
+
+    <header class="frame">
+      <a class="f-name" href="#top"><b>{site.name}</b><span>{site.role}</span></a>
+      <nav class="f-nav" aria-label="Main">
+        <a href="#work">Work</a><a href="#experience">Experience</a><a href="#about">About</a><a href="#contact">Contact</a><a href={site.links.cv}>CV</a>
+      </nav>
+      <div class="f-idx" id="fidx" aria-hidden="true">
+        <p><span id="fi-n">01</span> / {pad(N)}<b id="fi-t">{work[0].title}</b></p>
+        <ol>{work.map(() => <li></li>)}</ol>
+      </div>
+      <p class="f-time">{site.city.split(',')[0]} <time id="clock">--:--</time></p>
+      <p class="f-scroll" aria-hidden="true">Scroll</p>
+      <p class="f-status"><i></i>{site.status}</p>
+    </header>
+
+    <main>
+      <section class="hero" id="top" aria-labelledby="hero-h">
+        <div class="hero-top">
+          <p class="hook rv" data-reveal>{site.intro}</p>
+          <p class="meta hero-meta"><span>{site.program}</span><span>{site.school}</span><span>Grad {site.grad}</span></p>
+        </div>
+        <h1 id="hero-h" class="name" data-reveal><span class="ln"><span class="li">{site.first}</span></span> <span class="ln"><span class="li o">{site.last}</span></span></h1>
+      </section>
+
+      <section class="work" id="work" aria-labelledby="work-h">
+        <header class="w-head" data-reveal>
+          <p class="meta"><span>01</span><span>Selected work</span><span>{years[0]}–{years[years.length - 1]}</span></p>
+          <h2 id="work-h" class="h2 rv">Selected work</h2>
+          <p class="w-sub rv">{N} builds: agents, ML research, iOS apps, and the jobs behind them.</p>
+        </header>
+        <div class="stack" id="stack">
+          {work.map((w, i) => (
+            <article class={`panel pal-${PAL[i % 3]}`} id={`w-${w.id}`} data-title={w.title} data-reveal aria-labelledby={`t-${w.id}`}>
+              <div class="card">
+                <div class="p-meta meta">
+                  <p><span>{pad(i + 1)} / {pad(N)}</span><span>{KIND[w.kind]}{w.kind === 'hackathon' && w.org ? `, ${w.org}` : ''}</span><span>{w.date}</span></p>
+                </div>
+                <div class="p-top">
+                  <div class="p-h">
+                    <h3 class="title rv" id={`t-${w.id}`}>{w.title}</h3>
+                    {w.role && <p class="role">{w.role}, {w.org}</p>}
+                  </div>
+                  <p class="line rv">{w.line}</p>
+                </div>
+                <div class="p-bot">
+                  <p class="num" aria-hidden="true"><span class="ln"><span class="li">{pad(i + 1)}</span></span></p>
+                  <ul class="facts">{w.facts.map((f) => <li><span class="rv">{f}</span></li>)}</ul>
+                  <div class="p-side">
+                    <div class="p-sg"><p class="meta k">Stack</p><ul class="p-stack">{w.stack.map((s) => <li>{s}</li>)}</ul></div>
+                    {w.links.length > 0 && <div class="p-sg"><p class="meta k">Links</p><p class="p-links">{w.links.map((l) => <a href={l.href}>{l.label}<span aria-hidden="true">↗</span></a>)}</p></div>}
+                  </div>
+                </div>
+                <i class="shade"></i>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section class="exp" id="experience" aria-labelledby="exp-h">
+        <header class="s-head" data-reveal>
+          <p class="meta"><span>02</span><span>Experience</span></p>
+          <h2 id="exp-h" class="h2 rv">Experience</h2>
+        </header>
+        <ol class="rows">
+          {jobs.map((j, i) => {
+            const id = linked(j.org);
+            const inner = (
+              <>
+                <span class="r-n">{pad(i + 1)}</span>
+                <span class="r-role">{j.role}</span>
+                <span class="r-org">{j.org}</span>
+                <span class="r-d">{j.date}</span>
+                <span class="r-go" aria-hidden="true">{id ? '↓' : ''}</span>
+              </>
+            );
+            return <li data-reveal>{id ? <a href={`#w-${id}`}>{inner}</a> : <div>{inner}</div>}</li>;
+          })}
+        </ol>
+      </section>
+
+      <section class="about" id="about" aria-labelledby="about-h">
+        <header class="s-head" data-reveal>
+          <p class="meta"><span>03</span><span>About</span></p>
+          <h2 id="about-h" class="h2 rv">About</h2>
+        </header>
+        <div class="ab">
+          <p class="lead rv" data-reveal>{site.intro} I study {site.program.replace(', 2nd year', '')} at the {site.school} and graduate in {site.grad}.</p>
+          <dl class="kv">
+            <div data-reveal><dt class="meta">Education</dt><dd><b>{site.program}</b><span>{site.school}, grad {site.grad}</span></dd></div>
+            <div data-reveal><dt class="meta">Focus</dt><dd>{site.focus.join(', ')}</dd></div>
+            {Object.entries(stack).map(([k, v]) => <div data-reveal><dt class="meta">{k}</dt><dd>{v.join(', ')}</dd></div>)}
+          </dl>
+        </div>
+      </section>
+
+      <section class="contact" id="contact" aria-labelledby="contact-h">
+        <div class="c-in" data-reveal>
+          <p class="meta"><span>04</span><span>Contact</span></p>
+          <h2 id="contact-h" class="c-h rv">Say hello</h2>
+          <p class="c-status"><i></i>{site.status}. Graduating {site.grad}.</p>
+          <a class="c-mail" href={site.links.mail}>{site.links.email}<span aria-hidden="true">↗</span></a>
+          <ul class="c-links">
+            <li><a href={site.links.cv}>CV<span aria-hidden="true">↗</span></a></li>
+            <li><a href={site.links.github}>GitHub<span aria-hidden="true">↗</span></a></li>
+            <li><a href={site.links.linkedin}>LinkedIn<span aria-hidden="true">↗</span></a></li>
+            <li><a href={site.links.devpost}>Devpost<span aria-hidden="true">↗</span></a></li>
+          </ul>
+        </div>
+        <footer class="foot meta"><span>© 2026 {site.name}</span><span>{site.city}</span><span>Astro, three.js, Lenis</span></footer>
+      </section>
+    </main>
+
+    <script>
+      import '../designs/stack/main';
+    </script>
+  </body>
+</html>

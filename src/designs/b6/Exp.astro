@@ -1,0 +1,21 @@
+---
+// experience rows; b25 (hist) puts it first as "Work history"
+import { jobs } from '../content';
+interface Props { n: string; title: string; kicker?: string } // kicker: eyebrow word when it would repeat the title
+const { n, title, kicker = title } = Astro.props;
+---
+<section class="sec exp" id="experience" aria-labelledby="exp-h">
+  <header class="s-head">
+    <p class="meta" data-fd><span>{n}</span><span>{kicker}</span></p>
+    <h2 id="exp-h" data-rv>{title}</h2>
+  </header>
+  <ol class="rows">
+    {jobs.map((j) => (
+      <li class="row">
+        <p class="r-role">{j.role}</p>
+        <p class="r-org">{j.org}</p>
+        <p class="meta r-date">{j.date}</p>
+      </li>
+    ))}
+  </ol>
+</section>

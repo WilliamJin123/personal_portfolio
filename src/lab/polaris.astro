@@ -1,0 +1,129 @@
+---
+import '../designs/polaris/polaris.css';
+import { site, work, jobs, stack } from '../designs/content';
+
+const pad = (n: number) => String(n).padStart(2, '0');
+const N = work.length;
+const KIND: Record<string, string> = { project: 'Project', work: 'Work', research: 'Research', hackathon: 'Hackathon' };
+const PAL = (i: number) => (i < 4 ? 'mint' : i < 8 ? 'lilac' : 'peach');
+const kind = (w: (typeof work)[number]) => (w.kind === 'hackathon' ? `Hackathon, ${w.org}` : KIND[w.kind]);
+const linked = (org: string) => work.find((w) => w.org === org)?.id;
+---
+<!doctype html>
+<html lang="en" class="js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>William Jin, software engineer</title>
+    <meta name="description" content={site.intro} />
+    <meta name="theme-color" content="#070a18" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300..700&display=swap" rel="stylesheet" />
+    <script is:inline>
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('rm');
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#work">Skip to work</a>
+
+    <div class="sky" aria-hidden="true">
+      <canvas id="gl"></canvas>
+      <svg class="ast" id="ast"></svg>
+    </div>
+    <div class="grain" aria-hidden="true"></div>
+
+    <header class="frame">
+      <a class="f-name" href="#top">{site.name}</a>
+      <nav class="f-nav" aria-label="Main">
+        <a href="#work">Work</a><a href="#experience">Experience</a><a href="#about">About</a><a href="#contact">Contact</a><a href={site.links.cv}>CV</a>
+      </nav>
+      <p class="f-time">Waterloo <time id="clock">--:--</time></p>
+      <p class="f-cue" aria-hidden="true">Scroll</p>
+      <p class="f-status"><i></i>{site.status}</p>
+    </header>
+
+    <main>
+      <section class="hero" id="top" aria-labelledby="hero-h">
+        <p class="meta rv h-meta">{site.focus.map((f) => <span>{f}</span>)}</p>
+        <h1 id="hero-h" class="name sl">{site.name}</h1>
+        <p class="hook sl">{site.intro}</p>
+        <p class="meta rv h-edu"><span>{site.program}</span><span>{site.school}</span><span>Grad {site.grad}</span></p>
+      </section>
+
+      <section class="work" id="work" aria-labelledby="work-h">
+        <header class="sec-head" data-pal="mint">
+          <p class="meta rv"><span>01</span><span>Selected work</span></p>
+          <h2 id="work-h" class="sl">Work</h2>
+          <p class="sec-sub sl">Twelve projects and roles from 2025 and 2026: agents, ML research, iOS and the web.</p>
+        </header>
+        {work.map((w, i) => (
+          <article class="item" id={`w-${w.id}`} data-pal={PAL(i)} aria-labelledby={`t-${w.id}`}>
+            <div class="div rv" aria-hidden="true"><i></i></div>
+            <p class="meta rv i-meta"><span>{pad(i + 1)} / {pad(N)}</span><span>{kind(w)}</span><span>{w.year}</span></p>
+            <h3 class="title sl" id={`t-${w.id}`}>{w.title}</h3>
+            {w.role && <p class="role rv">{w.role}, {w.org}</p>}
+            <p class="line sl">{w.line}</p>
+            <ul class="facts rv" style={`--n:${w.facts.length}`}>{w.facts.map((f) => <li>{f}</li>)}</ul>
+            <div class="i-foot rv">
+              <p class="meta stack">{w.stack.map((s) => <span>{s}</span>)}</p>
+              {w.links.length > 0 && <p class="links">{w.links.map((l) => <a href={l.href}>{l.label}<span aria-hidden="true">↗</span></a>)}</p>}
+            </div>
+          </article>
+        ))}
+      </section>
+
+      <section class="exp" id="experience" aria-labelledby="exp-h">
+        <header class="sec-head" data-pal="lilac">
+          <p class="meta rv"><span>02</span><span>Experience</span></p>
+          <h2 id="exp-h" class="sl">Experience</h2>
+        </header>
+        <ol class="jobs">
+          {jobs.map((j) => {
+            const id = linked(j.org);
+            return (
+              <li class="job rv">
+                <p class="j-role">{j.role}</p>
+                <p class="j-org">{id ? <a href={`#w-${id}`}>{j.org}</a> : j.org}</p>
+                <p class="meta j-date">{j.date}</p>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+
+      <section class="about" id="about" aria-labelledby="about-h">
+        <header class="sec-head" data-pal="peach">
+          <p class="meta rv"><span>03</span><span>About</span></p>
+          <h2 id="about-h" class="sl">About</h2>
+        </header>
+        <p class="lead sl">I am a second-year Software Engineering student at Waterloo. I work across agentic systems, applied ML, full stack and iOS, and have held {jobs.length} roles since June 2025.</p>
+        <dl class="kit">
+          <div class="rv"><dt class="meta">Education</dt><dd>{site.school}<br /><span class="dd2">{site.program}, grad {site.grad}</span></dd></div>
+          {Object.entries(stack).map(([k, v]) => <div class="rv"><dt class="meta">{k}</dt><dd>{v.join(', ')}</dd></div>)}
+        </dl>
+      </section>
+
+      <section class="contact" id="contact" aria-labelledby="contact-h">
+        <header class="sec-head" data-pal="mint">
+          <p class="meta rv"><span>04</span><span>Contact</span></p>
+          <h2 id="contact-h" class="sr">Contact</h2>
+        </header>
+        <p class="c-status rv"><i></i>{site.status}</p>
+        <a class="c-mail sl" href={site.links.mail}>{site.links.email}</a>
+        <ul class="c-links rv">
+          <li><a href={site.links.cv}>CV<span aria-hidden="true">↗</span></a></li>
+          <li><a href={site.links.github}>GitHub<span aria-hidden="true">↗</span></a></li>
+          <li><a href={site.links.linkedin}>LinkedIn<span aria-hidden="true">↗</span></a></li>
+          <li><a href={site.links.devpost}>Devpost<span aria-hidden="true">↗</span></a></li>
+        </ul>
+        <footer class="foot meta"><span>© 2026 {site.name}</span><span>{site.city}</span><span>Built with Astro and three.js</span></footer>
+      </section>
+    </main>
+
+    <script>
+      import '../designs/polaris/main';
+    </script>
+  </body>
+</html>

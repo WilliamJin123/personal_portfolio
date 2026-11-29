@@ -1,0 +1,211 @@
+---
+import '../designs/atlas/atlas.css';
+import { site, work, jobs, stack } from '../designs/content';
+import { BODIES, ORBITS, ROMAN, KIND_LABEL, ALT, MONTHS, monthLabel, INK } from '../designs/atlas/data';
+import { tree, tufts } from '../designs/atlas/art';
+
+const N = BODIES.length;
+const T = tree(4);
+const grass = tufts(9, -70, 90);
+const count = (k: string) => BODIES.filter((b) => b.w.kind === k).length;
+const who = (w: (typeof work)[number]) => [w.role, w.org].filter(Boolean).join(', ');
+const months = Array.from({ length: MONTHS }, (_, k) => monthLabel(k));
+// index: work in plate order
+const idx = BODIES.map((b, i) => ({ ...b, n: ROMAN[i] }));
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>William Jin, software engineer</title>
+    <meta name="description" content={site.intro} />
+    <meta name="theme-color" content={INK.ground} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,300..700;1,400&family=Cormorant+Garamond:ital,wght@1,400;1,500&display=swap" rel="stylesheet" />
+    <script is:inline>
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('rm');
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#work">Skip to work</a>
+
+    <div class="gl" aria-hidden="true">
+      <canvas id="gl"></canvas>
+      <div class="labels" id="labels">
+        {BODIES.map((b, i) => <span class="lb lb-body" data-b={i}><i>{ROMAN[i]}</i> <span class="t">{b.w.title}</span></span>)}
+        {ORBITS.map((o) => <span class="lb lb-orbit">{o.name}</span>)}
+        {months.map((m) => <span class="lb lb-month">{m}</span>)}
+        <span class="lb lb-sky">+60°</span><span class="lb lb-sky">+45°</span><span class="lb lb-sky">+30°</span><span class="lb lb-sky">VI h</span><span class="lb lb-sky">VIII h</span><span class="lb lb-sky">IV h</span>
+        <span class="lb lb-moon">Luna</span>
+      </div>
+      <svg class="trail" id="trail"><path id="trail-p" /></svg>
+      <svg class="rocket" id="rocket" viewBox="-34 -12 60 24" width="60" height="24">
+        <defs>
+          <pattern id="hx" width="2.2" height="2.2" patternUnits="userSpaceOnUse" patternTransform="rotate(70)"><path d="M0 0V2.2" /></pattern>
+          <clipPath id="rk-lo"><rect x="-20" y="0.6" width="44" height="6" /></clipPath>
+        </defs>
+        <g class="exh"><path d="M-18 0H-33M-18.5 -1.8H-28M-18.5 1.8H-28" /></g>
+        <path class="fill" d="M-14 -4.2L8 -4.2Q18 -3 22 0Q18 3 8 4.2L-14 4.2Z" />
+        <path class="fill" d="M-12 -4.2L-19 -10.5L-7.5 -4.2ZM-12 4.2L-19 10.5L-7.5 4.2Z" />
+        <rect class="hfill" x="-14" y="0" width="34" height="4.2" clip-path="url(#rk-lo)" />
+        <path class="ln" d="M-14 -4.2L8 -4.2Q18 -3 22 0Q18 3 8 4.2L-14 4.2ZM-12 -4.2L-19 -10.5L-7.5 -4.2M-12 4.2L-19 10.5L-7.5 4.2M-6 -4.2V4.2M-9 -4.2V4.2M13.5 -3.2V3.2M-14 -2.6L-17 -3.3V3.3L-14 2.6M-14 0H-20" />
+        <circle class="ln fill" cx="5" cy="0" r="1.9" />
+      </svg>
+      <svg class="horizon" id="horizon" viewBox="-110 -150 260 160" width="260" height="160">
+        <defs>
+          <pattern id="hf" width="2" height="2" patternUnits="userSpaceOnUse" patternTransform="rotate(-62)"><path d="M0 0V2" /></pattern>
+          <pattern id="ht" width="1.8" height="1.8" patternUnits="userSpaceOnUse"><path d="M0 0H1.8" /></pattern>
+        </defs>
+        <g class="tree" transform="translate(-58 0)">
+          <path class="t-out" d={T.outl} />
+          <path class="t-bark" d={T.bark} />
+          {Object.entries(T.twig).map(([w, d]) => <path class="t-twig" d={d.join('')} stroke-width={w} />)}
+          <path class="t-bud" d={T.buds} />
+        </g>
+        <path class="grass" d={grass} />
+        <g class="figure">
+          <path class="fill" d="M-3 0L-1.7 -21L0.9 -21L0.2 0ZM1.8 0L2.4 -21L4.8 -21L4.3 0Z" />
+          <path class="fill" d="M-2 -47.6Q1 -50 4.6 -48.6L6.6 -35L7.6 -18.5L-3.9 -18.5L-2.8 -34Z" />
+          <path class="hatch" d="M-2 -47.6Q1 -50 4.6 -48.6L6.6 -35L7.6 -18.5L-3.9 -18.5L-2.8 -34Z" />
+          <path class="ln" d="M-3 0L-1.7 -18.5M0.2 0L0.9 -18.5M1.8 0L2.4 -18.5M4.3 0L4.8 -18.5M-4 0.2H0.8M1.4 0.2H6.6" />
+          <path class="ln" d="M-2 -47.6Q1 -50 4.6 -48.6L6.6 -35L7.6 -18.5L-3.9 -18.5L-2.8 -34Z M1.6 -35.5L1.2 -18.5" />
+          <path class="ln fill" d="M3.6 -47.4L8.8 -40.2L12.6 -46.4L11.3 -47.4L8.4 -43.2L5.4 -48.6Z" />
+          <path class="ln fill" d="M1.6 -48.6L2.6 -51.6L4.6 -51.2L4.4 -48.6Z" />
+          <ellipse class="ln fill" cx="4.2" cy="-55.2" rx="3.1" ry="3.9" transform="rotate(28 4.2 -55.2)" />
+          <path class="ln" d="M1.4 -57.4Q3.2 -60.4 6.2 -58.6" />
+        </g>
+        <g class="scope">
+          <path class="ln" d="M20 -50.5L8.5 0M20 -50.5L21 0M20 -50.5L31.5 0M12.6 -18L21 -16.2L28.4 -18Z" />
+          <path class="ln fill" d="M17.6 -53.2H22.4V-49.6H17.6Z" />
+          <g id="tube" transform="rotate(-40 20 -55)">
+            <path class="fill" d="M8.4 -57.3H46.4V-52.7H8.4Z M44 -57.9H55V-52.1H44Z" />
+            <path class="hatch2" d="M8.4 -55H46.4V-52.7H8.4Z M44 -55H55V-52.1H44Z" />
+            <path class="ln" d="M8.4 -57.3H44M8.4 -52.7H44M44 -57.9H55V-52.1H44ZM8.4 -57.3V-52.7M15 -57.3V-52.7M30 -57.3V-52.7M34 -57.3V-52.7" />
+            <path class="ln fill" d="M5.6 -56.1H8.4V-53.9H5.6Z" />
+            <path class="ln fill" d="M4 -56.5H7.2V-62.2H4Z" />
+            <path class="ln" d="M14 -57.3V-59.8M24 -57.3V-59.8M12.6 -59.8H26.6V-61.6H12.6Z" />
+          </g>
+        </g>
+      </svg>
+    </div>
+    <div class="neat" aria-hidden="true"><i class="tk tk-t"></i><i class="tk tk-b"></i><i class="tk tk-l"></i><i class="tk tk-r"></i></div>
+
+    <header class="frame">
+      <a class="f-name" href="#top"><b>{site.name}</b><span>{site.role}</span></a>
+      <nav class="f-nav" aria-label="Main">
+        <a href="#work">Work</a><a href="#index">Index</a><a href="#about">Experience</a><a href="#contact">Contact</a><a href={site.links.cv}>CV</a>
+      </nav>
+      <p class="f-geo">43.46° N &nbsp;80.52° W &nbsp;<span>Waterloo</span> <time id="clock">--:--</time></p>
+      <p class="f-status"><i></i>{site.status}</p>
+    </header>
+
+    <main>
+      <section class="hero" id="top" aria-labelledby="hero-h">
+        <p class="hero-plate"><i>Plate I.</i> The sky over Waterloo</p>
+        <h1 id="hero-h" class="hero-name">{site.name}</h1>
+        <p class="hero-intro">{site.intro}</p>
+        <p class="hero-kicker">{site.program}, {site.school}</p>
+        <p class="hero-hint">Scroll, and the sky turns to the work</p>
+      </section>
+
+      <section class="story" id="work" aria-labelledby="work-h" style={`--n:${N}`}>
+        <div class="stage">
+          <div class="legend">
+            <p class="legend-plate"><i>Plate II.</i> The work, as a star system</p>
+            <h2 id="work-h" class="legend-h">{N} bodies, four orbits</h2>
+            <p class="legend-p">Each orbit is a kind of work. Angle is time: the rim runs from {months[0]} to {months[MONTHS - 1]}. Scroll and the system turns, newest first.</p>
+            <ol class="legend-key">
+              {ORBITS.map((o, i) => <li><i>{ROMAN[i]}</i><span>{o.name}</span><b>{count(o.kind)}</b></li>)}
+            </ol>
+          </div>
+          <ol class="plates">
+            {BODIES.map((b, i) => (
+              <li class="plate" id={`w-${b.w.id}`} data-i={i}>
+                <figure class="still"><img alt={ALT[b.w.id]} width="1200" height="800" /></figure>
+                <article class="pl-body">
+                  <p class="pl-meta"><span><i>Pl. {ROMAN[i]}</i></span><span>{KIND_LABEL[b.w.kind]}</span><span>{b.w.date}</span></p>
+                  <h3 class="pl-title">{b.w.title}</h3>
+                  {who(b.w) && <p class="pl-who">{who(b.w)}</p>}
+                  <p class="pl-line">{b.w.line}</p>
+                  <ul class="pl-facts">{b.w.facts.map((f) => <li>{f}</li>)}</ul>
+                  <p class="pl-stack">{b.w.stack.join(' · ')}</p>
+                  {b.w.links.length > 0 && <p class="pl-links">{b.w.links.map((l) => <a href={l.href}>{l.label}</a>)}</p>}
+                </article>
+              </li>
+            ))}
+          </ol>
+          <nav class="pl-nav" aria-label="Plates">
+            {BODIES.map((b, i) => <a href={`#w-${b.w.id}`} data-go={i} aria-label={b.w.title}>{ROMAN[i]}</a>)}
+          </nav>
+        </div>
+      </section>
+
+      <section class="index" id="index" aria-labelledby="index-h">
+        <div class="ix-head">
+          <p class="sec-plate"><i>Index.</i> All work, newest first</p>
+          <h2 id="index-h" class="sec-h">Index of work</h2>
+        </div>
+        <ol class="ix">
+          {idx.map((b) => (
+            <li class="ix-row">
+              <span class="ix-n"><i>{b.n}</i></span>
+              <div class="ix-t">
+                <h3>{b.w.title}</h3>
+                <p class="ix-kind">{KIND_LABEL[b.w.kind]}{b.w.org && b.w.kind !== 'project' && b.w.kind !== 'research' ? ` · ${b.w.org}` : ''}</p>
+              </div>
+              <div class="ix-d">
+                <p class="ix-line">{b.w.line}</p>
+                <p class="ix-stack">{b.w.stack.join(' · ')}{b.w.links.length > 0 && <span class="ix-links">{b.w.links.map((l) => <a href={l.href}>{l.label}</a>)}</span>}</p>
+              </div>
+              <span class="ix-date">{b.w.date}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section class="about" id="about" aria-labelledby="about-h">
+        <div class="ab-row">
+          <h2 id="about-h" class="ab-lab">Experience</h2>
+          <ol class="ledger">
+            {jobs.map((j) => <li><span class="l-role">{j.role}</span><span class="l-org">{j.org}</span><span class="l-date">{j.date}</span></li>)}
+          </ol>
+        </div>
+        <div class="ab-row">
+          <h2 class="ab-lab">Education</h2>
+          <ol class="ledger">
+            <li><span class="l-role">{site.program}</span><span class="l-org">{site.school}</span><span class="l-date">Grad {site.grad}</span></li>
+          </ol>
+        </div>
+        <div class="ab-row">
+          <h2 class="ab-lab">Toolkit</h2>
+          <dl class="kit">
+            {Object.entries(stack).map(([k, v]) => <div><dt>{k}</dt><dd>{v.join(', ')}</dd></div>)}
+          </dl>
+        </div>
+      </section>
+
+      <section class="contact" id="contact" aria-labelledby="contact-h">
+        <p class="sec-plate"><i>Colophon.</i> Write to me</p>
+        <h2 id="contact-h" class="sr">Contact</h2>
+        <a class="c-mail" href={site.links.mail}>{site.links.email}</a>
+        <p class="c-status"><i></i>{site.status}. Graduating {site.grad}.</p>
+        <ul class="c-links">
+          <li><a href={site.links.cv}>CV (PDF)</a></li>
+          <li><a href={site.links.github}>GitHub</a></li>
+          <li><a href={site.links.linkedin}>LinkedIn</a></li>
+          <li><a href={site.links.devpost}>Devpost</a></li>
+        </ul>
+        <footer class="foot">
+          <span>&copy; 2026 {site.name}</span><span>{site.city}</span><span>Engraved in three.js</span>
+        </footer>
+      </section>
+    </main>
+
+    <script>
+      import '../designs/atlas/main';
+    </script>
+  </body>
+</html>

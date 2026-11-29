@@ -1,0 +1,169 @@
+---
+import '../designs/planet/planet.css';
+import { site, work, jobs, stack } from '../designs/content';
+import { STOPS, ALSO, HERO_BG } from '../designs/planet/picks';
+
+const items = STOPS.map((s) => ({ s, w: work.find((w) => w.id === s.id)! }));
+const also = ALSO.map((id) => work.find((w) => w.id === id)!);
+const N = items.length;
+const pad = (n: number) => String(n).padStart(2, '0');
+const who = (w: (typeof work)[number]) => (w.kind === 'work' || w.kind === 'hackathon') && w.org ? w.org : null;
+const alt: Record<string, string> = {
+  autobrowse: 'Four page frames on a plinth; an orange cursor replays a dashed path through them.',
+  'food-for-good': 'A week grid of blocks rising by score; an orange marker fills the next shift.',
+  backtrack: 'A ring of waveform bars; the last stretch is lifted out above the ring.',
+  'solana-sdk': 'Two keys lean together; an orange node glows where they meet.',
+  csc: 'An answer tower with threads to stacks of policy slabs; two threads in orange.',
+  tract: 'A tower of commit rings with a branch that merges back; the top ring in orange.',
+  'swarm-rag': 'Graph posts joined by trails; orange ants walk the strongest trail.',
+  hiya: 'A lattice antenna; bent orange rings leave its tip.',
+};
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>William Jin, software engineer</title>
+    <meta name="description" content={site.intro} />
+    <meta name="theme-color" content={HERO_BG[0]} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112..125,600..900&family=Geist:wght@300..600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <script is:inline>
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('rm');
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#work">Skip to work</a>
+
+    <div class="gl" aria-hidden="true">
+      <canvas id="gl"></canvas>
+      <svg class="callouts" id="callouts"></svg>
+      <div class="labels" id="labels">
+        {items.map(({ w }, i) => <button class="lbl" tabindex="-1" data-go={i}><b>{pad(i + 1)}</b>{w.title}</button>)}
+      </div>
+    </div>
+    <div class="grain" aria-hidden="true"></div>
+
+    <header class="frame">
+      <a class="f-name" href="#top"><b>{site.name}</b><span>{site.role}, {site.city}</span></a>
+      <nav class="f-nav" aria-label="Main">
+        <a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact</a><a href={site.links.cv}>CV</a>
+      </nav>
+      <p class="f-time">{site.city.split(',')[0]} <time id="clock">--:--:--</time></p>
+      <p class="f-status"><i></i>{site.status}</p>
+    </header>
+
+    <main>
+      <section class="hero" id="top" aria-labelledby="hero-h">
+        <h1 id="hero-h" class="hero-name"><span>{site.first}</span> <span>{site.last}</span></h1>
+        <p class="hero-intro">{site.intro}</p>
+        <p class="hero-kicker">{site.program}, {site.school}</p>
+        <p class="hero-hint"><span>Scroll</span> {N} projects on one small planet</p>
+      </section>
+
+      <section class="story" id="work" aria-labelledby="work-h" style={`--n:${N}`}>
+        <h2 id="work-h" class="sr">Selected work</h2>
+        <div class="stage">
+          <div class="track" aria-hidden="true">
+            {items.map(({ s }) => (
+              <p class="ttl" style={`--len:${Math.max(...s.lines.map((l) => l.length))}`}>
+                {s.lines.map((l) => <span>{l}</span>)}
+              </p>
+            ))}
+          </div>
+          <ol class="caps">
+            {items.map(({ s, w }, i) => (
+              <li class="cap" id={`w-${w.id}`} data-i={i}>
+                <figure class="still" style={`--b0:${s.bg[0]};--b1:${s.bg[1]}`}>
+                  <img alt={alt[w.id]} width="1200" height="750" />
+                </figure>
+                <div class="cap-body">
+                  <p class="cap-meta"><span>{pad(i + 1)} / {pad(N)}</span><span>{who(w) ?? s.kind}</span><span>{w.year}</span></p>
+                  <h3 class="cap-title">{w.title}</h3>
+                  <p class="cap-line">{w.line}</p>
+                  <button class="cap-more" data-open={i} aria-haspopup="dialog">Details <i aria-hidden="true">+</i></button>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <nav class="index" aria-label="Projects">
+            {items.map(({ w }, i) => <a href={`#w-${w.id}`} data-go={i} aria-label={w.title}>{pad(i + 1)}</a>)}
+          </nav>
+          <div class="also">
+            <p class="also-h">Also built</p>
+            <ul>
+              {also.map((w) => (
+                <li><a href={w.links[0]?.href ?? site.links.github}><b>{w.title}</b><span>{w.line}</span></a></li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="about" id="about" aria-labelledby="about-h">
+        <div class="row">
+          <h2 id="about-h" class="lab">About</h2>
+          <div class="body">
+            <p class="lead">{site.intro} Second-year Software Engineering student at the {site.school}, graduating {site.grad}.</p>
+            <ul class="focus">{site.focus.map((f) => <li>{f}</li>)}</ul>
+          </div>
+        </div>
+        <div class="row">
+          <h3 class="lab">Experience</h3>
+          <ol class="ledger">
+            {jobs.map((j) => <li><span class="l-role">{j.role}</span><span class="l-org">{j.org}</span><span class="l-date">{j.date}</span></li>)}
+          </ol>
+        </div>
+        <div class="row">
+          <h3 class="lab">Education</h3>
+          <ol class="ledger">
+            <li><span class="l-role">{site.program}</span><span class="l-org">{site.school}</span><span class="l-date">Grad {site.grad}</span></li>
+          </ol>
+        </div>
+        <div class="row">
+          <h3 class="lab">Toolkit</h3>
+          <dl class="kit">
+            {Object.entries(stack).map(([k, v]) => <div><dt>{k}</dt><dd>{v.join(', ')}</dd></div>)}
+          </dl>
+        </div>
+      </section>
+
+      <section class="contact" id="contact" aria-labelledby="contact-h">
+        <h2 id="contact-h" class="lab">Contact</h2>
+        <p class="c-status"><i></i>{site.status}. Graduating {site.grad}.</p>
+        <a class="c-mail" href={site.links.mail}>{site.links.email}</a>
+        <ul class="c-links">
+          <li><a href={site.links.cv}>CV <span aria-hidden="true">PDF</span></a></li>
+          <li><a href={site.links.github}>GitHub</a></li>
+          <li><a href={site.links.linkedin}>LinkedIn</a></li>
+          <li><a href={site.links.devpost}>Devpost</a></li>
+        </ul>
+        <footer class="foot">
+          <span>&copy; 2026 {site.name}</span><span>{site.city}</span><span>Built with Astro and three.js</span>
+        </footer>
+      </section>
+    </main>
+
+    <dialog class="details" id="details" aria-labelledby="d-title">
+      <button class="d-close" data-close aria-label="Close details">Close</button>
+      {items.map(({ s, w }, i) => (
+        <article class="d-item" data-i={i} hidden>
+          <p class="d-meta"><span>{pad(i + 1)} / {pad(N)}</span><span>{s.kind}</span><span>{w.date}</span></p>
+          <h2 class="d-title">{w.title}</h2>
+          {w.role && <p class="d-role">{w.role}{w.org ? `, ${w.org}` : ''}</p>}
+          <p class="d-line">{w.line}</p>
+          <ul class="d-facts">{w.facts.map((f) => <li>{f}</li>)}</ul>
+          <p class="d-stack">{w.stack.join(' / ')}</p>
+          {w.links.length > 0 && <p class="d-links">{w.links.map((l) => <a href={l.href}>{l.label}</a>)}</p>}
+        </article>
+      ))}
+    </dialog>
+
+    <script>
+      import '../designs/planet/main';
+    </script>
+  </body>
+</html>

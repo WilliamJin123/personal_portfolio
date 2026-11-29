@@ -1,0 +1,19 @@
+{
+  "out": "public/seq/tree",
+  "poster": "src/designs/b6/film/tree.jpg",
+  "width": 1600,
+  "q": 34,
+  "qm": 34,
+  "credit": "Footage: S3 Channel (CC BY 3.0), via Wikimedia Commons",
+  "shots": [
+    {
+      "src": "/private/tmp/claude-502/-Users-williamjin-Documents-personal-portfolio/cfdb20f8-6e2e-4ca8-89e6-d9a6e05b5303/scratchpad/b8/cc/milky4k.webm",
+      "to": 122.5,
+      "n": 90,
+      "crop": "3840:1856:0:152",
+      "vf": "colorbalance=rs=-0.1:rm=-0.08:bs=0.06:bm=0.05,hue=h=-6",
+      "fx": 0.45,
+      "from": 109
+    }
+  ]
+}

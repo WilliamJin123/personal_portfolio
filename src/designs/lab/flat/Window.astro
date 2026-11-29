@@ -1,0 +1,106 @@
+---
+// b32 projects window, variant B (floats on the page sky). Tabs = the projects; the new tab page suggests them as a Bento; a tile opens a light breakdown tab
+//   scroll: pinned run, each step opens the next tab (the scroll position is the only state); click: tiles and tabs only, × closes, phone swipes
+//   frost: one layer per region (bar, new tab page); tiles and pages are plain fills
+//   abstract (default): copy = bars, no invented facts. full: content.ts facts + real/data.ts media only (hold = "Demo video soon")
+import { getImage } from 'astro:assets';
+import { items, W, H, M } from '../data';
+import { reals, reals7, KIND } from '../../real/data';
+interface Props { click?: boolean; full?: boolean; skins?: boolean }
+//   skins (b33 /one): each tab is its own site (data-sk = project id, one.css); the window takes the open tab's look; extras use content.ts strings only
+const { click = false, full = false, skins = false } = Astro.props;
+const A = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
+const RS = skins ? reals7 : reals; // b36: /one has 7 tabs; lab pages keep 5
+// b36 per-tab fact labels, in each tab's own vernacular (labels only, facts unchanged)
+const LB: Record<string, [string, string, string]> = { stitch: ['Timeline', 'Stack', 'Export'], peers: ['What it does', 'Built with', 'Try it'], batch: ['Method', 'Ingredients', 'Source'], strata: ['Under the hood', 'Built with', 'Links'], 'solana-sdk': ['Features', 'Dependencies', 'Repository'], autobrowse: ['Highlights', 'Built with', 'Links'] };
+const lb = (id: string) => (skins && LB[id]) || ['Highlights', 'Stack', 'Links'];
+const slug = (t: string) => t.toLowerCase().replaceAll(' ', '-');
+const F: [string, number[]][] = [['Role', [78, 52]], ['Stack', [88, 64]], ['Result', [70, 46]]];
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+const li = (c: string, xs: string[], pre = '') => xs.slice(0, 2).map((f) => '<span class="' + c + '">' + pre + esc(f) + '</span>').join(''); // tile preview lines, first two facts
+
+// full media, tile (span, decorative: the button names it) and page (div, alt text)
+type Row = { t: string; k: string; path: string; tile: string; page?: string };
+const rows: Row[] = full
+  ? await Promise.all(RS.map(async (r) => {
+      const p = r.plate;
+      let tile = '', page = '';
+      if (p.kind === 'posters') {
+        const im = await Promise.all(p.shots.map((s) => getImage({ src: s.img, width: 640, format: 'webp', quality: 78 })));
+        const imgs = (alt: boolean) => im.map((x, k) => `<img src="${x.src}" alt="${alt ? esc(p.shots[k].alt) : ''}" loading="lazy" decoding="async" />`).join('');
+        tile = `<span class="m mf mf-ps">${imgs(false)}</span>`; page = `<div class="m mf mf-ps">${imgs(true)}</div>`;
+      } else if (p.kind === 'screen') {
+        const x = await getImage({ src: p.shot.img, width: 1600, format: 'webp', quality: 78 }), pos = p.shot.pos ?? '50% 50%';
+        tile = `<span class="m mf mf-im"><img src="${x.src}" alt="" style="object-position:${pos}" loading="lazy" decoding="async" /></span>`;
+        page = `<div class="m mf mf-im"><img src="${x.src}" alt="${esc(p.shot.alt)}" style="object-position:${pos}" loading="lazy" decoding="async" /></div>`;
+      } else if (p.kind === 'video') {
+        const pos = p.pos ?? '50% 50%';
+        tile = `<span class="m mf mf-im"><img src="${p.poster}" alt="" style="object-position:${pos}" loading="lazy" decoding="async" /></span>`;
+        page = `<div class="m mf mf-im mf-v"><video muted loop playsinline preload="none" poster="${p.poster}" aria-label="${esc(p.alt)}" style="object-position:${pos}"><source src="${p.src}" type="video/mp4" /></video><button class="wn-pl" aria-label="Play video"><i></i></button>${skins ? '<i class="wn-tl" aria-hidden="true"><i></i></i>' : ''}</div>`; // tl: playhead on currentTime (flat.ts)
+      } else if (p.kind === 'hold') {
+        tile = `<span class="m mf mf-hold"><span>${p.label}</span></span>`; page = `<div class="m mf mf-hold"><span>${p.label}</span></div>`;
+        const npm = r.w.links.find((l) => l.label === 'npm')?.href.split('/package/')[1];
+        if (skins && npm) page = `<div class="m mf mf-hold mf-term"><span class="t-l"><b aria-hidden="true">~ %</b> npm i ${esc(npm)}</span><span class="t-c"># ${p.label}</span><span class="t-l t-p"><b aria-hidden="true">~ %</b></span></div>`; // terminal look: the real package name
+        if (skins && npm) tile = `<span class="m mf mf-tt mf-tterm" aria-hidden="true"><span class="t-l"><b>~ %</b> npm i ${esc(npm)}</span>${li('t-c', r.w.facts, '<b>✓</b> ')}</span>`; // tile previews the tab's own look
+        else if (skins) tile = `<span class="m mf mf-tt mf-trd" aria-hidden="true"><span class="rd-f">README.md</span><span class="rd-h">${esc(r.w.line)}</span>${li('rd-l', r.w.facts)}</span>`; // no title: the tile label names it
+      }
+      return { t: r.w.title, k: `${KIND[r.w.kind]} · ${r.w.year}`, path: r.w.id, tile, page };
+    }))
+  : items.map((it) => ({ t: it.t, k: `${it.k} · ${it.y}`, path: slug(it.t), tile: M(it, 'span') }));
+---
+<section class:list={['wn', click ? 'wn-ck' : 'wn-sc', { 'wn-full': full }]} id="cat" data-wn={click ? 'click' : 'scroll'} data-pp={click ? undefined : 'through'} style={`--n:${rows.length}`}>
+  <div class="wn-s">
+    <div class="wn-hd rv"><p class="meta">02 — Projects</p><h2 set:html={H('Projects')} /></div>
+    <div class="wn-w">
+      <div class="wn-bar">
+        <div class="wn-ts">
+          <button class="wn-tb wn-pt cur" data-o="-1" aria-current="page">Projects</button>
+          {rows.map((it, i) => (
+            <span class="wn-tw" data-o={i}><span class="wn-tb" data-o={i}><button class="wn-tab" data-o={i}>{skins && <i class="wn-fv" data-fv={it.path} aria-hidden="true"></i>}{it.t}</button>{click && <button class="wn-x" data-x={i} aria-label={`Close ${it.t}`}>{skins ? <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3 3 9" /></svg> : '×'}</button>}</span></span>
+          ))}
+          <span class="wn-ct" aria-hidden="true"><b class="wn-cn">1</b> / {rows.length}</span>
+        </div>
+        <div class="wn-ad">
+          {skins && <span class="wn-nv"><button class="wn-bk" data-nv="back" aria-label="Back" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg></button><button class="wn-fw" data-nv="fwd" aria-label="Forward" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg></button><button class="wn-rl" data-nv="reload" aria-label="Reload"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.6" /><path d="M12 1.8v3h-3" /></svg></button></span>}
+          <span class="wn-url">{skins && <svg class="wn-lk" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5" /><path d="M5.5 7V5.2a2.5 2.5 0 0 1 5 0V7" /></svg>}<span class="wn-us"><span class="wn-u cur" data-o="-1">projects</span>{rows.map((it, i) => <span class="wn-u" data-o={i}>projects / {it.path}</span>)}</span></span>
+          <i class="wn-hair" aria-hidden="true"><i></i></i>
+        </div>
+      </div>
+      <div class="wn-pv">
+        <div class="wn-p wn-nt cur" data-o="-1">
+          <p class="meta">Suggested</p>
+          <ul class="wn-g">{rows.map((it, i) => (
+            <li class="q" style={`grid-area:${A[i]}`}>
+              <button class="wn-t" data-open={i}>
+                <span class="wn-tm" set:html={it.tile} />
+                <span class="wn-tt"><span class="wn-tn">{skins && <i class="wn-fv" data-fv={it.path} aria-hidden="true"></i>}{it.t}</span><span class="wn-tk">{it.k}</span><span class="wn-go" aria-hidden="true">Open →</span></span>
+              </button>
+            </li>
+          ))}</ul>
+        </div>
+        {full ? RS.map((r, i) => (
+          <article class="wn-p wn-bd wn-bf r" data-o={i} data-sk={skins ? r.w.id : undefined} aria-label={r.w.title}>
+            <div class="wn-bh">
+              {skins && r.w.id === 'solana-sdk' && <p class="sk-file" aria-hidden="true">README.md</p>}
+              <p class="wn-k">{KIND[r.w.kind]} · {r.w.date}{r.w.org && ` · ${r.w.org}`}</p>
+              <h3>{r.w.title}</h3>
+              <p class="wn-bx">{skins ? (r.w.about ?? r.w.line) : r.w.line}</p>
+            </div>
+            <div class="wn-bm" set:html={rows[i].page} />
+            <dl class="wn-f">
+              <div class="wn-fh"><dt>{lb(r.w.id)[0]}</dt><dd><ul>{r.w.facts.map((f) => <li>{f}</li>)}</ul></dd></div>
+              <div class="wn-fs"><dt>{lb(r.w.id)[1]}</dt><dd>{skins ? r.w.stack.map((t) => <span class="sk-c">{t}</span>) : r.w.stack.join(' · ')}</dd></div>
+              {r.w.links.length > 0 && <div><dt>{lb(r.w.id)[2]}</dt><dd class="wn-ln">{r.w.links.map((l) => <a href={l.href} target="_blank" rel="noopener">{l.label}<span aria-hidden="true"> ↗</span></a>)}</dd></div>}
+            </dl>
+          </article>
+        )) : items.map((it, i) => (
+          <article class="wn-p wn-bd r" data-o={i} aria-label={it.t}>
+            <div class="wn-bh"><p class="wn-k">{it.k} · {it.y}</p><h3>{it.t}</h3><div class="wn-bx" set:html={W([94, 86, 58])} /></div>
+            <div class="wn-bm" set:html={M(it)} />
+            <dl class="wn-f">{F.map(([k, w]) => <div><dt>{k}</dt><dd set:html={W(w)} /></div>)}</dl>
+          </article>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>

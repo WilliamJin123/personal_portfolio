@@ -253,3 +253,6 @@ Thumbs.db
 
 # Answer-bank seed: phone, demographics, work authorization (public repo)
 /scripts/internships/answers.seed.mjs
+
+# redesign: film frame sequences (90 MB), lab only
+/public/seq/

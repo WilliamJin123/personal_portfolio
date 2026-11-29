@@ -1,0 +1,13 @@
+---
+// shared hero of the real/sky pages; sub (batch 22): plain line in place of the intro, no eyebrow
+import { site } from '../content';
+interface Props { sub?: string; status?: boolean } // status (b24): the open-to line sits under the sub, not in the edge
+const { sub, status = false } = Astro.props;
+---
+<section class="hero" id="top" aria-labelledby="hero-h">
+  {!sub && <p class="meta h-meta" data-fd><span>{site.program}</span><span>{site.school}</span><span>Grad {site.grad}</span></p>}
+  <h1 id="hero-h" class="name"><span class="ln" data-rv>{site.first}</span> <span class="ln" data-rv>{site.last}</span></h1>
+  <p class="hook" data-rv>{sub ?? site.intro}</p>
+  {status && <p class="meta h-status" data-fd>{site.status}</p>}
+  <p class="h-links" data-fd><a href={site.links.cv}>CV<span aria-hidden="true">↗</span></a><a href={site.links.github}>GitHub<span aria-hidden="true">↗</span></a><a href={site.links.mail}>{site.links.email}<span aria-hidden="true">↗</span></a></p>
+</section>

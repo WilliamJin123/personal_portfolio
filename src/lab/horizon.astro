@@ -1,0 +1,137 @@
+---
+import '../designs/horizon/horizon.css';
+import { site, work, jobs, stack } from '../designs/content';
+import { ITEMS } from '../designs/horizon/items';
+
+const N = ITEMS.length;
+const pad = (n: number) => String(n).padStart(2, '0');
+const chars = [...site.name];
+const projects = ITEMS.filter((i) => !i.job).map((i) => ({ i, w: work.find((w) => w.id === i.id)! }));
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>William Jin, software engineer</title>
+    <meta name="description" content={site.intro} />
+    <meta name="theme-color" content="#cdbfe6" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400..700;1,400&family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..600,0..100;1,9..144,300..600,0..100&display=swap" rel="stylesheet" />
+    <script is:inline>
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('rm');
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#work">Skip to work</a>
+    <div class="sky" aria-hidden="true"></div>
+    <canvas id="gl" aria-hidden="true"></canvas>
+
+    <header class="top">
+      <a class="mark" href="#top">William Jin</a>
+      <nav aria-label="Main">
+        <a href="#work">Work</a><a href="#experience">Experience</a><a href="#about">About</a><a href="#contact">Contact</a><a href={site.links.cv}>CV</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" id="top" aria-labelledby="name">
+        <h1 class="name" id="name" aria-label={site.name}>{chars.map((c) => <span class="ch" aria-hidden="true">{c === ' ' ? ' ' : c}</span>)}<i class="base" aria-hidden="true"></i></h1>
+        <div class="hook">
+          <p class="hook-line">{site.intro}</p>
+          <p class="hook-meta">{site.program}, {site.school}. {site.status}.</p>
+        </div>
+        <p class="hint"><span aria-hidden="true">&darr;</span> Scroll: the earth turns through {N} projects and jobs</p>
+      </section>
+
+      <section class="work" id="work" aria-labelledby="work-h">
+        <h2 id="work-h" class="sr">Work and experience</h2>
+        {ITEMS.map((it, i) => (
+          <article class="item" id={`w-${it.id}`} data-i={i} aria-labelledby={`t-${it.id}`}>
+            <div class="panel">
+              <p class="p-eye"><span class="p-no">{pad(i + 1)}<span aria-hidden="true"> / {pad(N)}</span></span><span>{it.eyebrow}</span></p>
+              <h3 class="p-title" id={`t-${it.id}`}>{it.title}</h3>
+              <p class="p-date">{it.date}</p>
+              {it.line && <p class="p-line">{it.line}</p>}
+              {it.facts.length > 0 && <ul class="p-facts">{it.facts.map((f) => <li>{f}</li>)}</ul>}
+              {it.stack.length > 0 && <p class="p-stack"><span class="sr">Stack: </span>{it.stack.join(' · ')}</p>}
+              {it.links.length > 0 && <p class="p-links">{it.links.map((l) => <a href={l.href}>{l.label}<span aria-hidden="true"> ↗</span></a>)}</p>}
+            </div>
+          </article>
+        ))}
+      </section>
+
+      <section class="index" id="index" aria-labelledby="index-h">
+        <div class="ix-in">
+          <h2 id="index-h" class="ix-h">Everything, in one list</h2>
+          <div class="ix-about" id="about">
+            <h3 class="ix-lab">About</h3>
+            <div>
+              <p class="ix-lead">{site.intro}</p>
+              <p class="ix-sub">{site.program} at the {site.school}, graduating {site.grad}. Based in {site.city}. {site.status}.</p>
+              <p class="ix-focus">{site.focus.join(' · ')}</p>
+            </div>
+          </div>
+
+          <div class="ix-block">
+            <h3 class="ix-lab">Work</h3>
+            <ol class="ix-list">
+              {projects.map(({ i, w }) => (
+                <li class="ix-row">
+                  <span class="ix-date">{w.date}</span>
+                  <a class="ix-title" href={`#w-${w.id}`}>{w.title}</a>
+                  <span class="ix-line">{w.line}</span>
+                  <span class="ix-links">{w.links.map((l) => <a href={l.href}>{l.label}</a>)}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          <div class="ix-block" id="experience">
+            <h3 class="ix-lab">Experience</h3>
+            <ol class="ix-list">
+              {jobs.map((j) => (
+                <li class="ix-row ix-job"><span class="ix-date">{j.date}</span><span class="ix-title">{j.role}</span><span class="ix-line">{j.org}</span></li>
+              ))}
+            </ol>
+          </div>
+
+          <div class="ix-block">
+            <h3 class="ix-lab">Education</h3>
+            <ol class="ix-list">
+              <li class="ix-row ix-job"><span class="ix-date">Grad {site.grad}</span><span class="ix-title">{site.program}</span><span class="ix-line">{site.school}</span></li>
+            </ol>
+          </div>
+
+          <div class="ix-block">
+            <h3 class="ix-lab">Toolkit</h3>
+            <dl class="ix-kit">
+              {Object.entries(stack).map(([k, v]) => <div><dt>{k}</dt><dd>{v.join(', ')}</dd></div>)}
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <section class="contact" id="contact" aria-labelledby="contact-h">
+        <div class="c-in">
+          <h2 id="contact-h" class="c-h">Say hello</h2>
+          <p class="c-sub">{site.status}. Graduating {site.grad}.</p>
+          <a class="c-mail" href={site.links.mail}>{site.links.email}</a>
+          <ul class="c-links">
+            <li><a href={site.links.cv}>CV (PDF)</a></li>
+            <li><a href={site.links.github}>GitHub</a></li>
+            <li><a href={site.links.linkedin}>LinkedIn</a></li>
+            <li><a href={site.links.devpost}>Devpost</a></li>
+          </ul>
+        </div>
+        <footer class="foot"><span>&copy; 2026 {site.name}</span><span>{site.city}</span></footer>
+      </section>
+    </main>
+
+    <script>
+      import '../designs/horizon/main';
+    </script>
+  </body>
+</html>

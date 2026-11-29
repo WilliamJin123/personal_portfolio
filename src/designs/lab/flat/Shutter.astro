@@ -1,0 +1,47 @@
+---
+import { items, roles, W, H, M } from '../data';
+const yr = (d: string) => d.match(/\d{4}/g)?.join(' – ') ?? d;
+const ST = [[[3.2, 2.1, 4.4, 1.8], [2.6, 3.9, 2.2]], [[4.1, 1.9, 3.3], [2.4, 4.6, 2.0, 1.6]], [[2.2, 3.6, 2.8, 1.9], [3.8, 2.5]]]; // statements: lines of word widths (em)
+---
+<section class="sh" id="hist">
+  <div class="sh-cov gl" data-pp="enter" data-span="0.85" data-latch>
+    <p class="meta">01 — Experience</p><h2>Work history</h2><p class="cnt">{String(roles.length).padStart(2, '0')} roles</p>
+  </div>
+  <div class="ss">
+    <div class="ss-f"><div class="ss-fr gl">{roles.map((r, i) => (
+      <div class="ss-v" data-i={i}><p class="meta">{String(i + 1).padStart(2, '0')} / {String(roles.length).padStart(2, '0')}</p><p class="ss-y">{yr(r.date)}</p><p class="ss-o">{r.org}</p></div>
+    ))}</div></div>
+    <ol class="ss-l">{roles.map((r, i) => (
+      <li class="ss-s"><div class="role-h"><p class="meta">{r.date}</p><h3>{r.role}</h3><p class="org">{r.org}</p></div><ul class="role-b">{r.b.map((t) => <li>{t}</li>)}</ul></li>
+    ))}</ol>
+  </div>
+</section>
+
+<section class="sc" id="cat" data-pp="through" style={`--n:${items.length}`}>
+  <div class="sc-s">
+    <div class="sc-hd"><div><p class="meta">02 — Projects</p><h2>Catalog</h2></div><p class="cnt"><b class="cnt-n">01</b> / {String(items.length).padStart(2, '0')}</p></div>
+    {items.map((it, i) => (
+      <article class="sc-p gl" data-i={i}>
+        <Fragment set:html={M(it)} />
+        <div class="tx"><p class="meta">{String(i + 1).padStart(2, '0')} — {it.k} — {it.y}</p><h3>{it.t}</h3><div set:html={W([86, 60])} /><ul set:html={W([80, 66]).replaceAll('<i', '<li><i').replaceAll('</i>', '</i></li>')} /></div>
+      </article>
+    ))}
+  </div>
+</section>
+
+<section class="stt" id="about" data-pp="through" style={`--n:${ST.length}`}>
+  <div class="stt-s">
+    <p class="meta">03 — About</p>
+    {ST.map((lines, i) => (
+      <div class="stt-l" data-i={i}>{lines.map((ln, li) => <p style={`--ln:${li}`}>{ln.map((w, k) => <i class="sw-w" style={`--k:${k};width:${w}em`}></i>)}</p>)}</div>
+    ))}
+    <p class="stt-c" aria-hidden="true">{ST.map((_, i) => <i data-i={i}></i>)}</p>
+  </div>
+</section>
+
+<section class="ca" id="contact">
+  <div class="ca-p gl" data-pp="enter" data-span="0.75" data-arc>
+    <p class="meta">04 — Contact</p>
+    <div class="ct-b" set:html={W([62, 48])} /><div class="lk" set:html={W([18, 8, 10, 10])} />
+  </div>
+</section>

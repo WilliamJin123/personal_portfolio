@@ -1,0 +1,149 @@
+/* ==== batch 22 (html[data-copy=b22]): in-place night/day, lean copy, nightly aura, frosted header; five photo entries with no diagonal ==== */
+html[data-copy='b22'] { --sw-t: 0.7s; --e-io: cubic-bezier(0.77, 0, 0.175, 1); --aura: 150 172 255; }
+html[data-copy='b22'][data-time='day'] { --aura: 255 214 176; }
+
+/* ---- swap: the incoming sky fades in on top (.hi) over the outgoing one at full opacity; named exception: 0.7 s, a full-screen brightness change eases (MV-29) ---- */
+#sky2 { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100lvh; z-index: 0; display: block; opacity: 0; }
+html[data-copy='b22'] :is(#sky, #sky2).film { transition: opacity var(--sw-t) var(--e-io); }
+html[data-copy='b22'] :is(#sky, #sky2).on { opacity: 1; }
+html[data-copy='b22'] :is(#sky, #sky2).hi { z-index: 1; }
+html[data-time='night'] .credit[data-for='day'], html[data-time='day'] .credit[data-for='night'] { display: none; }
+
+/* ---- glass shifts with the sky: tint eases, blur stays fixed (an animated backdrop blur on every pane fails the frame budget) ---- */
+html[data-copy='b22'] .sk-glass, html[data-copy='b22'] .sk-glass[data-time='day'] { --gl-bf: blur(22px) saturate(1.35) brightness(0.77); }
+html[data-copy='b22'] .sk-glass[data-time='day'] { --gl-f: rgb(255 222 192 / 0.16); } /* day: warm, lighter fill; blur fixed */
+html[data-copy='b22'] .sk-glass .sk-it { transition: background-color var(--sw-t) var(--e-io); }
+
+/* ---- header: a frosted band that fades out downward; light at rest, denser once the page scrolls (--bar) ---- */
+html[data-copy='b22'] .frame::before { opacity: 1; transition: none;
+  background: rgb(var(--sky-rgb, 5 7 22) / calc(0.14 + 0.5 * var(--bar, 0)));
+  -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-mask: linear-gradient(#000 45%, transparent); mask: linear-gradient(#000 45%, transparent); }
+
+/* ---- lean copy: the name sits in the bar only once the big one has gone; no clock, place or scroll hint ---- */
+html[data-copy='b22'] :is(.e-time, .e-hint) { display: none; }
+html[data-copy='b22'] .edge { justify-content: flex-end; }
+html[data-copy='b22'] .f-name { transition: opacity 0.25s cubic-bezier(0.23, 1, 0.32, 1), translate 0.25s cubic-bezier(0.23, 1, 0.32, 1); }
+html[data-copy='b22']:not(.past) .f-name { opacity: 0; translate: 0 -6px; pointer-events: none; }
+html[data-copy='b22'] .hook { max-width: 34ch; text-wrap: pretty; }
+
+/* ---- aura: a glow that hugs the letters; drop-shadow on the parent, so the line masks don't clip it. A broad wash behind the block (b22 v1) read as nothing ---- */
+@property --ag { syntax: '<color>'; inherits: false; initial-value: transparent; }
+html[data-copy='b22'] .hero .name { --ag: rgb(var(--aura) / 0.45); filter: drop-shadow(0 0 18px var(--ag)); transition: --ag var(--sw-t) var(--e-io); }
+html[data-copy='b22'] .hero .hook { --ag: rgb(var(--aura) / 0.4); filter: drop-shadow(0 0 10px var(--ag)); transition: --ag var(--sw-t) var(--e-io); }
+
+/* ---- window: the plate opens from an inset frame while the picture settles back (counter-zoom) ---- */
+html.js:not(.rm) .sk-window .rp-plate { clip-path: inset(7% round 8px); opacity: 0; transition: clip-path var(--d3) var(--ez), opacity var(--d1) var(--ez); }
+html.js:not(.rm) .sk-window .rp-plate.in { clip-path: inset(0 round 8px); opacity: 1; }
+html.js:not(.rm) .sk-window .rp-m { scale: 1.14; transition: scale var(--d3) var(--ez); }
+html.js:not(.rm) .sk-window .rp-plate.in .rp-m { scale: 1; }
+
+/* ---- rise: the plate comes up out of the glass behind a soft horizon, like the sun over a ridge ---- */
+@property --rv { syntax: '<percentage>'; inherits: false; initial-value: 130%; }
+html.js:not(.rm) .sk-rise .rp-plate { --rv: 0%; transition: --rv var(--sweep);
+  -webkit-mask-image: linear-gradient(to top, #000 calc(var(--rv) - 30%), transparent var(--rv)); mask-image: linear-gradient(to top, #000 calc(var(--rv) - 30%), transparent var(--rv)); }
+html.js:not(.rm) .sk-rise .rp-plate.in { --rv: 130%; }
+html.js:not(.rm) .sk-rise .rp-m { translate: 0 5%; transition: translate var(--d3) var(--ez); }
+html.js:not(.rm) .sk-rise .rp-plate.in .rp-m { translate: 0 0; }
+
+/* ---- slats: twelve blinds open from their centre lines ---- */
+@property --sh { syntax: '<percentage>'; inherits: false; initial-value: 51%; }
+html.js:not(.rm) .sk-slats .rp-plate { --sh: 0%; transition: --sh 1.3s cubic-bezier(0.3, 0, 0.2, 1) 0.1s; /* named exception: even speed keeps the slats readable (as halftone) */
+  -webkit-mask: linear-gradient(transparent calc(50% - var(--sh)), #000 calc(50% - var(--sh)), #000 calc(50% + var(--sh)), transparent calc(50% + var(--sh))) 0 0 / 100% calc(100% / 12);
+  mask: linear-gradient(transparent calc(50% - var(--sh)), #000 calc(50% - var(--sh)), #000 calc(50% + var(--sh)), transparent calc(50% + var(--sh))) 0 0 / 100% calc(100% / 12); }
+html.js:not(.rm) .sk-slats .rp-plate.in { --sh: 51%; }
+
+/* ---- cord: a red thread (.sk-kumi; the section owns .sk-cord) runs once round the pane rim, then the plate fades up ---- */
+@property --ca { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.sk-kumi { --cord: 226 74 64; --cord-hi: 255 226 214; position: absolute; inset: 0; z-index: 3; padding: 1.5px; border-radius: inherit; pointer-events: none; opacity: 0;
+  background: conic-gradient(from -90deg, transparent calc(var(--ca) - 10deg), rgb(var(--cord-hi)) calc(var(--ca) - 0.6deg), transparent var(--ca)),
+    conic-gradient(from -90deg, rgb(var(--cord)) 0 var(--ca), transparent var(--ca));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+html.js:not(.rm) .sk-it.in .sk-kumi { animation: sk-cord 2s cubic-bezier(0.45, 0, 0.25, 1) 0.1s both; }
+@keyframes sk-cord { 0% { --ca: 0deg; opacity: 1; } 72% { --ca: 360deg; opacity: 1; } 100% { --ca: 360deg; opacity: 0; } }
+html.js:not(.rm) .sk-cord .rp-plate { opacity: 0; scale: 0.97; transition: opacity var(--d2) var(--ez) 0.7s, scale var(--d3) var(--ez) 0.7s; }
+html.js:not(.rm) .sk-cord .rp-plate.in { opacity: 1; scale: 1; }
+
+/* ---- dusk: the plate arrives graded to the sky (blue at night, amber by day) and warms to true colour ---- */
+/* tint = a color-blend layer that fades; hue-rotate in a filter tween turned skin green mid-way */
+html.js:not(.rm) .sk-dusk .rp-m { --dk: 52 92 186; filter: grayscale(0.5) brightness(0.6); scale: 1.03;
+  transition: filter 1.6s var(--ez) 0.1s, scale var(--d3) var(--ez) 0.1s; }
+html.js:not(.rm) .sk-dusk[data-time='day'] .rp-m { --dk: 236 150 84; }
+html.js:not(.rm) .sk-dusk .rp-m::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: rgb(var(--dk)); mix-blend-mode: color; opacity: 0.9;
+  transition: opacity 1.6s var(--ez) 0.1s, visibility 0s 1.8s; }
+html.js:not(.rm) .sk-dusk .rp-plate.in .rp-m { filter: none; scale: 1; }
+html.js:not(.rm) .sk-dusk .rp-plate.in .rp-m::after { opacity: 0; visibility: hidden; }
+
+/* ---- pop: plate fades up and slides in 3% from its outer side; the picture drifts on scroll (parallax, compositor-driven) ---- */
+html.js:not(.rm) .sk-pop .rp-plate { --px: -3%; opacity: 0; scale: 0.97; translate: var(--px) 0;
+  transition: opacity var(--d2) var(--ez) 0.15s, scale var(--d3) var(--ez) 0.15s, translate var(--d3) var(--ez) 0.15s; }
+html.js:not(.rm) .sk-pop .sk-it:nth-child(even) .rp-plate { --px: 3%; }
+html.js:not(.rm) .sk-pop .rp-plate.in { opacity: 1; scale: 1; translate: 0 0; }
+@supports (animation-timeline: view()) {
+  @keyframes sk-par { from { translate: 0 -4%; } to { translate: 0 4%; } }
+  html.js:not(.rm) .sk-pop .rp-m { scale: 1.1; animation: sk-par linear both; animation-timeline: view(); }
+  /* b25: section heads fade out as they reach the role line (header 124px), so they never sit behind the name and role */
+  @keyframes hd-out { to { opacity: 0; } }
+  html:has(.sk-pop) :is(.s-head, .cw-head) { animation: hd-out linear both; animation-timeline: view(block 90px 0px); animation-range: exit 0% exit 50%; }
+}
+
+/* ==== b24, pop only (html:has(.sk-pop)) ==== */
+/* cards: 1240 wide, taller (more air top and bottom), depth: lit top edge, soft long shadow, faint top sheen */
+.sk-pop .sk-wrap, .sk-pop .cw-head { max-width: 1240px; }
+.sk-pop.sk-glass { --gp: clamp(18px, 2vw, 28px); --gy: clamp(36px, 7vh, 76px); --sh: 0 0 0; }
+.sk-pop.sk-glass[data-time='day'] { --sh: 70 36 12; }
+.sk-pop.sk-glass .sk-it { padding-block: var(--gy); background-image: linear-gradient(180deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0) 45%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 40px 90px -30px rgb(var(--sh) / 0.6), 0 10px 28px -14px rgb(var(--sh) / 0.45); }
+.sk-pop.sk-glass .rp-plate, html.js:not(.rm) .sk-pop.sk-glass .rp-plate.in { box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.6); }
+@media (max-width: 900px) { .sk-pop.sk-glass { --gy: 14px; } }
+
+/* swap: slower, softer curve (in-out cubic; the quart read as a snap); FADE in filmsky.ts reads data-fade=1200 */
+html[data-copy='b22']:has(.sk-pop) { --sw-t: 1.2s; --e-io: cubic-bezier(0.65, 0, 0.35, 1); }
+
+/* toggle: frosted glass like the cards, tinted to the sky (navy at night, warm by day); the icon alone turns */
+html:has(.sk-pop) .tg-flip[data-swap] { --tgb: 8 11 30; --tga: 0.34; border-color: rgb(255 255 255 / 0.16);
+  background: rgb(var(--tgb) / var(--tga)); -webkit-backdrop-filter: blur(22px) saturate(1.35) brightness(0.77); backdrop-filter: blur(22px) saturate(1.35) brightness(0.77);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 8px 20px -10px rgb(0 0 0 / 0.5);
+  transition: scale 0.12s cubic-bezier(0.23, 1, 0.32, 1), border-color 0.25s ease, background-color var(--sw-t) var(--e-io); }
+html:has(.sk-pop) .tg-flip[data-swap][data-t='day'] { --tgb: 255 222 192; --tga: 0.18; }
+@media (hover: hover) and (pointer: fine) { html:has(.sk-pop) .tg-flip[data-swap]:hover { background-color: rgb(var(--tgb) / calc(var(--tga) + 0.1)); border-color: rgb(255 255 255 / 0.3); } }
+html:has(.sk-pop) .tg-flip[data-swap] :is(.tg-n, .tg-d) { background: none; color: rgb(255 255 255 / 0.92); }
+html:has(.sk-pop) .tg-flip[data-swap] .tg-coin { transition: rotate 0.8s var(--e-io); }
+
+/* copy: no arrows on links; the open-to line moves from the edge into the hero, no dot */
+html:has(.sk-pop) :is(.rc-foot, .h-links) a span { display: none; }
+html:has(.sk-pop) .e-status { display: none; }
+.h-status { margin-top: 14px; color: var(--ink2); }
+
+/* CV sheet: frosted like the cards; rises 12px and fades in (0.32 s out-expo), leaves faster (0.18 s); backdrop dims + blurs */
+dialog.cv { --cvb: 8 11 30; --cva: 0.42; position: fixed; inset: 0; margin: auto; width: min(760px, calc(100vw - 32px)); height: min(92vh, 1040px); max-height: none; padding: 0;
+  display: grid; grid-template-rows: auto 1fr; overflow: hidden; border: 0; border-radius: 22px; color: var(--ink);
+  background: rgb(var(--cvb) / var(--cva)); -webkit-backdrop-filter: blur(22px) saturate(1.35) brightness(0.77); backdrop-filter: blur(22px) saturate(1.35) brightness(0.77);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), inset 0 0 0 1px rgb(255 255 255 / 0.1), 0 40px 100px -30px rgb(0 0 0 / 0.7);
+  opacity: 0; translate: 0 12px; scale: 0.985;
+  transition: opacity 0.18s ease-out, translate 0.18s ease-out, scale 0.18s ease-out, overlay 0.18s allow-discrete, display 0.18s allow-discrete; }
+dialog.cv:not([open]) { display: none; }
+html[data-time='day'] dialog.cv { --cvb: 255 222 192; --cva: 0.2; }
+dialog.cv[open] { opacity: 1; translate: 0 0; scale: 1; transition-duration: 0.32s; transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+@starting-style { dialog.cv[open] { opacity: 0; translate: 0 12px; scale: 0.985; } }
+dialog.cv::backdrop { background: rgb(2 4 14 / 0); -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0); transition: background-color 0.32s, backdrop-filter 0.32s, overlay 0.32s allow-discrete, display 0.32s allow-discrete; }
+dialog.cv[open]::backdrop { background: rgb(2 4 14 / 0.45); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+@starting-style { dialog.cv[open]::backdrop { background: rgb(2 4 14 / 0); -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0); } }
+.cv-bar { display: flex; align-items: center; gap: 18px; padding: 16px 16px 14px 24px; }
+.cv-bar .meta { margin-right: auto; }
+.cv-dl { font-size: 14px; border-bottom: 1px solid var(--line); padding-bottom: 2px; transition: border-color 0.25s; }
+.cv-x { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgb(255 255 255 / 0.16); background: rgb(255 255 255 / 0.06); color: var(--ink); cursor: pointer;
+  transition: background-color 0.2s ease, scale 0.12s cubic-bezier(0.23, 1, 0.32, 1); }
+.cv-x:active { scale: 0.96; }
+.cv-x svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+@media (hover: hover) and (pointer: fine) { .cv-x:hover { background: rgb(255 255 255 / 0.14); } .cv-dl:hover { border-color: var(--ink); } }
+.cv-page { overflow: auto; overscroll-behavior: contain; padding: 0 16px 16px; }
+.cv-page img { display: block; width: 100%; height: auto; border-radius: 10px; background: #fff; box-shadow: 0 14px 36px -16px rgb(0 0 0 / 0.6); }
+html:has(dialog.cv[open]) { overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { dialog.cv, dialog.cv[open], dialog.cv::backdrop { transition-property: opacity, background-color; translate: none; scale: none; } }
+
+/* b24.1 name: scales with width on desktop too (was 11.6vw, 167px at 1440); short windows cap by height. Phone keeps 25vw */
+@media (min-width: 761px) { html:has(.sk-pop) .hero .name { font-size: clamp(72px, min(8.8vw, 16svh), 156px); } }
+/* b24.1 header: lighter frost (blur 14 -> 10px, rest tint 0.14 -> 0.1) */
+html[data-copy='b22']:has(.sk-pop) .frame::before { background: rgb(var(--sky-rgb, 5 7 22) / calc(0.1 + 0.45 * var(--bar, 0)));
+  -webkit-backdrop-filter: blur(10px) saturate(1.15); backdrop-filter: blur(10px) saturate(1.15); }

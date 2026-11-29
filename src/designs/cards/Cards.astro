@@ -1,0 +1,182 @@
+---
+// batch 10 layouts: the comet hero and film sky held; the work section tries six project views, each with a live sim per project
+import type { Film } from '../b6/film';
+import Page from '../b6/Page.astro';
+import Project from '../b6/Project.astro';
+import Vis from './Vis.astro';
+import '../comet/comet.css';
+import './cards.css';
+import './copy.css';
+import { site, work } from '../content';
+export type Layout = 'index' | 'browser' | 'deck' | 'grid' | 'stack' | 'rows';
+const { still, layout, duo } = Astro.props as { still?: Film; layout: Layout; duo?: 'night' | 'day'; pair?: [string, string]; copy?: string };
+const [toNight, toDay] = (Astro.props.pair as [string, string] | undefined) ?? ['/duo/', '/duo-day/'];
+const KIND: Record<string, string> = { project: 'Project', work: 'Work', research: 'Research', hackathon: 'Hackathon' };
+const nn = (i: number) => String(i + 1).padStart(2, '0');
+---
+<Page still={still} copy={Astro.props.copy} hint="Scroll for work">
+  {duo && (
+    <div slot="nav" class="duo" role="group" aria-label="Time of day">
+      <a href={toNight} aria-current={duo === 'night' ? 'page' : undefined}>Night</a>
+      <a href={toDay} aria-current={duo === 'day' ? 'page' : undefined}>Day</a>
+    </div>
+  )}
+  <section slot="hero" class="hero" id="top" aria-labelledby="hero-h">
+    <p class="meta h-meta" data-fd><span>{site.program}</span><span>{site.school}</span><span>Grad {site.grad}</span></p>
+    <h1 id="hero-h" class="name"><span class="ln" data-rv>{site.first}</span> <span class="ln" data-rv>{site.last}</span></h1>
+    <p class="hook" data-rv>{site.intro}</p>
+  </section>
+
+  <section slot="work" class={`cw cw-${layout}`} id="work" aria-labelledby="work-h" data-layout={layout}>
+    <header class="cw-head">
+      <p class="meta" data-fd><span>01</span><span>Selected work</span></p>
+      <h2 id="work-h" data-rv>{layout === 'deck' ? 'Twelve builds' : 'Selected work'}</h2>
+    </header>
+
+    {layout === 'index' && (
+      <div class="ix" data-view="list">
+        <div class="ix-bar">
+          <p class="meta">{work.length} builds, newest first</p>
+          <div class="seg" role="group" aria-label="View">
+            <button type="button" data-v="list" aria-pressed="true">List</button>
+            <button type="button" data-v="grid" aria-pressed="false">Grid</button>
+          </div>
+        </div>
+        <ol class="ix-list">
+          {work.map((w, i) => (
+            <li class="ix-it" data-i={i}>
+              <button type="button" class="ix-row" aria-expanded="false" aria-controls={`ix-d-${w.id}`}>
+                <span class="meta ix-n">{nn(i)}</span>
+                <span class="ix-t">{w.title}</span>
+                <span class="meta ix-k"><span>{KIND[w.kind]}</span><span>{w.date}</span></span>
+                <span class="ix-plus" aria-hidden="true"></span>
+              </button>
+              <Vis w={w} i={i} class="ix-card" />
+              <div class="ix-d" id={`ix-d-${w.id}`}>
+                <div class="ix-d-in">
+                  <Vis w={w} i={i} cap />
+                  <Project w={w} i={i} />
+                </div>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <div class="ix-float" aria-hidden="true">
+          {work.map((w, i) => <Vis w={w} i={i} class="ix-f" />)}
+        </div>
+      </div>
+    )}
+
+    {layout === 'browser' && (
+      <div class="br" data-mode="list" data-tab="projects">
+        <div class="br-top">
+          <div class="seg" role="group" aria-label="Show">
+            <button type="button" data-tab="projects" aria-pressed="true">Projects</button>
+            <button type="button" data-tab="work" aria-pressed="false">Work</button>
+          </div>
+          <p class="meta br-tip">Pick a build, or use the arrow keys</p>
+          <div class="seg" role="group" aria-label="View">
+            <button type="button" data-mode="list" aria-pressed="true">List</button>
+            <button type="button" data-mode="card" aria-pressed="false">Cards</button>
+          </div>
+        </div>
+        <div class="br-body">
+          <nav class="br-rail" aria-label="Builds">
+            {work.map((w, i) => (
+              <button type="button" class="br-tab" data-i={i} data-kind={w.kind === 'work' ? 'work' : 'projects'} aria-current={i === 0 ? 'true' : undefined}>
+                <span class="meta">{nn(i)}</span><span class="br-tt">{w.title}</span><span class="meta br-tk">{KIND[w.kind]}</span>
+              </button>
+            ))}
+          </nav>
+          <div class="br-stage">
+            {work.map((w, i) => <Vis w={w} i={i} cap class="br-vis" />)}
+            <div class="br-nav"><button type="button" data-step="-1" aria-label="Previous build">‹</button><button type="button" data-step="1" aria-label="Next build">›</button></div>
+          </div>
+          <div class="br-info">
+            {work.map((w, i) => <div class="br-art" data-i={i} hidden={i !== 0}><Project w={w} i={i} /></div>)}
+          </div>
+          <div class="br-cards">
+            {work.map((w, i) => (
+              <button type="button" class="br-card" data-i={i} data-kind={w.kind === 'work' ? 'work' : 'projects'}>
+                <Vis w={w} i={i} />
+                <span class="meta">{nn(i)}<span>{KIND[w.kind]}</span></span>
+                <span class="br-ct">{w.title}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    )}
+
+    {layout === 'deck' && (
+      <div class="dk-pin" style={`--n:${work.length}`}>
+        <div class="dk-view">
+          <div class="dk-text">
+            {work.map((w, i) => <div class="dk-art" data-i={i}><Project w={w} i={i} /></div>)}
+          </div>
+          <div class="dk-scene">
+            {work.map((w, i) => <Vis w={w} i={i} class="dk-vis" />)}
+          </div>
+          <ol class="dk-dots" aria-label="Builds">
+            {work.map((w, i) => <li><button type="button" data-i={i} aria-label={w.title}></button></li>)}
+          </ol>
+          <p class="meta dk-count"><b>01</b><span>{nn(work.length - 1)}</span></p>
+        </div>
+      </div>
+    )}
+
+    {layout === 'grid' && (
+      <>
+        <ul class="gd">
+          {work.map((w, i) => (
+            <li class="gd-it">
+              <button type="button" class="gd-card" data-i={i} aria-haspopup="dialog">
+                <Vis w={w} i={i} />
+                <span class="meta gd-m"><span>{KIND[w.kind]}</span><span>{w.date}</span></span>
+                <span class="gd-t">{w.title}<i aria-hidden="true">↗</i></span>
+                <span class="gd-l">{w.line}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <dialog class="gd-dlg" aria-label="Build detail">
+          <button type="button" class="gd-x" aria-label="Close">Close</button>
+          {work.map((w, i) => <div class="gd-art" data-i={i} hidden><Vis w={w} i={i} cap /><Project w={w} i={i} /></div>)}
+        </dialog>
+      </>
+    )}
+
+    {layout === 'stack' && (
+      <ol class="st">
+        {work.map((w, i) => (
+          <li class="st-card" style={`--i:${i}`}>
+            <Vis w={w} i={i} cap />
+            <Project w={w} i={i} />
+          </li>
+        ))}
+      </ol>
+    )}
+
+    {layout === 'rows' && (
+      <ol class="rw">
+        {work.map((w, i) => (
+          <li class="rw-row">
+            <Vis w={w} i={i} />
+            <div class="rw-mid">
+              <p class="meta">{nn(i)}<span>{KIND[w.kind]}</span><span>{w.date}</span></p>
+              <p class="rw-line">{w.line}</p>
+              <ul class="facts">{w.facts.map((f) => <li>{f}</li>)}</ul>
+              <p class="meta stack">{w.stack.map((s) => <span>{s}</span>)}</p>
+              {w.links.length > 0 && <p class="links">{w.links.map((l) => <a href={l.href}>{l.label}<span aria-hidden="true">↗</span></a>)}</p>}
+            </div>
+            <h3 class="rw-t">{w.title}{w.org && <small>{w.org}</small>}</h3>
+          </li>
+        ))}
+      </ol>
+    )}
+  </section>
+</Page>
+
+<script>
+  import './main';
+</script>

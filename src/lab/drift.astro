@@ -1,0 +1,188 @@
+---
+import '../designs/drift/drift.css';
+import { site, work, jobs, stack } from '../designs/content';
+
+const pad = (n: number) => String(n).padStart(2, '0');
+const N = work.length;
+const KIND: Record<string, string> = { project: 'Project', work: 'Work', research: 'Research', hackathon: 'Hackathon' };
+
+// accent per column: mint -> lilac -> rose along the strip (matches the aurora drift)
+const STOPS = [[166, 242, 212], [201, 184, 255], [255, 192, 207]];
+const accent = (t: number) => {
+  const f = t * (STOPS.length - 1), i = Math.min(STOPS.length - 2, Math.floor(f)), k = f - i;
+  const c = STOPS[i].map((v, j) => Math.round(v + (STOPS[i + 1][j] - v) * k));
+  return `rgb(${c.join(' ')})`;
+};
+
+// experience on a month axis: first start .. now
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const now = new Date();
+const mi = (y: number, m: number) => y * 12 + m;
+const span = (date: string) => {
+  const [a, b] = date.split('–').map((s) => s.trim());
+  const open = b === 'now';
+  const [bm, by] = open ? [MON[now.getMonth()], String(now.getFullYear())] : b.split(' ');
+  const [am, ay = by] = a.split(' ');
+  return { s: mi(+ay, MON.indexOf(am)), e: mi(+by, MON.indexOf(bm)) + 1, open };
+};
+const spans = jobs.map((j) => span(j.date));
+const A0 = Math.min(...spans.map((s) => s.s)), A1 = mi(now.getFullYear(), now.getMonth()) + 1;
+const X = (m: number) => ((m - A0) / (A1 - A0)) * 100;
+const exp = jobs.map((j, i) => ({ ...j, ...spans[i], id: work.find((w) => w.org === j.org)?.id, c: accent(i / (jobs.length - 1)) }));
+const ticks = [] as { x: number; lab: string }[];
+for (let m = A0; m < A1; m++) if (m % 12 === 0 || m === A0) ticks.push({ x: X(m), lab: `${MON[m % 12]} ${Math.floor(m / 12)}` });
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>William Jin, software engineer</title>
+    <meta name="description" content={site.intro} />
+    <meta name="theme-color" content="#070a18" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300..700&display=swap" rel="stylesheet" />
+    <script is:inline>
+      (function () {
+        var r = document.documentElement, mm = function (q) { return matchMedia(q).matches; };
+        r.classList.add('js');
+        if (mm('(prefers-reduced-motion: reduce)')) r.classList.add('rm');
+        else if (mm('(min-width: 761px) and (min-height: 600px)')) r.classList.add('hz');
+        setTimeout(function () { r.classList.add('ready'); }, 1600); // fail-safe: never stay hidden
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#work">Skip to work</a>
+
+    <div class="sky" aria-hidden="true"><canvas id="gl"></canvas></div>
+    <div class="grain" aria-hidden="true"></div>
+    <div class="scrim" aria-hidden="true"></div>
+
+    <header class="frame">
+      <a class="f-name" href="#top"><b>{site.name}</b><span>{site.role} · {site.city}</span></a>
+      <nav class="f-nav" aria-label="Main">
+        <a href="#work">Work</a><a href="#experience">Experience</a><a href="#about">About</a><a href="#contact">Contact</a><a href={site.links.cv}>CV</a>
+      </nav>
+      <p class="f-time">Waterloo <time id="clock">--:--</time></p>
+      <p class="f-hint" aria-hidden="true"><span>Scroll</span>{N} projects, {jobs.length} roles</p>
+      <p class="f-status"><i></i>{site.status}</p>
+    </header>
+
+    <main>
+      <section class="hero" id="top" aria-labelledby="hero-h">
+        <div class="hero-top">
+          <p class="hook" data-rv>{site.intro}</p>
+          <p class="meta hero-meta" data-fd><span>{site.program}</span><span>{site.school}</span><span>Grad {site.grad}</span></p>
+        </div>
+        <div class="weave" aria-hidden="true"><canvas id="weave"></canvas></div>
+        <h1 id="hero-h" class="name"><span class="nw" data-rv>{site.first}</span> <span class="nw" data-rv>{site.last}</span></h1>
+      </section>
+
+      <section class="work" id="work" aria-labelledby="work-h">
+        <div class="pin">
+          <ol class="track">
+            <li class="intro">
+              <p class="meta" data-fd><span>01</span><span>Selected work</span></p>
+              <h2 id="work-h" data-rv>Selected work</h2>
+              <p class="intro-sub" data-rv>Twelve builds from 2025 and 2026: agents, ML research, iOS and full stack. Each one in plain words.</p>
+              <p class="intro-cue meta" aria-hidden="true"><span>Scroll</span><i></i></p>
+            </li>
+            {work.map((w, i) => (
+              <li class="col" id={`w-${w.id}`} style={`--c:${accent(i / (N - 1))}`} data-title={w.title}>
+                <article aria-labelledby={`t-${w.id}`}>
+                  <p class="num" aria-hidden="true"><span data-rv>{pad(i + 1)}</span></p>
+                  <div class="body">
+                    <div class="head">
+                      <p class="meta kind" data-fd><span>{KIND[w.kind]}</span><span>{w.date}</span></p>
+                      <h3 class="title" id={`t-${w.id}`} data-rv>{w.title}</h3>
+                      {w.org && <p class="org" data-fd>{w.role ? `${w.role}, ` : ''}{w.org}</p>}
+                    </div>
+                    <div class="detail">
+                    <p class="line" data-rv>{w.line}</p>
+                    <ul class="facts">{w.facts.map((f) => <li><span data-rv>{f}</span></li>)}</ul>
+                    <p class="meta stack" data-fd>{w.stack.map((s) => <span>{s}</span>)}</p>
+                    {w.links.length > 0 && <p class="links" data-fd>{w.links.map((l) => <a href={l.href}>{l.label}<span aria-hidden="true">↗</span></a>)}</p>}
+                    </div>
+                  </div>
+                </article>
+              </li>
+            ))}
+          </ol>
+          <div class="prog" aria-hidden="true">
+            <span class="p-n"><b id="pn">01</b> / {pad(N)}</span>
+            <span class="p-bar">{work.map(() => <b></b>)}<i id="pbar"></i></span>
+            <span class="p-t" id="pt">{work[0].title}</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="exp sec" id="experience" aria-labelledby="exp-h">
+        <header class="sec-head">
+          <p class="meta" data-fd><span>02</span><span>Experience</span></p>
+          <h2 id="exp-h" data-rv>Experience</h2>
+        </header>
+        <div class="xp">
+          <div class="xp-axis" aria-hidden="true">
+            {ticks.map((t) => <span style={`left:${t.x.toFixed(2)}%`}>{t.lab}</span>)}
+            <span class="now" style="left:100%">Now</span>
+          </div>
+          <ol class="xp-rows">
+            {exp.map((j) => (
+              <li class="xp-row" style={`--c:${j.c}`}>
+                <p class="xp-role" data-rv>{j.role}</p>
+                <p class="xp-org">{j.id ? <a href={`#w-${j.id}`}>{j.org}</a> : j.org}</p>
+                <p class="meta xp-date">{j.date}</p>
+                <span class="xp-bar" aria-hidden="true"><i class={j.open ? 'open' : ''} style={`left:${X(j.s).toFixed(2)}%;width:${(X(j.e) - X(j.s)).toFixed(2)}%`}></i></span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section class="about sec" id="about" aria-labelledby="about-h">
+        <header class="sec-head">
+          <p class="meta" data-fd><span>03</span><span>About</span></p>
+          <h2 id="about-h" class="sr">About</h2>
+        </header>
+        <div class="ab">
+          <p class="lead" data-rv>{site.intro} I study software engineering at the {site.school} and graduate in {site.grad}.</p>
+          <div class="ab-side">
+            <div class="ab-blk">
+              <h3 class="meta">Education</h3>
+              <p class="ab-big">{site.school}</p>
+              <p class="ab-sm">{site.program}. Graduating {site.grad}.</p>
+            </div>
+            <div class="ab-blk">
+              <h3 class="meta">Focus</h3>
+              <ul class="focus">{site.focus.map((f) => <li>{f}</li>)}</ul>
+            </div>
+          </div>
+        </div>
+        <dl class="kit">
+          {Object.entries(stack).map(([k, v]) => <div><dt class="meta">{k}</dt><dd>{v.join(', ')}</dd></div>)}
+        </dl>
+      </section>
+
+      <section class="contact sec" id="contact" aria-labelledby="contact-h">
+        <p class="meta" data-fd><span>04</span><span>Contact</span></p>
+        <h2 id="contact-h" class="c-h" data-rv>{site.status}.</h2>
+        <p class="c-status"><i></i>{site.program}, {site.school}. Graduating {site.grad}.</p>
+        <a class="c-mail" href={site.links.mail}><span>{site.links.email}</span><span aria-hidden="true" class="c-arr">↗</span></a>
+        <ul class="c-links">
+          <li><a href={site.links.cv}>CV<span aria-hidden="true">↗</span></a></li>
+          <li><a href={site.links.github}>GitHub<span aria-hidden="true">↗</span></a></li>
+          <li><a href={site.links.linkedin}>LinkedIn<span aria-hidden="true">↗</span></a></li>
+          <li><a href={site.links.devpost}>Devpost<span aria-hidden="true">↗</span></a></li>
+        </ul>
+        <footer class="foot meta"><span>© 2026 {site.name}</span><span>{site.city}</span><span>Built with Astro and three.js</span></footer>
+      </section>
+    </main>
+
+    <script>
+      import '../designs/drift/main';
+    </script>
+  </body>
+</html>
