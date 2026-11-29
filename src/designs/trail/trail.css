@@ -1,0 +1,49 @@
+/* trail: centred name under a long comet; the catalog pins and slides left along the tail, head at the right edge */
+#sky { background: linear-gradient(to top, #1c1638 0%, #8a5a7c 16%, #d9957f 20%, #2a2a6a 40%, #070b22 100%); }
+
+.hero { position: relative; height: 100vh; height: 100svh; min-height: 620px; display: grid; place-content: center; justify-items: center; text-align: center; padding: 0 var(--pad) 12vh; }
+.h-meta { margin-bottom: 22px; color: rgba(225, 228, 250, 0.7); }
+.name { font-weight: 600; font-size: clamp(64px, 11vw, 168px); line-height: 0.86; letter-spacing: -0.045em; white-space: nowrap; }
+.name .ln { display: inline-block; }
+.hook { max-width: 30ch; margin-top: 28px; font-size: clamp(18px, 1.5vw, 22px); line-height: 1.38; color: var(--ink2); }
+
+.work { position: relative; } /* height, bottom margin set by main.ts */
+.work + .sec { padding-top: 72px; }
+.pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; padding: 128px 0 0; }
+.w-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; padding: 0 var(--pad); }
+.w-head > div { display: grid; gap: 14px; }
+.w-head h2 { font-weight: 550; font-size: clamp(32px, 3.8vw, 54px); line-height: 1; letter-spacing: -0.03em; }
+.count { display: flex; align-items: baseline; gap: 0.6em; padding-bottom: 6px; }
+.count b { font-weight: 500; font-size: 28px; letter-spacing: -0.02em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.count span::before { content: '/'; margin-right: 0.6em; opacity: 0.6; }
+.rail { position: absolute; left: 0; right: 0; height: 1px; background: var(--line); top: var(--rail, 300px); }
+.track { position: absolute; left: 0; top: var(--rail, 300px); display: flex; align-items: flex-start; gap: clamp(36px, 4vw, 64px); padding: 0 var(--pad); will-change: transform; }
+.track .card { flex: 0 0 clamp(320px, 30vw, 400px); }
+.track .card article { opacity: 0.32; }
+.track .card.on article { opacity: 1; }
+.track .title { font-size: clamp(28px, 2.4vw, 36px); margin-top: 16px; }
+.track .line { font-size: 17px; }
+.p-n { transition: color 0.5s; }
+.card.on .p-n { color: var(--gold); }
+
+@media (max-width: 760px) {
+  .hero { min-height: 0; padding-bottom: 8vh; }
+  .h-meta { display: grid; gap: 4px; }
+  .h-meta > span + span::before { display: none; }
+  .name { font-size: 25vw; white-space: normal; }
+  .name .ln { display: block; }
+  .hook { margin-top: 22px; font-size: 18px; }
+  .pin { padding-top: 104px; }
+  .w-head h2 { font-size: 30px; max-width: 11ch; }
+  .count b { font-size: 22px; }
+  .track { gap: 28px; }
+  .track .card { flex-basis: 82vw; }
+  .track .facts li { font-size: 15px; padding: 7px 0 7px 18px; }
+  .track .facts li::before { top: 17px; }
+  .track .line { font-size: 16px; }
+}
+
+/* film still: name low left over the dark grass, clear of the comet */
+html.film .hero { place-content: end start; justify-items: start; text-align: left; padding-bottom: 13vh; }
+html.film .name { margin-left: -0.04em; }
+@media (max-width: 760px) { html.film .hero { padding-bottom: 11vh; } }

@@ -1,0 +1,179 @@
+---
+import '../designs/nocturne/nocturne.css';
+import { site, jobs, stack } from '../designs/content';
+import { BODIES, RINGS, kindLabel, who } from '../designs/nocturne/data';
+
+const N = BODIES.length;
+const pad = (n: number) => String(n).padStart(2, '0');
+const groups = RINGS.map((r, k) => ({ r, k, items: BODIES.filter((b) => b.ring === k) }));
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>William Jin, software engineer</title>
+    <meta name="description" content={site.intro} />
+    <meta name="theme-color" content="#070915" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:ital,wght@0,300..700;1,300..500&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('rm');
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#index">Skip to the list of work</a>
+
+    <div class="sky" aria-hidden="true">
+      <canvas id="gl"></canvas>
+      <svg id="leads" class="leads"></svg>
+      <div class="tags">
+        {RINGS.map((r, k) => <span class="tag-ring" style={`--c:${r.color}`}>{pad(k + 1)} {r.label}</span>)}
+        {BODIES.map((b) => <button class="tag" tabindex="-1" data-go={b.i + 1}><i>{pad(b.i + 1)}</i>{b.w.title}</button>)}
+        {BODIES.flatMap((b) => b.calls.map((c, j) => <span class="call" data-b={b.i} data-c={j}>{c.text}</span>))}
+      </div>
+    </div>
+
+    <header class="top">
+      <a class="brand" href="#top"><b>{site.name}</b><span>{site.role}, {site.city}</span></a>
+      <nav aria-label="Main">
+        <a href="#work">Work</a><a href="#index">Index</a><a href="#experience">Experience</a><a href="#contact">Contact</a><a href={site.links.cv}>CV</a>
+      </nav>
+    </header>
+    <div class="bottom">
+      <p class="clock"><b class="cl-l">Waterloo</b> <span id="clock">--:--</span></p>
+      <p class="where" id="where" aria-live="off">Scroll to follow the sight line</p>
+      <p class="status"><i></i>{site.status}</p>
+    </div>
+
+    <main>
+      <section class="hero" id="top" aria-labelledby="hero-h">
+        <div class="hero-in">
+          <h1 id="hero-h">{site.name}</h1>
+          <p class="hook">{site.intro}</p>
+          <p class="meta"><span>{site.program}</span><span class="dot" aria-hidden="true">·</span><span>{site.school}</span></p>
+        </div>
+      </section>
+
+      <section class="climb" aria-hidden="true">
+        <div class="climb-in">
+          <p class="kicker">Through the eyepiece</p>
+          <p class="climb-big">Twelve bodies,<br />four orbits.</p>
+          <p class="climb-sub">Each orbit is a kind of work. Each surface is drawn from what that project does.</p>
+        </div>
+      </section>
+
+      <section class="system" id="work" aria-labelledby="work-h" style={`--steps:${N + 1}`}>
+        <h2 id="work-h" class="sr">Work, as a star system</h2>
+        <div class="stage" data-side="r">
+          <article class="card ov" data-k="0" data-side="r">
+            <p class="kicker">The system · 2025 to now</p>
+            <h3 class="c-title">Four orbits</h3>
+            <ul class="legend">
+              {groups.map((g) => (
+                <li style={`--c:${g.r.color}`}>
+                  <p class="lg-h"><i></i>{pad(g.k + 1)} {g.r.label}<span>{g.items.length}</span></p>
+                  <p class="lg-items">{g.items.map((b) => <button data-go={b.i + 1}>{b.w.title}</button>)}</p>
+                </li>
+              ))}
+            </ul>
+          </article>
+          {BODIES.map((b) => (
+            <article class="card" data-k={b.i + 1} data-side={b.frame.side} id={`m-${b.w.id}`} aria-labelledby={`t-${b.w.id}`}>
+              <p class="c-head" style={`--c:${RINGS[b.ring].color}`}><span class="c-num">{pad(b.i + 1)}<em>/{N}</em></span><span class="c-kind"><i></i>{kindLabel(b.w.kind)}</span><span class="c-date">{b.w.date}</span></p>
+              <h3 class="c-title" id={`t-${b.w.id}`}>{b.w.title}</h3>
+              {who(b.w) && <p class="c-who">{who(b.w)}</p>}
+              <p class="c-line">{b.w.line}</p>
+              <ol class="c-facts">{b.w.facts.map((f) => <li>{f}</li>)}</ol>
+              <dl class="c-meta">
+                <div><dt>Stack</dt><dd>{b.w.stack.join(', ')}</dd></div>
+                {b.w.links.length > 0 && <div><dt>Links</dt><dd>{b.w.links.map((l) => <a href={l.href}>{l.label}<span aria-hidden="true"> ↗</span></a>)}</dd></div>}
+              </dl>
+            </article>
+          ))}
+          <div class="ruler" aria-hidden="true">
+            {[0, ...BODIES.map((b) => b.i + 1)].map((k) => <button tabindex="-1" data-go={k} style={k ? `--c:${RINGS[BODIES[k - 1].ring].color}` : ''}><span>{k ? pad(k) : 'All'}</span></button>)}
+          </div>
+        </div>
+      </section>
+
+      <section class="index" id="index" aria-labelledby="index-h">
+        <div class="wrap">
+          <header class="sec-head">
+            <h2 id="index-h">Index</h2>
+            <p>All twelve in plain text. Select a row to fly to its body.</p>
+          </header>
+          {groups.map((g) => (
+            <div class="group">
+              <h3 class="g-title" style={`--c:${g.r.color}`}><i></i>{pad(g.k + 1)} {g.r.label}<span>{g.items.length}</span></h3>
+              <ol class="rows">
+                {g.items.map((b) => (
+                  <li class="row" data-go={b.i + 1}>
+                    <span class="r-num">{pad(b.i + 1)}</span>
+                    <div class="r-a">
+                      <h4><a href={`#m-${b.w.id}`} data-go={b.i + 1}>{b.w.title}</a></h4>
+                      <p class="r-who">{[who(b.w), b.w.date].filter(Boolean).join(' · ')}</p>
+                    </div>
+                    <div class="r-b">
+                      <p class="r-line">{b.w.line}</p>
+                      <ul class="r-facts">{b.w.facts.map((f) => <li>{f}</li>)}</ul>
+                    </div>
+                    <div class="r-c">
+                      <p class="r-stack">{b.w.stack.join(', ')}</p>
+                      {b.w.links.length > 0 && <p class="r-links">{b.w.links.map((l) => <a href={l.href}>{l.label}<span aria-hidden="true"> ↗</span></a>)}</p>}
+                      <button class="r-fly" data-go={b.i + 1}>View in orbit <span aria-hidden="true">↑</span></button>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section class="about" id="experience" aria-labelledby="exp-h">
+        <div class="wrap">
+          <header class="sec-head"><h2 id="exp-h">Experience</h2></header>
+          <ol class="ledger">
+            {jobs.map((j) => <li><span class="l-role">{j.role}</span><span class="l-org">{j.org}</span><span class="l-date">{j.date}</span></li>)}
+          </ol>
+          <div class="split">
+            <div>
+              <h2 class="sub-h">Education</h2>
+              <ol class="ledger">
+                <li><span class="l-role">{site.program}</span><span class="l-org">{site.school}</span><span class="l-date">Graduating {site.grad}</span></li>
+              </ol>
+            </div>
+          </div>
+          <h2 class="sub-h">Toolkit</h2>
+          <dl class="kit">
+            {Object.entries(stack).map(([k, v]) => <div><dt>{k}</dt><dd>{v.join(', ')}</dd></div>)}
+          </dl>
+        </div>
+      </section>
+
+      <section class="contact" id="contact" aria-labelledby="contact-h">
+        <div class="wrap">
+          <p class="kicker">Contact</p>
+          <h2 id="contact-h">Say hello.</h2>
+          <a class="mail" href={site.links.mail}>{site.links.email}</a>
+          <p class="c-status">{site.status}. Graduating {site.grad}.</p>
+          <ul class="links">
+            <li><a href={site.links.cv}>CV, PDF<span aria-hidden="true"> ↗</span></a></li>
+            <li><a href={site.links.github}>GitHub<span aria-hidden="true"> ↗</span></a></li>
+            <li><a href={site.links.linkedin}>LinkedIn<span aria-hidden="true"> ↗</span></a></li>
+            <li><a href={site.links.devpost}>Devpost<span aria-hidden="true"> ↗</span></a></li>
+          </ul>
+          <footer class="foot"><span>&copy; 2026 {site.name}</span><span>Built with Astro and three.js</span></footer>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      import '../designs/nocturne/main';
+    </script>
+  </body>
+</html>

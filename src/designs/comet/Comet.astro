@@ -1,0 +1,37 @@
+---
+import type { Film } from '../b6/film';
+import Page from '../b6/Page.astro';
+import Project from '../b6/Project.astro';
+import './comet.css';
+import { site, work } from '../content';
+const { still } = Astro.props as { still?: Film };
+---
+<Page still={still} hint="Follow the comet">
+  <section slot="hero" class="hero" id="top" aria-labelledby="hero-h">
+    <p class="meta h-meta" data-fd><span>{site.program}</span><span>{site.school}</span><span>Grad {site.grad}</span></p>
+    <h1 id="hero-h" class="name"><span class="ln" data-rv>{site.first}</span> <span class="ln" data-rv>{site.last}</span></h1>
+    <p class="hook" data-rv>{site.intro}</p>
+  </section>
+
+  <section slot="work" class="work" id="work" aria-labelledby="work-h">
+    <header class="w-head">
+      <p class="meta" data-fd><span>01</span><span>Selected work</span></p>
+      <h2 id="work-h" data-rv>Twelve builds along one path</h2>
+    </header>
+    <div class="route">
+      <div class="path" aria-hidden="true"><i></i></div>
+      <ol class="stops">
+        {work.map((w, i) => (
+          <li class={`stop ${i % 2 ? 'r' : 'l'}`} id={`w-${w.id}`}>
+            <span class="node" aria-hidden="true"></span>
+            <Project w={w} i={i} />
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+</Page>
+
+<script>
+  import './main';
+</script>

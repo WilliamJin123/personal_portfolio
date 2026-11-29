@@ -1,0 +1,86 @@
+---
+// b29 room: a different move per handoff (journey.ts). hero → hist: parallax scroll; hist → catalog: dive down and back;
+// catalog: stairs (camera descends, passed cards leave upward); catalog → about: scroll, lines converge; about → contact: pull-back under a rising band
+// [data-r] = parallax rate (screen speed / scroll speed); stage layers: data-x (vw), data-y, data-z in steps of the section's data-dy (vh) / data-dz (rest distance)
+import './lab.css';
+import './journey.css';
+import { getImage } from 'astro:assets';
+import split from '../b6/film/split.jpg';
+import { LABS } from './nav';
+import { items, roles, W, H } from './data';
+const bg = await getImage({ src: split, width: 1920, format: 'webp', quality: 70 });
+// catalog stairs: stop 0 = title, stop i+1 = card i, each one step down and back; x alternates
+const SH = 0.3, SM = 0.65, STOPS = items.length + 1;
+const CAT_HOLD = +(STOPS * SH + (STOPS - 1) * SM).toFixed(2);
+const AB = [[62, 0], [70, 1], [54, 2], [40, 3]]; // about lines: width %, indent step
+---
+<html lang="en" class="js j" data-v="room">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Layout lab · room</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300..650&display=swap" rel="stylesheet" />
+  <script is:inline>if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('rm');</script>
+</head>
+<body>
+  <div class="bg jbg" aria-hidden="true"><i style={`background-image:url(${bg.src})`}></i></div>
+  <header class="hd">
+    <span class="hd-n"><i class="b" style="width:92px"></i></span>
+    <nav><a href="#hist">Work history</a><a href="#cat">Catalog</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
+  </header>
+
+  <main>
+    <section class="jh rv" id="top">
+      <div class="nm" data-r="0.5"><i class="b"></i><i class="b"></i></div>
+      <div class="sub" data-r="0.78" set:html={W([46])} />
+      <div class="lk" data-r="1.12" set:html={W([8, 10, 22])} />
+    </section>
+
+    <section class="hs" id="hist">
+      <span class="gh gh-f" data-r="0.55" aria-hidden="true">01</span>
+      <div class="hs-hd rv"><p class="meta">01 — Experience</p><h2 set:html={H('Work history')} /></div>
+      <ol class="hp">{roles.map((r, i) => (
+        <li class="gl role rv" style={`--k:${i}`}>
+          <div class="role-h"><p class="meta">{r.date}</p><h3>{r.role}</h3><p class="org">{r.org}</p></div>
+          <ul class="role-b">{r.b.map((t) => <li>{t}</li>)}</ul>
+        </li>
+      ))}</ol>
+    </section>
+
+    <section class="jw" id="cat" style={`--in:1;--hold:${CAT_HOLD}`} data-k="stairs" data-dy="0.55" data-dz="0.6" data-stops={STOPS} data-sh={SH} data-sm={SM}>
+      <div class="jst">
+        <div class="ly ly-gh" data-x="0" data-y="1.2" data-z="2.2" aria-hidden="true"><span class="gh">02</span></div>
+        {items.map((it, i) => ({ it, i })).reverse().map(({ it, i }) => (
+          <div class="ly jc" data-x={(i % 2 ? -0.11 : 0.11).toString()} data-y={i + 1} data-z={i + 1} data-stair style={`--ord:${i + 1}`}>
+            <article class="gl jcard">
+              <div class={`m m-${it.m}`} style={`--h:${it.h}`}>{it.m === 'phones' && <><b></b><b></b><b></b></>}{it.m === 'diagram' && <><b></b><b></b><b></b><b></b></>}</div>
+              <div class="tx"><p class="meta">{String(i + 1).padStart(2, '0')} — {it.k} — {it.y}</p><h3>{it.t}</h3><div set:html={W([86, 60])} /><ul set:html={W([80, 66]).replaceAll('<i', '<li><i').replaceAll('</i>', '</i></li>')} /></div>
+            </article>
+          </div>
+        ))}
+        <div class="ly ly-title" data-x="0" data-y="0" data-z="0" style="--ord:0"><div><p class="meta">02 — Projects</p><h2 set:html={H('Catalog')} /></div></div>
+      </div>
+    </section>
+
+    <section class="jw" id="about" style="--hold:0.4;--out:1" data-k="pullback">
+      <div class="jst">
+        <div class="ly ly-gh" data-z="0.9" aria-hidden="true"><span class="gh">03</span></div>
+        {AB.map(([w, k], j) => (
+          <div class="ly ly-ab" data-z={(j * 0.18).toFixed(2)} data-j={j} style={`--ord:${j + 1};--k:${k};--j:${j}`}><div class="ab-l"><i class="b" style={`width:${w}%`}></i></div></div>
+        ))}
+        <div class="ly ly-abh" data-z="-0.15" data-j="-1" style="--ord:0"><div><p class="meta">03 — About</p><h2 set:html={H('About')} /></div></div>
+      </div>
+    </section>
+
+    <section class="jct rv" id="contact">
+      <span class="gh gh-f" data-r="0.6" aria-hidden="true">04</span>
+      <p class="meta" data-r="1.25">04 — Contact</p>
+      <div class="gl jband"><div class="ct-b" set:html={W([62, 48])} /><div class="lk" set:html={W([18, 8, 10, 10])} /></div>
+    </section>
+  </main>
+
+  <nav class="sw" aria-label="Layouts">{LABS.map(([k, n]) => <a href={`/l-${k}`} class:list={{ on: k === 'room' }}>{n}</a>)}</nav>
+  <script src="./journey.ts"></script>
+</body>
+</html>

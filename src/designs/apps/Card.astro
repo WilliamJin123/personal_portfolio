@@ -1,0 +1,32 @@
+---
+// one build as its own app: painted scene, device with the live sim, brand title, one proof number
+// v: panel (full bleed, copy over the scene), split (copy column + scene window), tile (launcher card; opens the panel)
+import { Image } from 'astro:assets';
+import type { Work } from '../content';
+import { app } from './data';
+interface Props { w: Work; v: 'panel' | 'split' | 'tile'; i?: number; dlg?: boolean; bg?: 'ai' | 'paint' | 'line' } // bg: AI image, or code-drawn scene
+const { w, v, i = 0, dlg = false, bg = 'ai' } = Astro.props;
+const a = app[w.id];
+const KIND: Record<string, string> = { project: 'Project', work: 'Work', research: 'Research', hackathon: 'Hackathon' };
+const id = `ap-${v}-${w.id}${dlg ? '-d' : ''}`;
+const Tag = v === 'tile' ? 'button' : 'article';
+---
+<Tag class:list={['ap', `ap-${v}`, `dev-${a.dev}`]} style={`--c:${a.c};--c2:${a.c2};--fy:${a.fy ?? 0.5}`} data-i={i} {...(v === 'tile' ? { type: 'button', 'aria-label': `Open ${w.title}` } : { 'aria-labelledby': id })}>
+  <div class="ap-bg" aria-hidden="true">{bg === 'ai' ? <Image src={a.scene} alt="" widths={[720, 1392]} sizes={v === 'tile' ? '50vw' : '100vw'} loading="lazy" /> : <canvas data-scene={w.id} data-c={a.c} data-c2={a.c2} data-line={bg === 'line' ? '' : undefined}></canvas>}</div>
+  <div class="ap-shade" aria-hidden="true"></div>
+  <figure class="ap-dev" aria-hidden="true"><div class="ap-scr"><canvas data-sim={w.id}></canvas></div></figure>
+  <div class="ap-copy">
+    <p class="ap-id"><span class="ap-icon">{a.mark}</span><span class="meta"><span>{KIND[w.kind]}</span><span>{w.date}</span></span></p>
+    <h3 class="ap-t" id={id}>{w.title}</h3>
+    {w.org && <p class="ap-org">{w.role ? `${w.role}, ` : ''}{w.org}</p>}
+    <p class="ap-line">{w.line}</p>
+    <p class="ap-proof"><b>{a.n}</b><span>{a.l}</span></p>
+    {v !== 'tile' && (
+      <>
+        <ul class="ap-facts">{w.facts.filter((f) => !f.includes(a.n)).map((f) => <li>{f}</li>)}</ul>
+        <p class="meta ap-stack">{w.stack.map((s) => <span>{s}</span>)}</p>
+        {w.links.length > 0 && <p class="ap-links">{w.links.map((l) => <a href={l.href}>{l.label}<span aria-hidden="true">↗</span></a>)}</p>}
+      </>
+    )}
+  </div>
+</Tag>

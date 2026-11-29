@@ -1,0 +1,133 @@
+---
+// direction "index": Swiss work index, one shader per project
+import { site, work, jobs, stack } from '../designs/content';
+import '../designs/index-grid/style.css';
+
+const pad = (n: number) => String(n).padStart(2, '0');
+const kindLabel: Record<string, string> = { project: 'Project', work: 'Work', research: 'Research', hackathon: 'Hackathon' };
+const links = [
+  { label: 'CV', href: site.links.cv },
+  { label: 'GitHub', href: site.links.github },
+  { label: 'LinkedIn', href: site.links.linkedin },
+  { label: 'Email', href: site.links.mail },
+];
+const ext = (h: string) => h.startsWith('http');
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23121211'/%3E%3Crect x='11' y='11' width='3' height='3' fill='%23ff4f1a'/%3E%3C/svg%3E" />
+  <title>William Jin — Index</title>
+  <meta name="description" content={`${site.name}. ${site.role}, ${site.program}, ${site.school}. ${site.intro}`} />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+</head>
+<body class="ig" id="top">
+  <a class="ig-skip" href="#index">Skip to work</a>
+
+  <header class="ig-hero">
+    <dl class="ig-info">
+      <div><dt>Index</dt><dd>{site.name}</dd><dd>{site.role}</dd></div>
+      <div><dt>Program</dt><dd>{site.program}</dd><dd>{site.school}</dd><dd>Grad {site.grad}</dd></div>
+      <div><dt>Status</dt><dd><span class="ig-dot" aria-hidden="true"></span>{site.status}</dd><dd>{site.city}</dd></div>
+      <div class="ig-focus"><dt>Focus</dt>{site.focus.map((f) => <dd>{f}</dd>)}</div>
+      <div><dt>Local time</dt><dd class="ig-mono" data-clock>--:--:--</dd><dd>Waterloo</dd></div>
+      <div class="ig-links"><dt>Links</dt>{links.map((l) => <dd><a href={l.href} {...(ext(l.href) ? { target: '_blank', rel: 'noopener' } : {})}>{l.label}</a></dd>)}</div>
+    </dl>
+    <h1 class="ig-mark"><span data-fit><span>{site.first}</span> <span class="ig-mark-l2">{site.last}</span></span></h1>
+  </header>
+
+  <main>
+    <section class="ig-work" id="index" aria-labelledby="index-h">
+      <div class="ig-head">
+        <div class="ig-label"><h2 id="index-h"><span class="ig-mono">(01)</span> Index</h2><span class="ig-count ig-mono">{pad(work.length)} entries</span></div>
+        <span class="ig-col-k">Kind</span><span class="ig-col-y">Year</span><span class="ig-col-s">Stack</span>
+      </div>
+      <ol class="ig-list" data-list>
+        {work.map((w, i) => (
+          <li class="ig-row" data-row data-motif={i} data-n={pad(i + 1)} data-cap={w.motif}>
+            <h3>
+              <button type="button" aria-expanded="false" aria-controls={`d-${w.id}`} id={`r-${w.id}`}>
+                <span class="ig-n ig-mono">{pad(i + 1)}</span>
+                <span class="ig-t">{w.title}</span>
+                <span class="ig-k" data-y={w.year}>{kindLabel[w.kind]}{w.org && w.kind !== 'work' ? ` · ${w.org}` : ''}</span>
+                <span class="ig-y ig-mono">{w.year}</span>
+                <span class="ig-s">{w.stack.join(', ')}</span>
+                <span class="ig-x" aria-hidden="true"></span>
+              </button>
+            </h3>
+            <canvas class="ig-thumb" role="img" aria-label={`Generated visual: ${w.motif}`}></canvas>
+            <div class="ig-detail" id={`d-${w.id}`} role="region" aria-labelledby={`r-${w.id}`}>
+              <div class="ig-detail-in">
+                <div class="ig-dgrid">
+                  <figure class="ig-fig">
+                    <canvas role="img" aria-label={`Generated visual: ${w.motif}`}></canvas>
+                    <figcaption><span class="ig-mono">Fig. {pad(i + 1)}</span> {w.motif}</figcaption>
+                  </figure>
+                  <div class="ig-dtext">
+                    <p class="ig-line">{w.line}</p>
+                    <ol class="ig-facts">{w.facts.map((f) => <li>{f}</li>)}</ol>
+                  </div>
+                  <dl class="ig-dmeta">
+                    <div><dt>Date</dt><dd class="ig-mono">{w.date}</dd></div>
+                    {w.org && <div><dt>{w.kind === 'hackathon' ? 'Event' : 'With'}</dt><dd>{w.org}</dd></div>}
+                    {w.role && <div><dt>Role</dt><dd>{w.role}</dd></div>}
+                    <div><dt>Stack</dt>{w.stack.map((s) => <dd>{s}</dd>)}</div>
+                    {w.links.length > 0 && <div><dt>Links</dt>{w.links.map((l) => <dd><a href={l.href} target="_blank" rel="noopener">{l.label} <span aria-hidden="true">↗</span></a></dd>)}</div>}
+                  </dl>
+                </div>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="ig-sec ig-about" id="about" aria-labelledby="about-h">
+      <div class="ig-head ig-head--plain"><h2 id="about-h" class="ig-label"><span class="ig-mono">(02)</span> About</h2></div>
+      <p class="ig-intro">{site.intro}</p>
+      <div class="ig-tables">
+        <div class="ig-table">
+          <h3 class="ig-sub">Experience</h3>
+          <ul>{jobs.map((j) => <li><span class="ig-o">{j.org}</span><span class="ig-r">{j.role}</span><span class="ig-d ig-mono">{j.date}</span></li>)}</ul>
+        </div>
+        <div class="ig-table">
+          <h3 class="ig-sub">Education</h3>
+          <ul><li><span class="ig-o">{site.school}</span><span class="ig-r">{site.program}</span><span class="ig-d ig-mono">Grad {site.grad}</span></li></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="ig-sec ig-stack" id="stack" aria-labelledby="stack-h">
+      <div class="ig-head ig-head--plain"><h2 id="stack-h" class="ig-label"><span class="ig-mono">(03)</span> Stack</h2></div>
+      <div class="ig-stack-grid">
+        {Object.entries(stack).map(([k, v]) => (
+          <div><h3 class="ig-sub">{k}</h3><ul>{v.map((s) => <li>{s}</li>)}</ul></div>
+        ))}
+      </div>
+    </section>
+
+    <section class="ig-sec ig-contact" id="contact" aria-labelledby="contact-h">
+      <div class="ig-head ig-head--plain"><h2 id="contact-h" class="ig-label"><span class="ig-mono">(04)</span> Contact</h2></div>
+      <p class="ig-note">{site.status}. Write any time.</p>
+      <p class="ig-mail"><a href={site.links.mail} data-fit>{site.links.email}</a></p>
+    </section>
+  </main>
+
+  <footer class="ig-foot">
+    <span>© 2026 {site.name}</span>
+    <span>Waterloo <span class="ig-mono" data-clock>--:--:--</span></span>
+    <a href={site.links.cv}>CV</a>
+    <a href={site.links.github} target="_blank" rel="noopener">GitHub</a>
+    <a href={site.links.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+    <a href="#top">Back to top ↑</a>
+  </footer>
+
+  <script>
+    import '../designs/index-grid/main.ts';
+  </script>
+</body>
+</html>

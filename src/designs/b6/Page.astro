@@ -1,0 +1,103 @@
+---
+// batch 6 shell: head, sky canvas, frame, edge, closing sections; pages fill the hero and work slots
+import './kit.css';
+import { getImage } from 'astro:assets';
+import { site, stack } from '../content';
+import Exp from './Exp.astro';
+import { films, type Film } from './film';
+// exp false: the page renders its own #experience; alt + time (batch 22): the other sky rides along as a hidden second canvas, swapped in place
+interface Props { hint: string; theme?: string; still?: Film; alt?: Film; time?: 'night' | 'day'; copy?: string; exp?: boolean; hist?: boolean }
+const { hint, theme = '#0b1030', still, alt, time, copy, exp = true, hist = false } = Astro.props; // hist (b25): Work history first, no skills list
+const film = still ? films[still] : null;
+const seq = film?.seq;
+const pic = (f: (typeof films)[Film]) => getImage({ src: f.img, width: Math.min(2560, f.img.width), format: 'webp', quality: 84 });
+const fimg = film ? await pic(film) : null;
+const afilm = alt ? films[alt] : null, aimg = afilm ? await pic(afilm) : null;
+// canvas data for a still: src, crop, clip
+const cv = (f: (typeof films)[Film], src: string) => ({ 'data-src': src, 'data-head': f.head && JSON.stringify(f.head), 'data-focus': JSON.stringify(f.focus), 'data-focus2': f.focus2 && JSON.stringify(f.focus2),
+  'data-seq': f.seq?.base, 'data-n': f.seq?.n, 'data-until': f.until ?? f.seq?.until, 'data-m': f.seq?.m && '', 'data-hold': f.hold && '', 'data-z': f.z, 'data-k': f.seq?.k?.map((q) => q.join(':')).join(',') });
+---
+<!doctype html>
+<html lang="en" class:list={[{ film: !!fimg, seq: !!seq, reel: !!seq?.reel }]} data-copy={copy} data-time={time}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>William Jin, software engineer</title>
+    <meta name="description" content={site.intro} />
+    <meta name="theme-color" content={theme} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300..700&display=swap" rel="stylesheet" />
+    {fimg && <link rel="preload" as="image" href={fimg.src} fetchpriority="high" />}
+    <script is:inline>
+      (function () {
+        var r = document.documentElement;
+        r.classList.add('js');
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) r.classList.add('rm');
+        setTimeout(function () { r.classList.add('ready'); }, 1400);
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#work">Skip to work</a>
+    {fimg && <div class="still-bg" aria-hidden="true" style={`background-image:url(${fimg.src});background-position:${film!.focus[0] * 100}% ${film!.focus[1] * 100}%`}></div>}
+    {film && fimg ? <canvas id="sky" class="film" aria-hidden="true" data-time={time} {...cv(film, fimg.src)}></canvas> : <canvas id="sky" aria-hidden="true"></canvas>}
+    {afilm && aimg && <canvas id="sky2" class="film" aria-hidden="true" data-time={time === 'night' ? 'day' : 'night'} {...cv(afilm, aimg.src)}></canvas>}
+    <slot name="layer" />
+    <div class="grain" aria-hidden="true"></div>
+
+    <header class="frame">
+      <a class="f-name" href="#top"><b>{site.name}</b><span>{site.role}</span></a>
+      <nav class="f-nav" aria-label="Main">
+        {hist ? <><a href="#experience">Work history</a><a href="#work">Catalog</a></> : <><a href="#work">Work</a><a href="#experience">Experience</a></>}<a href="#about">About</a><a href="#contact">Contact</a><a href={site.links.cv}>CV</a>
+      </nav>
+      <slot name="nav" />
+    </header>
+    <div class="edge" aria-hidden="true">
+      <p class="e-time">Waterloo <time id="clock">--:--</time></p>
+      <p class="e-hint"><span>{hint}</span><i></i></p>
+      <p class="e-status"><i></i>{site.status}</p>
+    </div>
+
+    <main>
+      {seq?.pre ? <div class="prelude" style={`--pre:${seq.pre}`}><slot name="hero" /></div> : <slot name="hero" />}
+      {exp && hist && <Exp n="01" title="Work history" kicker="Experience" />}
+      <slot name="work" />
+
+      {exp && !hist && <Exp n="02" title="Experience" />}
+
+      <section class="sec about" id="about" aria-labelledby="about-h">
+        <header class="s-head">
+          <p class="meta" data-fd><span>03</span><span>About</span></p>
+          <h2 id="about-h" class="sr">About</h2>
+        </header>
+        <div class:list={['ab', { solo: hist }]}>
+          <p class="lead" data-rv>{site.intro} I study software engineering at the {site.school} and graduate in {site.grad}.</p>
+          {!hist && (
+          <dl class="kit">
+              <div><dt class="meta">Education</dt><dd>{site.program}, {site.school}</dd></div>
+              <div><dt class="meta">Focus</dt><dd>{site.focus.join(', ')}</dd></div>
+              {Object.entries(stack).map(([k, v]) => <div><dt class="meta">{k}</dt><dd>{v.join(', ')}</dd></div>)}
+            </dl>
+          )}
+        </div>
+      </section>
+
+      <section class="sec contact" id="contact" aria-labelledby="contact-h">
+        <p class="meta" data-fd><span>04</span><span>Contact</span></p>
+        <h2 id="contact-h" class="c-h" data-rv>{site.status}.</h2>
+        <a class="c-mail" href={site.links.mail}>{site.links.email}<span aria-hidden="true">↗</span></a>
+        <ul class="c-links">
+          <li><a href={site.links.cv}>CV<span aria-hidden="true">↗</span></a></li>
+          <li><a href={site.links.github}>GitHub<span aria-hidden="true">↗</span></a></li>
+          <li><a href={site.links.linkedin}>LinkedIn<span aria-hidden="true">↗</span></a></li>
+          <li><a href={site.links.devpost}>Devpost<span aria-hidden="true">↗</span></a></li>
+        </ul>
+        <footer class="foot meta"><span>© 2026 {site.name}</span><span>{site.city}</span></footer>
+        {film?.credit && <p class="credit meta" data-for={alt && time}>{film.credit}</p>}
+        {afilm?.credit && afilm.credit !== film?.credit && <p class="credit meta" data-for={time === 'night' ? 'day' : 'night'}>{afilm.credit}</p>}
+      </section>
+    </main>
+  </body>
+</html>

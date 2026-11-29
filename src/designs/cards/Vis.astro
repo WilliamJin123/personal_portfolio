@@ -1,0 +1,11 @@
+---
+// project screen: a live sim canvas in a hairline frame with crop marks; optional figure caption from the motif
+import type { Work } from '../content';
+interface Props { w: Work; i: number; cap?: boolean; class?: string }
+const { w, i, cap = false, class: cls } = Astro.props;
+const motif = w.motif.charAt(0).toUpperCase() + w.motif.slice(1);
+---
+<figure class:list={['vis', cls]}>
+  <div class="v-scr"><canvas data-sim={w.id} aria-hidden="true"></canvas></div>
+  {cap && <figcaption class="meta v-cap"><span>Fig. {String(i + 1).padStart(2, '0')}</span><span>{motif}</span></figcaption>}
+</figure>

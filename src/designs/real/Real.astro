@@ -1,0 +1,91 @@
+---
+// batch 17: real media only; one motion idea per sample, same content and Your Name sky (night aifall, day yopenhold)
+import Page from '../b6/Page.astro';
+import Plate from './Plate.astro';
+import Copy from './Copy.astro';
+import Duo from './Duo.astro';
+import Hero from './Hero.astro';
+import '../comet/comet.css';
+import '../cards/cards.css';
+import './real.css';
+import { reals, KIND } from './data';
+export type Motion = 'unveil' | 'pin' | 'zoom' | 'rail' | 'index';
+interface Props { motion: Motion; time: 'night' | 'day' }
+const { motion, time } = Astro.props;
+const night = `/r-${motion}/`, day = `/r-${motion}-day/`;
+const nn = (i: number) => String(i + 1).padStart(2, '0');
+const N = reals.length;
+---
+<Page still={time === 'day' ? 'yopenhold' : 'aifall'} hint="Scroll for work">
+  <Duo slot="nav" time={time} night={night} day={day} />
+  <Hero slot="hero" />
+
+  <section slot="work" class={`rw rw-${motion}`} id="work" data-motion={motion} aria-labelledby="work-h">
+    <header class="cw-head">
+      <p class="meta" data-fd><span>01</span><span>Projects</span></p>
+      <h2 id="work-h" data-rv>Selected work</h2>
+    </header>
+
+    {motion === 'unveil' && (
+      <ol class="ru">
+        {reals.map((r, i) => <li class="ru-it"><Plate r={r} eager={i === 0} /><Copy r={r} i={i} /></li>)}
+      </ol>
+    )}
+
+    {motion === 'pin' && (
+      <div class="rpn">
+        <div class="rpn-frame" aria-hidden="true">
+          <div class="rpn-stage">{reals.map((r, i) => <div class="rpn-p" data-i={i}><Plate r={r} eager={i === 0} /></div>)}</div>
+          <p class="rpn-n"><span class="rpn-roll"><span class="rpn-col">{reals.map((_, i) => <span>{nn(i)}</span>)}</span></span><span>/ {nn(N - 1)}</span><span class="rpn-roll rpn-name"><span class="rpn-col">{reals.map((r) => <span>{r.w.title}</span>)}</span></span></p>
+        </div>
+        <ol class="rpn-list">
+          {reals.map((r, i) => <li class="rpn-it" data-i={i}><div class="rpn-inline"><Plate r={r} /></div><Copy r={r} i={i} /></li>)}
+        </ol>
+      </div>
+    )}
+
+    {motion === 'zoom' && (
+      <ol class="rz">
+        {reals.map((r, i) => (
+          <li class="rz-it">
+            <div class="rz-stage"><div class="rz-stick"><div class="rz-box"><Plate r={r} eager={i === 0} sizes="100vw" /></div></div></div>
+            <Copy r={r} i={i} />
+          </li>
+        ))}
+      </ol>
+    )}
+
+    {motion === 'rail' && (
+      <div class="rr" style={`--n:${N}`}>
+        <div class="rr-pin">
+          <ol class="rr-track">
+            {reals.map((r, i) => <li class="rr-panel"><Plate r={r} eager={i === 0} /><Copy r={r} i={i} /></li>)}
+          </ol>
+          <div class="rr-foot" aria-hidden="true"><span class="rr-n">01 / {nn(N - 1)}</span><span class="rr-bar"><i></i></span></div>
+        </div>
+      </div>
+    )}
+
+    {motion === 'index' && (
+      <>
+        <ol class="ri">
+          {reals.map((r, i) => (
+            <li class:list={['ri-it', { open: i === 0 }]} data-i={i}>
+              <h3 class="ri-h">
+                <button type="button" class="ri-row" aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`ri-d-${i}`}>
+                  <span class="meta ri-num">{nn(i)}</span><span class="ri-t">{r.w.title}</span><span class="meta ri-k">{KIND[r.w.kind]}</span><span class="ri-plus" aria-hidden="true"></span>
+                </button>
+              </h3>
+              <div class="ri-d" id={`ri-d-${i}`}><div class="ri-in"><Plate r={r} eager={i === 0} /><Copy r={r} i={i} title={false} /></div></div>
+            </li>
+          ))}
+        </ol>
+        <div class="ri-float" aria-hidden="true">{reals.map((r, i) => <div class="ri-fp" data-i={i}><Plate r={r} sizes="380px" /></div>)}</div>
+      </>
+    )}
+  </section>
+</Page>
+
+<script>
+  import './main';
+</script>

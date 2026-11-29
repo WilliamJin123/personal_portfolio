@@ -1,0 +1,30 @@
+---
+// one build's real media as a 3:2 plate; .rp-m is the inner layer motion scales or slides
+import { Image } from 'astro:assets';
+import type { Real } from './data';
+interface Props { r: Real; eager?: boolean; sizes?: string }
+const { r, eager = false, sizes = '(max-width: 900px) 100vw, 60vw' } = Astro.props;
+const p = r.plate;
+const load = eager ? 'eager' : 'lazy';
+---
+<figure class={`rp-plate rp-${p.kind}`} data-plate={r.w.id}>
+  <div class="rp-m">
+    {p.kind === 'posters' && p.shots.map((s) => <Image src={s.img} alt={s.alt} widths={[360, 720]} sizes="(max-width: 900px) 34vw, 20vw" loading={load} />)}
+    {p.kind === 'video' && (
+      <video muted loop playsinline preload="metadata" poster={p.poster} aria-label={p.alt} style={p.pos && `object-position:${p.pos}`} data-auto>
+        <source src={p.src} type="video/mp4" />
+      </video>
+    )}
+    {p.kind === 'screen' && (
+      <>
+        <Image class="rp-shot" src={p.shot.img} alt={p.shot.alt} widths={[720, 1440, 2160]} sizes={sizes} loading={load} style={p.shot.pos && `object-position:${p.shot.pos}`} />
+        {p.phone && <Image class="rp-phone" src={p.phone.img} alt={p.phone.alt} widths={[260, 520]} sizes="(max-width: 900px) 26vw, 12vw" loading={load} />}
+      </>
+    )}
+    {p.kind === 'grid' && p.shots.map((s) => (
+      <div class="rp-cell"><Image src={s.img} alt={s.alt} widths={[280, 567]} sizes="(max-width: 900px) 33vw, 18vw" loading={load} />{s.cap && <span>{s.cap.split(' · ').map((c) => <b>{c}</b>)}</span>}</div>
+    ))}
+    {p.kind === 'hold' && <div class="rp-ph"><span>{p.label}</span></div>}
+  </div>
+  {p.kind === 'video' && <button type="button" class="rp-play" aria-label="Pause video" data-on=""><i aria-hidden="true"></i></button>}
+</figure>

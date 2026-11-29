@@ -1,0 +1,67 @@
+---
+// batch 14: each build as its own app on the locked night sky (aifall)
+// layout: card treatment; content: trim (weaver: 4 projects + 3 expanded jobs) or all 12; order: exp first or work first
+import Page from '../b6/Page.astro';
+import Card from './Card.astro';
+import '../comet/comet.css';
+import '../cards/cards.css';
+import './apps.css';
+import { site, jobs } from '../content';
+import { sets, type Content } from './data';
+export type Layout = 'panel' | 'split' | 'stack' | 'today';
+interface Props { layout: Layout; content?: Content; order?: 'exp' | 'work'; bg?: 'ai' | 'paint' | 'line' }
+const { layout, content = 'trim', order = 'exp', bg = 'ai' } = Astro.props;
+const set = sets[content];
+const rest = jobs.filter((j) => !set.jobs.some((w) => w.org === j.org));
+const v = layout === 'split' ? 'split' : 'panel';
+const secs = (content === 'all' ? ['work'] : order === 'exp' ? ['experience', 'work'] : ['work', 'experience']) as ('work' | 'experience')[];
+const nn = (i: number) => String(i + 1).padStart(2, '0');
+const list = (s: 'work' | 'experience') => (s === 'work' ? set.projects : set.jobs);
+---
+<Page still="aifall" exp={content === 'all'} hint={secs[0] === 'work' ? 'Scroll for work' : 'Scroll for experience'}>
+  <section slot="hero" class="hero" id="top" aria-labelledby="hero-h">
+    <p class="meta h-meta" data-fd><span>{site.program}</span><span>{site.school}</span><span>Grad {site.grad}</span></p>
+    <h1 id="hero-h" class="name"><span class="ln" data-rv>{site.first}</span> <span class="ln" data-rv>{site.last}</span></h1>
+    <p class="hook" data-rv>{site.intro}</p>
+    <p class="h-links" data-fd><a href={site.links.cv}>CV<span aria-hidden="true">↗</span></a><a href={site.links.github}>GitHub<span aria-hidden="true">↗</span></a><a href={site.links.mail}>{site.links.email}<span aria-hidden="true">↗</span></a></p>
+  </section>
+
+  <Fragment slot="work">
+    {secs.map((s, k) => (
+      <section class={`aps aps-${layout}`} id={s} data-layout={layout} aria-labelledby={`${s}-h`}>
+        <header class="cw-head">
+          <p class="meta" data-fd><span>{nn(k)}</span><span>{s === 'work' ? 'Projects' : 'Experience'}</span></p>
+          <h2 id={`${s}-h`} data-rv>{s === 'work' ? (content === 'all' ? 'Selected work' : 'Projects') : 'Experience'}</h2>
+        </header>
+
+        {layout === 'today' ? (
+          <>
+            <ol class="td">
+              {list(s).map((w, i) => <li><Card w={w} v="tile" i={i} bg={bg} /></li>)}
+            </ol>
+            <dialog class="td-dlg" aria-label={s === 'work' ? 'Project' : 'Job'}>
+              <button type="button" class="td-x" aria-label="Close">×</button>
+              {list(s).map((w, i) => <div class="td-art" hidden><Card w={w} v="panel" i={i} dlg bg={bg} /></div>)}
+            </dialog>
+          </>
+        ) : (
+          <ol class:list={['apl', { 'apl-stack': layout === 'stack' }]}>
+            {list(s).map((w, i) => <li style={`--i:${i}`}><Card w={w} v={v} i={i} bg={bg} /></li>)}
+          </ol>
+        )}
+
+        {s === 'experience' && rest.length > 0 && (
+          <ol class="rows ap-rows">
+            {rest.map((j) => (
+              <li class="row"><p class="r-role">{j.role}</p><p class="r-org">{j.org}</p><p class="meta r-date">{j.date}</p></li>
+            ))}
+          </ol>
+        )}
+      </section>
+    ))}
+  </Fragment>
+</Page>
+
+<script>
+  import './main';
+</script>

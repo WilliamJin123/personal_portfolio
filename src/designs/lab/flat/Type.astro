@@ -1,0 +1,20 @@
+---
+import { items, W, H, M } from '../data';
+import Hist from './Hist.astro';
+import Tail from './Tail.astro';
+---
+<Hist />
+
+<section class="ty" id="cat">
+  <div class="ty-hd rv"><p class="meta">02 — Projects</p><h2 set:html={H('Catalog')} /></div>
+  <div class="ty-pw" aria-hidden="true">
+    <aside class="ty-pv gl">
+      <div class="ty-ms">{items.map((it, i) => <div class="ty-v" data-i={i} set:html={M(it)} />)}</div>
+      <div class="ty-mt">{items.map((it, i) => <p class="meta" data-i={i}>{String(i + 1).padStart(2, '0')} — {it.k} — {it.y}</p>)}</div>
+      <div class="ty-pb" set:html={W([84, 58])} />
+    </aside>
+  </div>
+  <ol class="ty-l">{items.map((it, i) => <li class="ty-t" data-i={i}><a href="#cat">{it.t}</a></li>)}</ol>
+</section>
+
+<Tail />

@@ -1,0 +1,141 @@
+---
+import '../designs/tinyworld/tinyworld.css';
+import { site, work, jobs, stack } from '../designs/content';
+import { STOPS } from '../designs/tinyworld/stops';
+
+const N = STOPS.length;
+const pad = (n: number) => String(n).padStart(2, '0');
+const words = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen'];
+const KIND: Record<string, string> = { project: 'Project', work: 'Experience', research: 'Research', hackathon: 'Hackathon' };
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>William Jin, software engineer</title>
+    <meta name="description" content={site.intro} />
+    <meta name="theme-color" content="#b4d5ec" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,300..600,100&family=Figtree:wght@400..700&display=swap" rel="stylesheet" />
+    <script is:inline>
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('rm');
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#index">Skip to the list of work</a>
+    <div class="skybg" aria-hidden="true"></div>
+    <canvas id="gl" aria-hidden="true"></canvas>
+
+    <header class="bar">
+      <a class="bar-name" href="#top">{site.name}</a>
+      <nav aria-label="Main">
+        <a href="#work">Work</a><a href="#experience">Experience</a><a href="#about">About</a><a href="#contact">Contact</a><a class="cv" href={site.links.cv}>CV</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" id="top" data-e aria-labelledby="hero-h">
+        <div class="hero-copy">
+          <h1 id="hero-h">{site.name}</h1>
+          <p class="hook">{site.intro}</p>
+          <p class="hero-meta">{site.program}, {site.school}<br /><span class="dot"></span>{site.status}</p>
+        </div>
+        <p class="hint" aria-hidden="true">Scroll to visit the little world</p>
+      </section>
+
+      <section class="over" data-e aria-labelledby="world-h">
+        <div class="over-copy">
+          <h2 id="world-h">A small world of {words[N] ?? N} buildings</h2>
+          <p>Each one is a project or a job. Keep scrolling to fly down to each, or <a href="#index">read them all as a list</a>.</p>
+        </div>
+      </section>
+
+      <section id="work" aria-labelledby="work-h">
+        <h2 id="work-h" class="sr">Work, one building at a time</h2>
+        {STOPS.map((s, i) => (
+          <article class="stop" data-e id={`b-${s.id}`} aria-labelledby={`t-${s.id}`}>
+            <div class="card" style={`--tint:${s.tint}`}>
+              <p class="c-kick"><span class="dot"></span>{pad(i + 1)} / {pad(N)}<span class="sep">·</span>{s.kind}</p>
+              <h3 class="c-title" id={`t-${s.id}`}>{s.title}</h3>
+              {(s.role || s.org) && <p class="c-role">{[s.role, s.org].filter(Boolean).join(', ')}</p>}
+              <p class="c-date">{s.date}</p>
+              {s.line && <p class="c-line">{s.line}</p>}
+              {s.facts.length > 0 && <ul class="c-facts">{s.facts.map((f) => <li>{f}</li>)}</ul>}
+              {s.stack.length > 0 && <p class="c-stack">{s.stack.join(' · ')}</p>}
+              {s.links.length > 0 && <p class="c-links">{s.links.map((l) => <a href={l.href}>{l.label}<span aria-hidden="true"> ↗</span></a>)}</p>}
+            </div>
+          </article>
+        ))}
+      </section>
+
+      <section class="outro" data-e aria-label="End of the tour">
+        <p>That is the whole world. Here it is again as a plain list.</p>
+      </section>
+
+      <section class="index" id="index" aria-labelledby="index-h">
+        <h2 class="sr" id="index-h">Everything, as a list</h2>
+        <div class="ix-block" id="work-list">
+          <h2 class="ix-h">Work</h2>
+          <ol class="ix-work">
+            {work.map((w) => (
+              <li>
+                <div class="w-head">
+                  <h3>{w.title}</h3>
+                  <p class="w-kind">{KIND[w.kind]}{w.org ? `, ${w.org}` : ''}</p>
+                  <p class="w-date">{w.date}</p>
+                </div>
+                <div class="w-body">
+                  <p class="w-line">{w.line}</p>
+                  <ul class="w-facts">{w.facts.map((f) => <li>{f}</li>)}</ul>
+                  <p class="w-stack">{w.stack.join(' · ')}{w.links.length > 0 && <span class="w-links">{w.links.map((l) => <a href={l.href}>{l.label}</a>)}</span>}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        <div class="ix-block" id="experience">
+          <h2 class="ix-h">Experience</h2>
+          <ol class="ix-rows">
+            {jobs.map((j) => <li><b>{j.role}</b><span>{j.org}</span><span class="d">{j.date}</span></li>)}
+          </ol>
+        </div>
+
+        <div class="ix-block" id="about">
+          <h2 class="ix-h">About</h2>
+          <div class="ix-about">
+            <p class="lead">{site.intro} I study {site.program.replace(', 2nd year', '')} at the {site.school} and graduate in {site.grad}.</p>
+            <ol class="ix-rows">
+              <li><b>{site.program}</b><span>{site.school}</span><span class="d">Grad {site.grad}</span></li>
+            </ol>
+            <dl class="kit">
+              {Object.entries(stack).map(([k, v]) => <div><dt>{k}</dt><dd>{v.join(', ')}</dd></div>)}
+            </dl>
+          </div>
+        </div>
+
+        <div class="ix-block contact" id="contact">
+          <h2 class="ix-h">Contact</h2>
+          <div>
+            <p class="c-status"><span class="dot"></span>{site.status}. Based in {site.city}.</p>
+            <a class="mail" href={site.links.mail}>{site.links.email}</a>
+            <ul class="c-out">
+              <li><a href={site.links.cv}>CV (PDF)</a></li>
+              <li><a href={site.links.github}>GitHub</a></li>
+              <li><a href={site.links.linkedin}>LinkedIn</a></li>
+              <li><a href={site.links.devpost}>Devpost</a></li>
+            </ul>
+          </div>
+        </div>
+        <footer class="foot"><span>&copy; 2026 {site.name}</span><span>Built with Astro and three.js</span></footer>
+      </section>
+    </main>
+
+    <script>
+      import '../designs/tinyworld/main';
+    </script>
+  </body>
+</html>

@@ -1,0 +1,93 @@
+---
+// b26 "designer gap" lab: bento catalog with real copy + media, static night still; one flag per suspected cause
+// t = type system, o = open (no cards), f = framed media, s = signature (film readout + comet accent); base = none, all = every flag
+import './gap.css';
+import { getImage } from 'astro:assets';
+import split from '../b6/film/split.jpg';
+import { site, jobs } from '../content';
+import { reals } from '../real/data';
+interface Props { v: 'base' | 'type' | 'open' | 'frame' | 'sig' | 'all' }
+const { v } = Astro.props;
+const F = { base: '', type: 't', open: 'o', frame: 'f', sig: 's', all: 't o f s' }[v];
+const bg = await getImage({ src: split, width: 1920, format: 'webp', quality: 72 });
+const L = [['base', 'Now'], ['type', 'Type'], ['open', 'Open'], ['frame', 'Frame'], ['sig', 'Signature'], ['all', 'All four']];
+// stat tiles stand in for missing demo video (f flag)
+const STAT: Record<string, [string, string]> = { 'solana-sdk': ['$40K', 'Solana Foundation grant'], autobrowse: ['20 sites', 'one REST facade'] };
+const tiles = await Promise.all(reals.map(async (r) => {
+  const p = r.plate;
+  const imgs = p.kind === 'posters' ? await Promise.all(p.shots.map((s) => getImage({ src: s.img, width: 520, format: 'webp' })))
+    : p.kind === 'screen' ? [await getImage({ src: p.shot.img, width: 900, format: 'webp' })] : [];
+  return { r, imgs };
+}));
+const n2 = (i: number) => String(i + 1).padStart(2, '0');
+---
+<html lang="en" class={F}>
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Gap lab · {v}</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Inter+Tight:wght@400..650&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div class="bg" style={`background-image:url(${bg.src})`} aria-hidden="true"></div>
+  <header class="hd">
+    <a href="#top" class="hd-n">{site.name}</a>
+    <nav><a href="#hist">Work history</a><a href="#cat">Catalog</a><a href="#about">About</a><a href="#contact">Contact</a><a href={site.links.cv}>CV</a></nav>
+  </header>
+
+  <section class="hero" id="top">
+    <h1 class="nm">{site.name}</h1>
+    <p class="sub">SWE @ UWaterloo · Class of 2028</p>
+    <p class="st"><i></i>{site.status}</p>
+    <p class="lk"><a href={site.links.cv}>CV</a><a href={site.links.github}>GitHub</a><a href={site.links.mail}>{site.links.email}</a></p>
+  </section>
+
+  <section class="sec" id="hist">
+    <div class="sh"><p class="meta"><span class="no">01 — </span>Experience</p><h2>Work history</h2></div>
+    <ol class="rows">{jobs.map((j) => <li><span class="r">{j.role}</span><span class="o">{j.org}</span><span class="d">{j.date}</span></li>)}</ol>
+  </section>
+
+  <section class="sec" id="cat">
+    <div class="sh"><p class="meta"><span class="no">02 — </span>Projects</p><h2>Catalog <span class="ct">{n2(reals.length - 1)}</span></h2></div>
+    <ol class="bn">{tiles.map(({ r, imgs }, i) => {
+      const p = r.plate, s = STAT[r.w.id];
+      return (
+        <li class={`tile bn-${i}`}>
+          <div class={`m m-${p.kind}`}>
+            {p.kind === 'posters' && imgs.map((im, k) => <img src={im.src} alt={p.shots[k].alt} loading="lazy" />)}
+            {p.kind === 'screen' && <img src={imgs[0].src} alt={p.shot.alt} loading="lazy" style={`object-position:${p.shot.pos ?? '50% 50%'}`} />}
+            {p.kind === 'video' && <video src={p.src} poster={p.poster} muted loop playsinline autoplay aria-label={p.alt} style={`object-position:${p.pos ?? '50% 50%'}`}></video>}
+            {p.kind === 'hold' && <><span class="hl">{p.label}</span>{s && <span class="stat"><b>{s[0]}</b><em>{s[1]}</em></span>}</>}
+          </div>
+          <div class="cap"><p class="meta"><span class="no">{n2(i)} — </span>{r.w.kind === 'work' ? 'Work' : r.w.kind === 'hackathon' ? 'Hackathon' : 'Project'} — {r.w.year}</p><h3>{r.w.title}</h3><p class="ln">{r.w.line}</p></div>
+        </li>
+      );
+    })}</ol>
+  </section>
+
+  <section class="sec" id="about">
+    <div class="sh"><p class="meta"><span class="no">03 — </span>About</p><h2>About</h2></div>
+    <p class="ab">{site.intro} I study software engineering at the {site.school} and graduate in {site.grad}.</p>
+  </section>
+
+  <section class="sec cx" id="contact">
+    <div class="sh"><p class="meta"><span class="no">04 — </span>Contact</p></div>
+    <p class="cx-h">Open to 2027 internships.</p>
+    <a class="cx-m" href={site.links.mail}>{site.links.email} ↗</a>
+    <p class="lk"><a href={site.links.cv}>CV ↗</a><a href={site.links.github}>GitHub ↗</a><a href={site.links.linkedin}>LinkedIn ↗</a><a href={site.links.devpost}>Devpost ↗</a></p>
+  </section>
+
+  <p class="rd" aria-hidden="true"><span>ai-fall</span><span class="rd-f">0001</span><span>/ 0243</span></p>
+  <nav class="sw" aria-label="Variants">{L.map(([k, t]) => <a href={`/g-${k}`} class:list={{ on: k === v }}>{t}</a>)}</nav>
+  <script>
+    // s flag: film frame readout, same scroll → frame map as the real sky (0..242)
+    const f = document.querySelector<HTMLElement>('.rd-f');
+    if (f && document.documentElement.classList.contains('s')) {
+      let q = 0;
+      const put = () => { q = 0; const m = document.documentElement.scrollHeight - innerHeight; f.textContent = String(1 + Math.round((scrollY / Math.max(1, m)) * 242)).padStart(4, '0'); };
+      addEventListener('scroll', () => { if (!q) q = requestAnimationFrame(put); }, { passive: true }); put();
+    }
+  </script>
+</body>
+</html>

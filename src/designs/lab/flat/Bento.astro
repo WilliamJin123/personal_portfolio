@@ -1,0 +1,38 @@
+---
+// b31 bento+ (William: "bento is cool if we improve that a bit, have better hovers or some uniqueness")
+//   hover/focus: data-on on the grid moves the tracks so the live tile takes the room; cursor glass light + rim; detail reveal
+//   phone: the tile nearest the centre is live. burst: spread→bento, tiles fly in from a ring and land in the bento slots, extras fly off
+import { items, W, H, M } from '../data';
+import Hist from './Hist.astro';
+import Tail from './Tail.astro';
+interface Props { burst?: boolean }
+const { burst = false } = Astro.props;
+const A = ['a', 'b', 'c', 'd', 'e'];
+const XM = ['video', 'diagram', 'phones', 'video', 'diagram', 'video', 'phones'];
+const XH = [210, 160, 14, 280, 40, 230, 120];
+---
+<Hist />
+
+<section class:list={['bn2', { 'bn2-x': burst }]} id="cat" data-burst={burst ? '' : undefined} data-run={burst ? '1.7' : undefined}>
+  <div class="bn2-s" data-stage>
+    <div class="bn2-hd rv"><p class="meta">02 — Projects</p><h2 set:html={H('Projects')} /></div>
+    <ul class="bn2-g" data-on="-1">
+      {items.map((it, i) => (
+        <li class:list={['bn2-c gl', { q: !burst }]} style={`grid-area:${A[i]}`} data-i={i} data-bt>
+          <span class="bn2-lt" aria-hidden="true"></span>
+          <a href="#cat" class="bn2-a">
+            <span class="bn2-m" set:html={M(it, 'span')} />
+            <span class="bn2-tx">
+              <span class="meta">{String(i + 1).padStart(2, '0')} — {it.k} — {it.y}</span>
+              <span class="bn2-t">{it.t}</span>
+              <span class="bn2-d"><span class="bn2-di" set:html={W([88, 62]) + '<span class="bn2-go">Open</span>'} /></span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    {burst && <div class="bn2-xs" aria-hidden="true">{XM.map((m, k) => <i class="bn2-xt gl" data-bx><span class={`m m-${m}`} style={`--h:${XH[k]}`}>{m === 'phones' && <><b></b><b></b><b></b></>}</span></i>)}</div>}
+  </div>
+</section>
+
+<Tail />

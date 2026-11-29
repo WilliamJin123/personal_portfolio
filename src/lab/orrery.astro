@@ -1,0 +1,161 @@
+---
+import '../designs/orrery/orrery.css';
+import { site, jobs, stack } from '../designs/content';
+import { BODIES, RINGS, kindLabel, who } from '../designs/orrery/data';
+
+const N = BODIES.length;
+const pad = (n: number) => String(n).padStart(2, '0');
+const groups = RINGS.map((r, k) => ({ r, k, items: BODIES.filter((b) => b.ring === k) }));
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>William Jin, software engineer</title>
+    <meta name="description" content={site.intro} />
+    <meta name="theme-color" content="#46507c" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,300..600,0..100&family=Figtree:wght@400..600&display=swap" rel="stylesheet" />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('rm');
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#index">Skip to the list of work</a>
+
+    <div class="sky" aria-hidden="true">
+      <canvas id="gl"></canvas>
+      <div class="tags" id="tags">
+        {RINGS.map((r) => <span class="tag-ring" style={`--c:${r.color}`}>{r.label}</span>)}
+        {BODIES.map((b) => <button class="tag" tabindex="-1" data-go={b.i + 1}>{b.w.title}</button>)}
+      </div>
+    </div>
+
+    <header class="bar">
+      <a class="brand" href="#top">{site.name}</a>
+      <nav aria-label="Main">
+        <a href="#work">Work</a><a href="#index">Index</a><a href="#experience">Experience</a><a href="#contact">Contact</a><a href={site.links.cv}>CV</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" id="top" aria-labelledby="hero-h">
+        <h1 id="hero-h">{site.name}</h1>
+        <p class="hook">{site.intro}</p>
+        <p class="meta">{site.program}, {site.school}<br />{site.status}</p>
+        <p class="cue"><span aria-hidden="true"></span>Scroll to look up</p>
+      </section>
+
+      <section class="climb" aria-hidden="true">
+        <p><span>Twelve things I have built,</span> <span>each on its own orbit.</span></p>
+      </section>
+
+      <section class="system" id="work" aria-labelledby="work-h" style={`--steps:${N + 1}`}>
+        <h2 id="work-h" class="sr">Work, shown as a star system</h2>
+        <div class="stage">
+          <div class="panel">
+            <article class="card ov" data-k="0">
+              <p class="kick">The system</p>
+              <h3 class="c-title">Four orbits, twelve bodies</h3>
+              <p class="c-line">Each orbit holds one kind of work. Each body's surface comes from what the project does. Scroll to visit them, or read the <a href="#index">plain list</a>.</p>
+              <ul class="legend">
+                {groups.map((g) => (
+                  <li><button data-go={g.items[0].i + 1} style={`--c:${g.r.color}`}><i></i><b>{g.r.label}</b><span>{g.items.map((b) => b.w.title).join(', ')}</span></button></li>
+                ))}
+              </ul>
+            </article>
+            {BODIES.map((b) => (
+              <article class="card" data-k={b.i + 1} id={`m-${b.w.id}`} aria-labelledby={`t-${b.w.id}`}>
+                <p class="kick" style={`--c:${RINGS[b.ring].color}`}><i></i>{kindLabel(b.w.kind)}<span>{pad(b.i + 1)} / {pad(N)}</span></p>
+                <h3 class="c-title" id={`t-${b.w.id}`}>{b.w.title}</h3>
+                <p class="c-who">{[who(b.w), b.w.date].filter(Boolean).join(' · ')}</p>
+                <p class="c-line">{b.w.line}</p>
+                <ul class="c-facts">{b.w.facts.map((f) => <li>{f}</li>)}</ul>
+                <p class="c-stack">{b.w.stack.join(' · ')}</p>
+                {b.w.links.length > 0 && <p class="c-links">{b.w.links.map((l) => <a href={l.href}>{l.label}<span aria-hidden="true"> ↗</span></a>)}</p>}
+                <p class="c-motif">Its surface: {b.w.motif}.</p>
+              </article>
+            ))}
+          </div>
+          <div class="steps" aria-hidden="true">
+            {[0, ...BODIES.map((b) => b.i + 1)].map((k) => <button tabindex="-1" data-go={k} data-k={k}></button>)}
+          </div>
+        </div>
+      </section>
+
+      <section class="index" id="index" aria-labelledby="index-h">
+        <div class="wrap">
+          <header class="sec-head">
+            <h2 id="index-h">All work</h2>
+            <p>The same twelve, as a plain list. Select a row to fly to its body.</p>
+          </header>
+          {groups.map((g) => (
+            <div class="group">
+              <h3 class="g-title" style={`--c:${g.r.color}`}><i></i>{g.r.label}<span>{g.items.length}</span></h3>
+              <ol class="rows">
+                {g.items.map((b) => (
+                  <li class="row" data-go={b.i + 1}>
+                    <div class="r-a">
+                      <i class="r-dot" style={`--c:${b.tint}`}></i>
+                      <h4><a href={`#m-${b.w.id}`} data-go={b.i + 1}>{b.w.title}</a></h4>
+                      <p class="r-who">{[who(b.w), b.w.date].filter(Boolean).join(' · ')}</p>
+                    </div>
+                    <div class="r-b">
+                      <p class="r-line">{b.w.line}</p>
+                      <ul class="r-facts">{b.w.facts.map((f) => <li>{f}</li>)}</ul>
+                    </div>
+                    <div class="r-c">
+                      <p class="r-stack">{b.w.stack.join(' · ')}</p>
+                      {b.w.links.length > 0 && <p class="r-links">{b.w.links.map((l) => <a href={l.href}>{l.label}<span aria-hidden="true"> ↗</span></a>)}</p>}
+                      <button class="r-fly" data-go={b.i + 1}>See it in orbit <span aria-hidden="true">↑</span></button>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section class="about" id="experience" aria-labelledby="exp-h">
+        <div class="wrap">
+          <header class="sec-head"><h2 id="exp-h">Experience</h2></header>
+          <ol class="ledger">
+            {jobs.map((j) => <li><span class="l-role">{j.role}</span><span class="l-org">{j.org}</span><span class="l-date">{j.date}</span></li>)}
+          </ol>
+          <h2 class="sub-h">Education</h2>
+          <ol class="ledger">
+            <li><span class="l-role">{site.program}</span><span class="l-org">{site.school}</span><span class="l-date">Graduating {site.grad}</span></li>
+          </ol>
+          <h2 class="sub-h">Toolkit</h2>
+          <dl class="kit">
+            {Object.entries(stack).map(([k, v]) => <div><dt>{k}</dt><dd>{v.join(', ')}</dd></div>)}
+          </dl>
+        </div>
+      </section>
+
+      <section class="contact" id="contact" aria-labelledby="contact-h">
+        <div class="wrap">
+          <h2 id="contact-h">Say hello</h2>
+          <p class="c-status">{site.status}. Graduating {site.grad}.</p>
+          <a class="mail" href={site.links.mail}>{site.links.email}</a>
+          <ul class="links">
+            <li><a href={site.links.cv}>CV (PDF)</a></li>
+            <li><a href={site.links.github}>GitHub</a></li>
+            <li><a href={site.links.linkedin}>LinkedIn</a></li>
+            <li><a href={site.links.devpost}>Devpost</a></li>
+          </ul>
+          <footer class="foot"><span>&copy; 2026 {site.name}</span><span>{site.city}</span><span>Built with Astro and three.js</span></footer>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      import '../designs/orrery/main';
+    </script>
+  </body>
+</html>

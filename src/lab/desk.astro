@@ -1,0 +1,32 @@
+---
+// b32 lab tool: the desktop layout on a phone. A 1280x800 iframe (real desktop viewport, so svh and the pin hold) scaled to fit.
+//   ?tap=1 inside: first tap on a tile shows its hover look, second tap opens (a phone has no hover; Flat.astro .tapv)
+---
+<html lang="en">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Desk view</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #05071a; color: #d6daf5; font: 13px/1.4 system-ui, sans-serif; }
+    body { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+    .bar { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 10px max(14px, env(safe-area-inset-left)); }
+    .bar a { color: #f1f1fb; } .bar span { opacity: 0.6; }
+    .st { display: grid; place-items: center; min-height: 0; overflow: hidden; }
+    .fr { position: relative; overflow: hidden; border-radius: 10px; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12); }
+    iframe { position: absolute; left: 0; top: 0; width: 1280px; height: 800px; border: 0; transform-origin: 0 0; }
+    .tip { display: none; } @media (orientation: portrait) { .tip { display: inline; } }
+  </style>
+</head>
+<body>
+  <p class="bar"><a href="#" id="back">← Phone view</a><span>Desk view · 1280×800 · tap a tile to preview its hover, tap again to open</span><span class="tip">Turn the phone sideways for a bigger view</span></p>
+  <div class="st"><div class="fr"><iframe title="Desktop layout" id="f"></iframe></div></div>
+  <script is:inline>
+    { const u = new URLSearchParams(location.search).get('u') || '/f-win-click', path = /^\/[a-z0-9-]+\/?(\?[a-z0-9=&]*)?$/i.test(u) ? u : '/f-win-click'; // same-site paths only
+      const f = document.getElementById('f'), fr = f.parentElement, st = fr.parentElement;
+      f.src = path + (path.includes('?') ? '&' : '?') + 'tap=1';
+      document.getElementById('back').href = path;
+      const fit = () => { const s = Math.min(st.clientWidth / 1280, st.clientHeight / 800); f.style.transform = `scale(${s})`; fr.style.width = 1280 * s + 'px'; fr.style.height = 800 * s + 'px'; };
+      addEventListener('resize', fit); fit(); }
+  </script>
+</body>
+</html>

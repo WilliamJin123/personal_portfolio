@@ -1,0 +1,26 @@
+---
+// one build's text; plain HTML, all facts from content.ts
+// split: head/body wrappers (batch 18); rv false: title rise is driven by the page's own row trigger
+import type { Real } from './data';
+import { KIND } from './data';
+interface Props { r: Real; i: number; title?: boolean; split?: boolean; rv?: boolean }
+const { r, i, title = true, split = false, rv = true } = Astro.props;
+const w = r.w;
+const Box = split ? 'div' : Fragment;
+---
+<div class="rc">
+  <Box class={split ? 'rc-hd' : undefined}>
+    <p class="meta rc-k"><span>{String(i + 1).padStart(2, '0')}</span><span>{KIND[w.kind]}</span><span>{w.date}</span></p>
+    {title && (rv ? <h3 class="rc-t" data-rv>{w.title}</h3> : <h3 class="rc-t"><span class="rc-tx">{w.title}</span></h3>)}
+    {w.org && <p class="rc-org">{w.role ? `${w.role}, ` : ''}{w.org}</p>}
+  </Box>
+  <Box class={split ? 'rc-bd' : undefined}>
+    <p class="rc-line">{w.line}</p>
+    <ul class="rc-facts">{w.facts.map((f) => <li>{f}</li>)}</ul>
+    <p class="meta rc-stack">{w.stack.map((s) => <span>{s}</span>)}</p>
+    <p class="rc-foot">
+      {w.links.map((l) => <a href={l.href}>{l.label}<span aria-hidden="true">↗</span></a>)}
+      <span class="meta rc-src">{r.src}</span>
+    </p>
+  </Box>
+</div>

@@ -1,0 +1,113 @@
+---
+// b31: every page shares hero, Type's work history (flat/Hist), a short about + contact (flat/Tail); only the catalog varies: type, bento2, spread2, spread-bento
+// b30 flat lab: no camera, no Z. One catalog thesis per variant, a different entrance per section (flat.ts drives all three)
+//   type:    hist = arc sheet + step timeline; cat = big-type wall + sticky preview; gap = scroll-direction marquee; about = highlight on scroll + inline reveals; contact = footer parallax
+//   shutter: hist = shutter cover + sticky steps; cat = pinned venetian swap; about = sticky statements; contact = arc rise
+//   grid:    hist = index table + gliding row fill; cat = queued reveal + layout flip; about = statement with inline reveals; contact = footer parallax
+// sources: osmo.supply previews (arc, shutter, big-type preview, step timeline, sticky steps, highlight text, marquee w/ scroll direction,
+//   footer parallax, layout grid flip, queued scroll reveal, award table); Codrops "Inline Hover Reveals" (about chips)
+import './lab.css';
+import './journey.css';
+import './flat.css';
+import './one.css';
+import { getImage } from 'astro:assets';
+import { readFileSync } from 'node:fs';
+import { transformSync } from 'esbuild';
+import split from '../b6/film/split.jpg';
+import open from '../b6/film/open.jpg';
+import tz from './tz.json';
+import { B31, B32, F32 } from './nav';
+import { site } from '../content';
+import { W, H } from './data';
+import Type from './flat/Type.astro';
+import Shutter from './flat/Shutter.astro';
+import Grid from './flat/Grid.astro';
+import Bento from './flat/Bento.astro';
+import Spread from './flat/Spread.astro';
+import Rows from './flat/Rows.astro';
+import Window from './flat/Window.astro';
+import Tail from './flat/Tail.astro';
+interface Props { v: 'type' | 'shutter' | 'grid' | 'bento2' | 'spread2' | 'spread-bento' | 'win' | 'win-click' | 'win-list' | 'one'; full?: boolean }
+const { v, full: fl = false } = Astro.props; // full (b32): real copy and media, routes /f-*
+const one = v === 'one'; // b33: the one version (/one): click window, per-tab looks, day/night by local sun, no About
+const full = fl || one;
+const L = site.links;
+const b32 = v.startsWith('win') || one;
+const bg = await getImage({ src: split, width: 1920, format: 'webp', quality: 70 });
+const bgd = one ? await getImage({ src: open, width: 1920, format: 'webp', quality: 70 }) : null;
+// day/night before first paint: ?tod= > this visit's toggle > sun above the horizon at the timezone's main city (suncalc) > 7:00-19:00
+const sc = one ? transformSync(readFileSync('node_modules/suncalc/suncalc.js', 'utf8'), { minify: true }).code : '';
+const tod = one ? `/*! suncalc (c) 2014 Vladimir Agafonkin, BSD-2-Clause */${sc}
+{ const d = document.documentElement, q = new URLSearchParams(location.search).get('tod'); let t = /^(day|night)$/.test(q || '') ? q : null, src = 'url';
+  if (!t) { try { t = sessionStorage.getItem('tod'); src = 'toggle'; } catch (e) {} }
+  if (!t) { const Z = ${JSON.stringify(tz)}, now = new Date(); let z = ''; try { z = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
+    const c = Z[z]; if (c) { t = SunCalc.getPosition(now, c[0], c[1]).altitude > -0.0145 ? 'day' : 'night'; src = 'sun'; } else { const h = now.getHours(); t = h >= 7 && h < 19 ? 'day' : 'night'; src = 'clock'; } }
+  d.dataset.tod = t; d.dataset.todSrc = src; }` : '';
+---
+<html lang="en" class:list={['js j f', { full, one }]} data-v={v}>
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>{one ? `${site.name} · Software Engineer` : full ? `${site.name} · ${v}` : `Layout lab · ${v}`}</title>
+  {one && <meta name="description" content={`${site.name}, Software Engineering student at the ${site.school}. ${site.intro}`} />}
+  {one && <link rel="canonical" href="https://williamjin.dev/" />}
+  {one && <meta property="og:title" content={`${site.name} · Software Engineer`} />}
+  {one && <meta property="og:url" content="https://williamjin.dev/" />}
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300..700&display=swap" rel="stylesheet" />
+  {one && <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,600..900&family=JetBrains+Mono:wght@400..600&display=swap" rel="stylesheet" />}
+  {one && <script is:inline set:html={tod} />}
+  <script is:inline>if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('rm');
+    { const q = new URLSearchParams(location.search), h = q.get('hv'); document.documentElement.dataset.hv = document.documentElement.classList.contains('one') ? 'gp' : /^[123]$/.test(h || '') ? h : '1'; /* b32 hover variant; one = glow + peek */
+      if (q.has('tap')) document.documentElement.classList.add('tapv'); } /* desk view iframe: tap previews hover */</script>
+</head>
+<body>
+  {one
+    ? <div class="bg jbg" aria-hidden="true"><i style={`--bg-n:url(${bg.src});--bg-d:url(${bgd!.src})`}></i></div>
+    : <div class="bg jbg" aria-hidden="true"><i style={`background-image:url(${bg.src})`}></i></div>}
+  <header class="hd">
+    {full ? <a class="hd-n hd-nf" href="#top">{site.name}</a> : <span class="hd-n"><i class="b" style="width:92px"></i></span>}
+    {one ? (
+      <div class="hd-r"><nav><a href="#hist">Work history</a><a href="#cat">Projects</a><a href="#contact">Contact</a></nav>
+        <button class="tod" type="button" aria-label="Switch to day"><svg viewBox="0 0 24 24" aria-hidden="true"><mask id="tdm"><rect width="24" height="24" fill="#fff" /><circle class="tod-c" cx="20" cy="5" r="6" fill="#000" /></mask><circle class="tod-s" cx="12" cy="12" r="5" mask="url(#tdm)" /><g class="tod-r">{[0, 45, 90, 135, 180, 225, 270, 315].map((a) => <line x1="12" y1="2.6" x2="12" y2="4.6" transform={`rotate(${a} 12 12)`} />)}</g></svg></button></div>
+    ) : <nav><a href="#hist">Work history</a><a href="#cat">Projects</a><a href="#about">About</a><a href="#contact">Contact</a></nav>}
+  </header>
+  <main>
+    {one ? (
+      <section class="jh jh-f jh-o rv" id="top">
+        <h1 class="nm-f" data-r="0.88" set:html={H(site.name)} />
+        <div class="o-in" data-r="0.86">
+          <p class="o-id">2nd-year Software Engineering student at the {site.school}, graduating {site.grad}.</p>
+          <p class="o-x">{site.intro}</p>
+        </div>
+        <div class="o-ct" data-r="0.84">
+          <p class="o-st">{site.status}</p>
+          <p class="o-lk"><a class="o-btn" href={L.mail}>Email me</a><a href={L.cv}>CV ↗</a><a href={L.github}>GitHub ↗</a><a href={L.linkedin}>LinkedIn ↗</a></p>
+        </div>
+      </section>
+    ) : full ? (
+      <section class="jh jh-f rv" id="top">
+        <h1 class="nm-f" data-r="0.5" set:html={H(site.name)} />
+        <p class="sub" data-r="0.78">{site.intro}</p>
+        <p class="lk lk-f" data-r="1.12"><a href={L.cv}>CV ↗</a><a href={L.github}>GitHub ↗</a><a href={L.linkedin}>LinkedIn ↗</a><a href={L.mail}>Email ↗</a></p>
+      </section>
+    ) : (
+      <section class="jh rv" id="top">
+        <div class="nm" data-r="0.5"><i class="b"></i><i class="b"></i></div>
+        <div class="sub" data-r="0.78" set:html={W([46])} />
+        <div class="lk" data-r="1.12" set:html={W([8, 10, 22])} />
+      </section>
+    )}
+    {v === 'type' && <Type />}
+    {v === 'shutter' && <Shutter />}
+    {v === 'grid' && <Grid />}
+    {v === 'bento2' && <Bento />}
+    {v === 'spread2' && <Spread />}
+    {v === 'spread-bento' && <Bento burst />}
+    {b32 && <><Rows v={full ? 'blend' : v === 'win-list' ? 'list' : 'index'} /><Window click={v === 'win-click' || one} full={full} skins={one} /><Tail full={full} about={!one} /></>}
+  </main>
+  {!one && <nav class="sw" aria-label="Layouts">{(full ? F32 : b32 ? B32 : B31).map(([k, n]) => <a href={`/${full ? 'f' : 'l'}-${k}`} class:list={{ on: k === v }}>{n}</a>)}{b32 && <><span class="sw-k">Hover</span>{['Lift', 'Glow', 'Peek'].map((n, k) => <a href={`?hv=${k + 1}`} data-hv={k + 1}>{n}</a>)}</>}{full && <a class="sw-dk" href={`/desk?u=/f-${v}`}>Desk view</a>}</nav>}
+  {b32 && !one && <script is:inline set:html={`{ const h = document.documentElement.dataset.hv; document.querySelectorAll('.sw a').forEach((a) => { if (a.dataset.hv) a.classList.toggle('on', a.dataset.hv === h); else if (!a.classList.contains('sw-dk')) a.search = '?hv=' + h; else a.search = '?u=' + encodeURIComponent(location.pathname + '?hv=' + h); }); }`} />}
+  <script src="./flat.ts"></script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+---
+// shared dense work history (William: "i liked the denser rows"); the Type arc sheet (Hist) is rejected
+//   blend (b32 full): list rows + one muted line of what the role worked on, wraps to 2
+//   index: b30 Grid table, one fill glides between rows (flat.ts .it-t); list: the early-lab row list, one line per role, hairlines draw in on first entry
+import { roles, H } from '../data';
+interface Props { v?: 'index' | 'list' | 'blend' }
+const { v = 'index' } = Astro.props;
+---
+{v === 'index' ? (
+  <section class="it" id="hist">
+    <div class="it-hd rv"><p class="meta">01 — Experience</p><h2 set:html={H('Work history')} /></div>
+    <div class="it-t">
+      <i class="it-hl" aria-hidden="true"></i>
+      {roles.map((r) => (
+        <div class="it-r q"><p class="meta it-d">{r.date}</p><div class="it-n"><h3>{r.role}</h3><p class="org">{r.org}</p></div><ul class="role-b">{r.b.map((t) => <li>{t}</li>)}</ul></div>
+      ))}
+    </div>
+  </section>
+) : v === 'blend' ? (
+  <section class="wl wl-b rv" id="hist">
+    <p class="meta">01 — Experience</p><h2 set:html={H('Work history')} />
+    <ol class="wl-l">{roles.map((r, i) => (
+      <li style={`--k:${i}`}><h3>{r.role}</h3><p class="org">{r.org}</p><p class="meta wl-d">{r.date}</p>
+        <p class="wl-w">{r.d.map((t) => <span>{t}</span>)}</p></li>
+    ))}</ol>
+  </section>
+) : (
+  <section class="wl rv" id="hist">
+    <p class="meta">01 — Experience</p><h2 set:html={H('Work history')} />
+    <ol class="wl-l">{roles.map((r, i) => <li style={`--k:${i}`}><h3>{r.role}</h3><p class="org">{r.org}</p><p class="meta wl-d">{r.date}</p></li>)}</ol>
+  </section>
+)}

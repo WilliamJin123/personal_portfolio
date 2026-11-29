@@ -1,0 +1,17 @@
+{
+  "out": "public/seq/ysky",
+  "poster": "src/designs/b6/film/ysky.jpg",
+  "width": 1600,
+  "q": 34,
+  "qm": 34,
+  "credit": "Footage: Your Name. (2016), CoMix Wave Films",
+  "shots": [
+    {
+      "src": "/private/tmp/claude-502/-Users-williamjin-Documents-personal-portfolio/cfdb20f8-6e2e-4ca8-89e6-d9a6e05b5303/scratchpad/b7/yt/a2GujJZfXpg.mp4",
+      "from": 176.45,
+      "to": 178.15,
+      "n": 39,
+      "crop": "1920:720:0:180"
+    }
+  ]
+}
