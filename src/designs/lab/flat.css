@@ -293,7 +293,7 @@ html.rm {
 .wn-s { position: sticky; top: 0; height: 100svh; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 2.4svh; max-width: 1400px; margin: 0 auto; padding: 92px var(--pad) 4svh; }
 .wn-ck .wn-s { position: relative; height: min(100svh, 1000px); padding-top: 14svh; }
 .wn-hd h2 { font-size: clamp(30px, 3.4vw, 52px); margin: 8px 0 0; }
-.wn-w { position: relative; min-height: 0; display: flex; flex-direction: column; border-radius: 22px; overflow: hidden; border: 1px solid var(--gl-b); box-shadow: 0 30px 80px -30px rgb(0 0 0 / 0.6);
+.wn-w { position: relative; min-height: 0; display: flex; flex-direction: column; --wr: 22px; border-radius: var(--wr); overflow: hidden; border: 1px solid var(--gl-b); box-shadow: 0 30px 80px -30px rgb(0 0 0 / 0.6);
   translate: 0 calc((1 - var(--rp, 1)) * 12svh); opacity: calc(0.15 + 0.85 * var(--rp, 1)); }
 .wn-bar, .wn-nt { -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); transition: background-color 0.4s var(--ez), -webkit-backdrop-filter 0.4s var(--ez), backdrop-filter 0.4s var(--ez); }
 .wn-bar { position: relative; z-index: 4; flex: none; background: rgb(16 20 52 / 0.5); }
@@ -384,7 +384,7 @@ html.js:not(.rm) {
 @media (max-width: 760px) {
   .wl-l li { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; } .wl-l h3 { grid-column: 1 / -1; } .wl-d { align-self: center; }
   .wn-s { padding-top: 84px; } .wn-ck .wn-s { height: min(100svh, 860px); padding-top: 10svh; }
-  .wn-w { border-radius: 18px; }
+  .wn-w { --wr: 18px; }
   .wn-tw:not(.on) { display: none; } /* phone: Projects + the open tab + a count */
   .wn-w[data-lt] .wn-ct { display: block; }
   .wn-nt { padding: 12px; gap: 10px; }
