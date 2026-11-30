@@ -40,8 +40,9 @@ const rows: Row[] = full
       } else if (p.kind === 'hold') {
         tile = `<span class="m mf mf-hold"><span>${p.label}</span></span>`; page = `<div class="m mf mf-hold"><span>${p.label}</span></div>`;
         const npm = r.w.links.find((l) => l.label === 'npm')?.href.split('/package/')[1];
-        if (skins && npm) page = `<div class="m mf mf-hold mf-term"><span class="t-l"><b aria-hidden="true">~ %</b> npm i ${esc(npm)}</span><span class="t-c"># ${p.label}</span><span class="t-l t-p"><b aria-hidden="true">~ %</b></span></div>`; // terminal look: the real package name
-        if (skins && npm) tile = `<span class="m mf mf-tt mf-tterm" aria-hidden="true"><span class="t-l"><b>~ %</b> npm i ${esc(npm)}</span>${li('t-c', r.w.facts, '<b>✓</b> ')}</span>`; // tile previews the tab's own look
+        const st: [string, string][] = [['explore once, by hand or with an agent', 'npx autobrowse explore shop --url https://shop.example.com'], ['keep what worked', `npx autobrowse cmd '{"cmd":"save","name":"checkout"}'`], ['compile it to a Playwright flow', 'npx autobrowse compile checkout --no-llm'], ['replay it, no model', 'npx autobrowse try checkout']]; // b39: the real CLI steps (README Tier 0)
+        if (skins && npm) page = `<div class="m mf mf-hold mf-term mf-steps">${st.map(([c, x], k) => `<span class="t-c"># ${k + 1} ${c}</span><span class="t-l"><b aria-hidden="true">~ %</b> ${esc(x)}</span>`).join('')}<span class="t-l t-p"><b aria-hidden="true">~ %</b></span></div>`;
+        if (skins && npm) tile = `<span class="m mf mf-tt mf-tterm" aria-hidden="true"><span class="t-l"><b>~ %</b> npx autobrowse try checkout</span>${li('t-c', r.w.facts, '<b>✓</b> ')}</span>`; // tile previews the tab's own look
         else if (skins) tile = `<span class="m mf mf-tt mf-trd" aria-hidden="true"><span class="rd-f">README.md</span><span class="rd-h">${esc(r.w.line)}</span>${li('rd-l', r.w.facts)}</span>`; // no title: the tile label names it
       }
       return { t: r.w.title, k: `${KIND[r.w.kind]} · ${r.w.year}`, path: r.w.id, tile, page };
@@ -70,7 +71,7 @@ const rows: Row[] = full
         <div class="wn-p wn-nt cur" data-o="-1">
           <p class="meta">Suggested</p>
           <ul class="wn-g">{rows.map((it, i) => (
-            <li class="q" style={`grid-area:${A[i]}`}>
+            <li class="q" data-p={it.path} style={`grid-area:${A[i]}`}>
               <button class="wn-t" data-open={i}>
                 <span class="wn-tm" set:html={it.tile} />
                 <span class="wn-tt"><span class="wn-tn">{skins && <i class="wn-fv" data-fv={it.path} aria-hidden="true"></i>}{it.t}</span><span class="wn-tk">{it.k}</span><span class="wn-go" aria-hidden="true">Open →</span></span>

@@ -18,6 +18,7 @@ import st1 from './media/st-1.png';
 import st2 from './media/st-2.png';
 import st3 from './media/st-3.png';
 import peersO from './media/peers-office.png';
+import solRepo from './media/sol-repo.png';
 
 export interface Shot { img: ImageMetadata; alt: string; cap?: string; pos?: string }
 export type Plate =
@@ -49,7 +50,10 @@ const plates: Record<string, { plate: Plate; src: string }> = {
     src: 'Live site',
     plate: { kind: 'screen', shot: { img: vcD, alt: 'VolleyClip landing page on desktop', pos: '50% 40%' }, phone: { img: vcM, alt: 'VolleyClip landing page on a phone' } },
   },
-  'solana-sdk': { src: '', plate: { kind: 'hold', label: 'Demo video soon' } },
+  'solana-sdk': {
+    src: 'GitHub repo',
+    plate: { kind: 'screen', shot: { img: solRepo, alt: 'SolanaWalletAdapterKit on GitHub: the repo files, Sources and Tests, and its About panel', pos: '0% 0%' } },
+  },
   peers: {
     src: 'Live demo, seeded data',
     plate: { kind: 'screen', shot: { img: peersO, alt: 'peers office: a 3D office with a desk per coding agent, each labelled with the file it edits, beside the session list', pos: '30% 50%' } },
@@ -79,6 +83,6 @@ const plates: Record<string, { plate: Plate; src: string }> = {
 // order: strongest media first
 // b24: Kan-CPPN and VolleyClip out; SolShare SDK and autobrowse in (placeholders last)
 export const reals: Real[] = ['backtrack', 'stitch', 'batch', 'solana-sdk', 'autobrowse'].map((id) => ({ w: work.find((w) => w.id === id)!, ...plates[id] }));
-// b36 /one: 7 tabs (William, 2026-11-29: + peers, strata; KAN-CPPN stays out)
-export const reals7: Real[] = ['backtrack', 'stitch', 'peers', 'batch', 'strata', 'solana-sdk', 'autobrowse'].map((id) => ({ w: [...work, ...more].find((w) => w.id === id)!, ...plates[id] }));
+// b39: newest first, Batch last. b36 /one: 7 tabs (William, 2026-11-29: + peers, strata; KAN-CPPN stays out)
+export const reals7: Real[] = ['autobrowse', 'peers', 'strata', 'backtrack', 'stitch', 'solana-sdk', 'batch'].map((id) => ({ w: [...work, ...more].find((w) => w.id === id)!, ...plates[id] }));
 export const KIND: Record<string, string> = { project: 'Project', work: 'Work', research: 'Research', hackathon: 'Hackathon' };
