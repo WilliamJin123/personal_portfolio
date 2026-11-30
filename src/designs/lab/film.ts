@@ -6,6 +6,7 @@ const SEQ: Record<'night' | 'day', Seq> = {
   night: { base: '/seq/fall/', n: 84, span: 1, m: true }, // m: 608x1080 phone crop
   day: { base: '/seq/dawn/', n: 70, span: 0.6 },
 };
+// ?v: new cache key per frame-set change (the edge kept a pre-deploy fallback page for a week)
 
 // decode crops to cover and resizes to the canvas off the main thread, so a draw is a 1:1 copy (no-GPU raster stays cheap)
 type Box = { sx: number; sy: number; sw: number; sh: number; w: number; h: number };
@@ -23,7 +24,7 @@ function player(base: string, n: number, box: () => Box, ready: () => void) {
     while (!dead && flight < 6) {
       const k = pick(); if (k < 0) return;
       req.add(k); flight++;
-      fetch(`${base}${String(k).padStart(3, '0')}.jpg`).then((r) => (r.ok ? r.blob() : Promise.reject(r.status)))
+      fetch(`${base}${String(k).padStart(3, '0')}.jpg?v=1`).then((r) => (r.ok ? r.blob() : Promise.reject(r.status)))
         .then((b) => { blobs[k] = b; if (Math.abs(k - want) < 4) ready(); }).catch(() => {}).finally(() => { flight--; pump(); });
     }
   };
