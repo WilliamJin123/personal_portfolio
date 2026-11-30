@@ -15,13 +15,14 @@
 //   node mail.mjs               # the worker: unseen mail, MAIL_LLM_PER_RUN (25) classifications
 //   node mail.mjs --dry         # classify and print, write nothing
 //   node mail.mjs --max 400     # scan deeper (default 250 inbox rows)
-import { execFile } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { promisify } from "node:util";
 import { renderApplied, OPEN, tab } from "./applied.mjs";
 import { COLS } from "./enrich.mjs";
+import { claude } from "./llm.mjs";
 import { archive, mailLinks, VERIFY, withOutlook } from "./flows/mailcode.mjs";
 import { sheets } from "./sheet.mjs";
+import { ingest as ingestGmail } from "./gmail.mjs";
+import { openStore } from "./mailstore.mjs";
 
 const STATE = process.env.INTERNSHIPS_STATE || `${process.env.HOME}/.local/share/internships`;
 const SEEN = `${STATE}/mail-seen.json`;
@@ -79,36 +80,36 @@ const STATUS = { confirmation: "applied", assessment: "assessment", interview: "
 
 async function classify(mail, cands) {
   const prompt = `You read one email sent to a student applying for internships and decide what it says about the applications listed.\n\nEmail\nFrom: ${mail.from} <${mail.addr}>\nSubject: ${mail.subject}\nReceived: ${mail.received}\n\n${mail.body.slice(0, 3500)}\n\nApplications this mail may be about:\n${cands.map((r, i) => `${i + 1}. ${r.Company} | ${r.Role} | status ${r.Status}`).join("\n")}\n\nkind is one of: confirmation (we received your application), rejection (no / not moving forward), interview (an interview or call is offered or scheduled), assessment (a coding test, take-home or questionnaire to complete), offer, info (about an application but changes nothing), other (not about an application).\nrow is the number of the one application the mail is about. Use the role title if the mail names it. null when it could be several roles or none.\nReply with JSON only: {"kind": "...", "row": 1 or null, "confidence": 0 to 1, "due": "YYYY-MM-DD" or null, "next": "what William must do, five words" or null, "why": "a few words"}`;
-  const child = promisify(execFile)("claude", ["-p", "--model", MODEL, "--output-format", "text", "--tools", ""], { maxBuffer: 1 << 24, timeout: 300000 });
-  child.child.stdin.end(prompt);
-  const { stdout } = await child;
+  const stdout = await claude("mail", MODEL, prompt);
   const j = stdout.match(/\{[\s\S]*\}/)?.[0];
   if (!j) throw new Error(`no JSON in the reply: ${stdout.slice(0, 100)}`);
   return JSON.parse(j);
 }
 
-async function readMail(page, conv, view = "inbox") {
-  await setView(page, view);
+async function readMail(page, conv, view = "inbox", inView = false) {
+  // inView: the row is on screen right now (scan), so skip the view switch and the stalling scroll
+  if (!inView) await setView(page, view);
   const item = page.locator(`[role=listbox] [role=option][data-convid="${conv}"]`).first();
-  await item.scrollIntoViewIfNeeded(); await item.click(); await page.waitForTimeout(2_500);
+  if (!inView) await item.scrollIntoViewIfNeeded();
+  await item.click({ timeout: inView ? 8_000 : 30_000 }); await page.waitForTimeout(2_500);
   const pane = await page.evaluate(() => (document.querySelector("[role=main], #ReadingPaneContainerId") || document.body).innerText);
   const head = pane.slice(0, 900);
   const d = head.match(/(\d{4}-\d\d-\d\d)\s+(\d{1,2}:\d\d\s*[AP]M)/);
   return { addr: address(head), received: d ? `${d[1]} ${d[2]}` : "", body: pane };
 }
 
-async function scan(page, max) {
+async function scan(page, max, visit) {
   const rows = page.locator("[role=listbox] [role=option]");
   await rows.first().waitFor({ timeout: 45_000 }).catch(() => { throw new Error(`outlook is not signed in at ${page.url()}`); });
   await page.waitForTimeout(2_000);
   const seen = new Map();
-  await collect(page, rows, seen, max);
+  await collect(page, rows, seen, max, (c, t) => visit(c, t, "inbox"));
   const inbox = new Set(seen.keys());
   // Pass 2: everything still unread, however far down. Mail read on a phone drops out of this pass, so pass 1 stays.
   const box = page.locator("input[aria-label^='Search'], #topSearchInput, [role=combobox][aria-label^='Search']").first();
   try {
     await box.fill("isread:no"); await box.press("Enter"); await page.waitForTimeout(4_000);
-    await collect(page, rows, seen, UNREAD_MAX);
+    await collect(page, rows, seen, UNREAD_MAX, (c, t) => visit(c, t, "unread"));
     page.view = "unread";
   } catch (e) { page.view = "unknown"; console.log(`unread pass skipped: ${e.message.slice(0, 80)}`); }
   return [...seen].map(([conv, text]) => ({ conv, view: inbox.has(conv) ? "inbox" : "unread", key: `${conv}|${norm(text).slice(0, 120)}`, ...parseRow(text) }));
@@ -126,14 +127,17 @@ async function setView(page, view) {
   page.view = view;
 }
 
-async function collect(page, rows, seen, max) {
+async function collect(page, rows, seen, max, visit) {
   const start = seen.size;
-  // Outlook draws about 10 rows and loads more on scroll: a slow load is not the end of the list, so give it 3 empty tries.
-  for (let k = 0, dry = 0; k < 40 && seen.size - start < max && dry < 3; k++) {
+  // Outlook's list has no scrollable ancestor; only the wheel loads more rows (scrollIntoView stalls at 10).
+  const box = await rows.first().boundingBox().catch(() => null);
+  if (box) await page.mouse.move(box.x + 50, box.y + 30);
+  // Outlook draws about 10 rows and loads more on scroll: a slow load is not the end of the list, so give it 6 empty tries.
+  for (let k = 0, dry = 0; k < 300 && seen.size - start < max && dry < 6; k++) {
     const before = seen.size;
-    for (const it of await rows.evaluateAll((es) => es.map((e) => ({ conv: e.getAttribute("data-convid"), text: e.innerText })))) if (it.conv && !seen.has(it.conv)) seen.set(it.conv, it.text);
+    for (const it of await rows.evaluateAll((es) => es.map((e) => ({ conv: e.getAttribute("data-convid"), text: e.innerText })))) if (it.conv && !seen.has(it.conv)) { seen.set(it.conv, it.text); await visit?.(it.conv, it.text); }
     dry = seen.size === before && k > 0 ? dry + 1 : 0;
-    await rows.last().scrollIntoViewIfNeeded(); await page.waitForTimeout(dry ? 2_500 : 1_200);
+    await page.mouse.wheel(0, 700); await page.waitForTimeout(dry ? 2_500 : 1_200);
   }
 }
 
@@ -147,30 +151,44 @@ if (process.argv[1]?.endsWith("mail.mjs")) {
   const applied = objs.filter((o) => OPEN.includes(o.Status) || ["needs-human", "ready", "needs-answer", "go"].includes(o.Status));
   const col = (c) => String.fromCharCode(65 + COLS.indexOf(c));
   const seen = new Set(existsSync(SEEN) ? JSON.parse(readFileSync(SEEN, "utf8")) : []);
-  const found = await withOutlook((page) => scan(page, MAX).then(async (all) => ({ all, opened: await openPassing(page, all) })));
-  async function openPassing(page, all) {
-    const fresh = all.filter((r) => !seen.has(r.key)).sort((a, b) => (a.view === "inbox" ? 0 : 1) - (b.view === "inbox" ? 0 : 1)), out = [];
-    for (const r of fresh) {
-      if (!passes(r)) { seen.add(r.key); continue; }
-      if (out.length >= PER_RUN) continue;
-      try {
-        const m = { ...r, ...(await readMail(page, r.conv, r.view)) };
-        // An account or email verification: open its link now, so the application can go on.
-        if (VERIFY.test(`${r.subject} ${r.preview}`)) {
-          // The apply flow waits up to 3 min for its own verify mail: a younger one is its to use. Left unseen, the next run takes it.
-          const at = m.received ? new Date(`${m.received.slice(0, 10)}T00:00:00`).getTime() + (() => { const t = m.received.slice(11).match(/(\d+):(\d+)\s*([AP])M/i); return t ? ((Number(t[1]) % 12 + (/p/i.test(t[3]) ? 12 : 0)) * 60 + Number(t[2])) * 60_000 : 0; })() : 0;
-          if (at && Date.now() - at < 6 * 60_000) continue;
-          const links = await mailLinks(page);
-          const link = links.find((l) => /verif|confirm|activat|token/i.test(l.text + " " + l.href) && !/unsubscribe|privacy|mailto:|safelinks/i.test(l.href))?.href;
-          m.verified = link ? await page.context().newPage().then(async (p) => { await p.goto(link, { waitUntil: "domcontentloaded", timeout: 45_000 }).catch(() => {}); await p.waitForTimeout(5_000); const u = p.url(); await p.close(); return u; }) : "";
-          // Used (or used already by the apply flow): out of the inbox. No link: it stays for William.
-          if (link) await archive(page);
-        }
-        out.push(m);
-      } catch (e) { console.log(`skip open ${r.subject.slice(0, 50)}: ${e.message.slice(0, 80)}`); }
-    }
-    return out;
+  const opened = [];
+  // Open each passing mail while its row is on screen: rows far down the list leave the DOM as the list scrolls.
+  async function visit(page, conv, text, view) {
+    const r = { conv, view, key: `${conv}|${norm(text).slice(0, 120)}`, ...parseRow(text) };
+    if (seen.has(r.key)) return;
+    if (!passes(r)) { seen.add(r.key); return; }
+    if (opened.length >= PER_RUN) return;
+    try {
+      const m = { ...r, ...(await readMail(page, conv, view, true)) };
+      // An account or email verification: open its link now, so the application can go on.
+      if (VERIFY.test(`${r.subject} ${r.preview}`)) {
+        // The apply flow waits up to 3 min for its own verify mail: a younger one is its to use. Left unseen, the next run takes it.
+        const at = m.received ? new Date(`${m.received.slice(0, 10)}T00:00:00`).getTime() + (() => { const t = m.received.slice(11).match(/(\d+):(\d+)\s*([AP])M/i); return t ? ((Number(t[1]) % 12 + (/p/i.test(t[3]) ? 12 : 0)) * 60 + Number(t[2])) * 60_000 : 0; })() : 0;
+        if (at && Date.now() - at < 6 * 60_000) return;
+        const links = await mailLinks(page);
+        const link = links.find((l) => /verif|confirm|activat|token/i.test(l.text + " " + l.href) && !/unsubscribe|privacy|mailto:|safelinks/i.test(l.href))?.href;
+        m.verified = link ? await page.context().newPage().then(async (p) => { await p.goto(link, { waitUntil: "domcontentloaded", timeout: 45_000 }).catch(() => {}); await p.waitForTimeout(5_000); const u = p.url(); await p.close(); return u; }) : "";
+        // Used (or used already by the apply flow): out of the inbox. No link: it stays for William.
+        if (link) await archive(page);
+      }
+      opened.push(m);
+    } catch (e) { console.log(`skip open ${r.subject.slice(0, 50)}: ${e.message.slice(0, 80)}`); }
   }
+  const found = { opened, all: await withOutlook((page) => scan(page, MAX, (c, t, v) => visit(page, c, t, v))) };
+  // Second source: UW mail forwarded to Gmail, kept in the mail store (see gmail.mjs). Verification mail stays Outlook's (it needs the browser).
+  const store = openStore();
+  try {
+    const g = await ingestGmail(); console.log(`gmail: ${g.added} new of ${g.listed}`);
+    const have = new Set(found.opened.map((m) => `${m.addr}|${m.subject}`));
+    let taken = found.opened.length;
+    for (const row of store.pending()) {
+      const r = { key: row.id, conv: row.id, view: "gmail", from: row.from_name, addr: row.addr, subject: row.subject, time: "", preview: row.body.slice(0, 300).replace(/\s+/g, " "), received: row.received, body: row.body };
+      if (seen.has(r.key)) { store.finish(r.key, "applied"); continue; }
+      if (VERIFY.test(`${r.subject} ${r.preview}`) || !passes(r) || have.has(`${r.addr}|${r.subject}`)) { seen.add(r.key); store.finish(r.key, "skipped"); continue; }
+      if (taken >= PER_RUN * 2) continue;
+      found.opened.push(r); taken++;
+    }
+  } catch (e) { console.log(`gmail skipped: ${e.message.slice(0, 100)}`); }
   console.log(`inbox rows ${found.all.length}, new ${found.all.filter((r) => !seen.has(r.key)).length}, passed stage 1 and opened ${found.opened.length}`);
   const log = [], ups = [];
   for (const mail of found.opened) {
@@ -207,6 +225,7 @@ if (process.argv[1]?.endsWith("mail.mjs")) {
   if (!DRY) {
     if (log.length) await api.append("Mail!A1", log);
     await api.batchPut(ups);
+    for (const m of found.opened) if (m.view === "gmail" && seen.has(m.key)) store.finish(m.key, "applied");
     writeFileSync(SEEN, JSON.stringify([...seen].slice(-5000)));
     const r = await renderApplied(api); console.log(`Applied tab: ${r.pipeline} pipeline, ${r.manual} manual`);
   }

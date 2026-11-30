@@ -6,6 +6,8 @@
   "dependencies": {
     "@wrenautomation/autobrowse": "^0.7.0",
     "credvault": "0.13.0",
+    "imapflow": "^2.10.0",
+    "mailparser": "^3.14.1",
     "playwright": "1.63.0"
   }
 }

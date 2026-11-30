@@ -53,6 +53,9 @@ agent() { # label script log schedule-xml
 </dict></plist>
 PL
   launchctl bootout "gui/$(id -u)" "$plist" 2>/dev/null || true
+  # paused group (toggle.sh <group> off): plist written, agent left off
+  local g=poll; case $1 in *-apply-*) g=apply ;; *-mail) g=mail ;; esac
+  if [ -f "$state/$g.paused" ]; then echo "$1 paused ($g); ./toggle.sh $g on to start"; return; fi
   launchctl bootstrap "gui/$(id -u)" "$plist"
   echo "installed $1; run now: launchctl kickstart -k gui/$(id -u)/$1; log: ~/Library/Logs/$3.log"
 }

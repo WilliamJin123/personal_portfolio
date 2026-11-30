@@ -295,8 +295,10 @@ export const workdayApply = defineFlow({
           // Exact text first; else the one option that holds it ("Software Engineering" in "Engineering - Software Engineering"). No 30 s wait on a miss.
           const exact = page.locator("li[role=option]").filter({ hasText: new RegExp(`^\\s*${esc}\\s*$`) }).first();
           const part = page.locator("li[role=option]").filter({ hasText: new RegExp(esc, "i") });
-          if (await exact.count()) await exact.click({ force: true });
-          else if ((await part.count()) === 1) await part.first().click({ force: true });
+          // short click, then a DOM click: the list can scroll or redraw under Playwright's 30 s wait
+          const pick = async (l) => { await l.click({ force: true, timeout: 6_000 }).catch(() => l.evaluate((e) => { e.scrollIntoView({ block: "center" }); e.click(); })); };
+          if (await exact.count()) await pick(exact);
+          else if ((await part.count()) === 1) await pick(part.first());
           else { await page.keyboard.press("Escape"); fp.human(`no option "${a}" in "${f.label}" (options: ${(f.options || []).slice(0, 8).join(" / ")})`); }
         } else if (f.kind === "search") {
           // A source "Other" often asks for a referrer's name: a job-board branch does not.

@@ -2,8 +2,22 @@
 // Uses autobrowse's own signed-in profile `microsoft@uw` (profilesDir is autobrowse's,
 // not ours). The search result list shows each mail's subject, time and a preview
 // that holds the 8-character code, so no message is opened.
-import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright";
+
+// Chrome for Testing, as autobrowse runs: Google Chrome.app here took over the person's Dock icon (2026-11-27)
+const CFT = `${process.env.HOME}/.cache/autobrowse/chrome-for-testing`;
+function cftBinary() {
+  const plat = process.arch === "arm64" ? "mac-arm64" : "mac-x64";
+  const versions = (existsSync(CFT) ? readdirSync(CFT) : [])
+    .filter((v) => /^\d+\.\d+\.\d+\.\d+$/.test(v))
+    .sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
+  for (const v of versions) {
+    const bin = `${CFT}/${v}/chrome-${plat}/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing`;
+    if (existsSync(bin)) return bin;
+  }
+  throw new Error("Chrome for Testing is not installed: run `autobrowse browsers update-chrome`");
+}
 
 const PROFILE = `${process.env.HOME}/.config/autobrowse/profiles/microsoft@uw`;
 const LOCK = `${process.env.INTERNSHIPS_STATE || `${process.env.HOME}/.local/share/internships`}/outlook.lock`;
@@ -24,7 +38,7 @@ export async function withOutlook(fn) {
   }
   let ctx;
   try {
-    ctx = await chromium.launchPersistentContext(PROFILE, { channel: "chrome", headless: true, viewport: { width: 1400, height: 1000 } });
+    ctx = await chromium.launchPersistentContext(PROFILE, { executablePath: cftBinary(), headless: true, viewport: { width: 1400, height: 1000 } });
     const page = ctx.pages()[0] || (await ctx.newPage());
     await page.goto("https://outlook.office.com/mail/", { waitUntil: "domcontentloaded" });
     return await fn(page);

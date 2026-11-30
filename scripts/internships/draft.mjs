@@ -13,10 +13,9 @@
 //
 //   node draft.mjs              # the worker: DRAFT_PER_RUN (20) rows
 //   node draft.mjs --row <n>    # one Backlog row, print only
-import { execFile } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
-import { promisify } from "node:util";
 import { COLS } from "./enrich.mjs";
+import { claude } from "./llm.mjs";
 import { sheets } from "./sheet.mjs";
 
 const STATE = process.env.INTERNSHIPS_STATE || `${process.env.HOME}/.local/share/internships`;
@@ -56,10 +55,7 @@ export const questions = (notes) => (notes || "").split("\n").filter((l) => l.st
 
 async function ask(row, qs) {
   const prompt = `You fill internship application questions for William Jin.\n\nFACTS\n${facts()}\n\n${RULES}\n\nPosting: ${row.Company}, "${row.Role}" (${row.Location}). Posted pay: ${row.Pay && row.Pay !== "not listed" ? row.Pay : "not listed"}.\n\nQuestions:\n${qs.map((q, i) => `${i + 1}. ${q.label}${q.options.length ? `\n   Options: ${q.options.map((o) => `"${o}"`).join(", ")}` : ""}`).join("\n")}\n\nReply with JSON only, no prose: [{"n": 1, "answer": "..." or null, "why": "a few words"}, ...]`;
-  const run = promisify(execFile);
-  const child = run("claude", ["-p", "--model", MODEL, "--output-format", "text", "--tools", ""], { maxBuffer: 1 << 24, timeout: 300000 });
-  child.child.stdin.end(prompt);
-  const { stdout } = await child;
+  const stdout = await claude("draft", MODEL, prompt);
   // The model sometimes adds prose or a second list after the JSON: try a fenced block, the widest list, then the first.
   const tries = [stdout.match(/```(?:json)?\s*([\s\S]*?)```/)?.[1], stdout.match(/\[\s*\{[\s\S]*\}\s*\]/)?.[0], stdout.match(/\[\s*\{[\s\S]*?\}\s*\]/)?.[0]];
   const parsed = tries.map((t) => { try { return t && JSON.parse(t.trim()); } catch { return null; } }).find(Array.isArray);
