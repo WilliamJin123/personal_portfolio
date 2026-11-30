@@ -4,6 +4,7 @@
 // [data-arc] clips its own pane (never an ancestor: keeps the frost sampling the sky) to a curved top edge that flattens with --p
 // [data-step] lists latch .on once the viewport centre passes them; the type wall and sticky steps pick the item nearest the centre
 import Lenis from 'lenis';
+import { film } from './film';
 
 const root = document.documentElement, rm = root.classList.contains('rm');
 const $$ = <T extends HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll<T>(s)];
@@ -21,6 +22,8 @@ type PP = { el: HTMLElement; m: string; span: number; latch: boolean; top: numbe
 const pps: PP[] = $$('[data-pp]').map((el) => ({ el, m: el.dataset.pp!, span: +(el.dataset.span || 1), latch: 'latch' in el.dataset, top: 0, h: 0, p: -1, arc: 'arc' in el.dataset, done: false }));
 const par = $$('[data-r]').map((el) => ({ el, r: +el.dataset.r!, rest: 0, key: '' }));
 const bgi = $('.jbg i');
+const fcv = $<HTMLCanvasElement>('.jbg canvas');
+const fm = fcv && !rm && !(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData ? film(fcv, root) : null; // b39: scroll-scrubbed film over the still
 
 // pickers: index of the item whose centre is nearest the viewport centre
 type Pick = { els: HTMLElement[]; c: number[]; cur: number; on: (i: number) => void };
@@ -31,6 +34,7 @@ const steps = $$('[data-step]').map((el) => ({ el, top: 0, on: false }));
 
 const measure = () => {
   vw = innerWidth; vh = innerHeight; max = Math.max(1, root.scrollHeight - vh);
+  fm?.fit();
   for (const p of pps) { const st = p.el.style.transform; p.el.style.transform = ''; p.top = top(p.el); p.h = p.el.offsetHeight; p.el.style.transform = st; }
   par.forEach((p) => { p.el.style.transform = ''; const b = p.el.getBoundingClientRect(); p.rest = p.el.closest('.jh-o') ? 0 : clamp(b.top + scrollY + b.height / 2 - vh / 2, 0, max); p.key = ''; }); // /one hero: at rest on first paint
   for (const k of picks) k.c = k.els.map((e) => { const b = e.getBoundingClientRect(); return b.top + scrollY + b.height / 2; });
@@ -52,6 +56,7 @@ const fits: (() => void)[] = []; // per-module measure, run after the shared one
 function frame() {
   const y = scrollY;
   if (bgi) bgi.style.transform = `scale(${(1.02 + 0.14 * clamp(y / max)).toFixed(4)})`;
+  fm?.draw(y, max);
   root.style.setProperty('--hy', clamp(y / vh).toFixed(3));
   for (const p of par) {
     if (Math.abs(y - p.rest) > 2 * vh) continue;

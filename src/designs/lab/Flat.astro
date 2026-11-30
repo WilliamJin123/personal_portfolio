@@ -63,7 +63,7 @@ const tod = one ? `/*! suncalc (c) 2014 Vladimir Agafonkin, BSD-2-Clause */${sc}
 </head>
 <body>
   {one
-    ? <div class="bg jbg" aria-hidden="true"><i style={`--bg-n:url(${bg.src});--bg-d:url(${bgd!.src})`}></i></div>
+    ? <div class="bg jbg" aria-hidden="true"><i style={`--bg-n:url(${bg.src});--bg-d:url(${bgd!.src})`}><canvas class="fm"></canvas></i></div>
     : <div class="bg jbg" aria-hidden="true"><i style={`background-image:url(${bg.src})`}></i></div>}
   <header class="hd">
     {full ? <a class="hd-n hd-nf" href="#top">{site.name}</a> : <span class="hd-n"><i class="b" style="width:92px"></i></span>}
