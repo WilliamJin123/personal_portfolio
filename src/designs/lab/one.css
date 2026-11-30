@@ -419,3 +419,7 @@ html.one.rm .wn-bf[data-sk='autobrowse'] .t-p::after { animation: none; }
   html.one .wn-g > li:is(:first-child, :nth-child(5)) .mf-ps img:nth-child(2) { z-index: 1; translate: 0 -4%; }
   html.one .wn-g > li:is(:first-child, :nth-child(5)) .mf-ps img:nth-child(3) { rotate: 7deg; translate: 0 5%; }
 }
+
+/* b39 film backdrop: clip frames over the still; fades in once its first frame lands */
+html.one .jbg .fm { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 0.5s var(--ez); }
+html.one .jbg .fm.on { opacity: 1; }
