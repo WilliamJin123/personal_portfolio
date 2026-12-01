@@ -434,7 +434,7 @@ html.one .wn-g > li[data-p='strata'] .mf-ps img:nth-child(2) { flex: 0 0 auto; w
 
 /* b39 film backdrop: clip frames over the still; fades in once its first frame lands */
 html.one .jbg .fm { position: absolute; inset: 0; opacity: 0; transition: opacity 0.5s var(--ez); }
-html.one .jbg .fm canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+html.one .jbg .fm > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 html.one .jbg .fm.on { opacity: 1; }
 
 /* b39 polish */
