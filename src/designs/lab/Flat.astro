@@ -61,6 +61,7 @@ const tod = one ? `/*! suncalc (c) 2014 Vladimir Agafonkin, BSD-2-Clause */${sc}
   <script is:inline>if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('rm');
     { const q = new URLSearchParams(location.search), h = q.get('hv'); document.documentElement.dataset.hv = document.documentElement.classList.contains('one') ? 'gp' : /^[123]$/.test(h || '') ? h : '1'; /* b32 hover variant; one = glow + peek */
       if (q.has('tap')) document.documentElement.classList.add('tapv'); } /* desk view iframe: tap previews hover */</script>
+  {one && <script is:inline set:html={"{ const e = new URLSearchParams(location.search).get('en'), r = document.documentElement; if (e && /^(iris|develop|horizon|mark|resolve)$/.test(e) && !r.classList.contains('rm')) r.classList.add('en', 'en-' + e); } /* b44 entrance lab */"} />}
 </head>
 <body>
   {one
