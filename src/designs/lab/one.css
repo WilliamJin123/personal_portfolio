@@ -5,7 +5,7 @@
 
 html.one {
   --scr-a: rgb(5 8 26 / 0.25); --scr-b: rgb(5 8 26 / 0.62);
-  --hd-bg: rgb(8 10 30 / 0.1);
+  --hd-bg: rgb(8 10 30 / 0.1); --hd-sc: rgb(8 10 30 / 0.8);
   --ch-bar: rgb(16 20 52 / 0.5); --ch-nt: rgb(16 20 52 / 0.34); --ch-solid: rgb(20 24 56 / 0.86);
   --ch-ink: #f1f1fb; --ch-mute: rgb(214 218 245 / 0.62); --ch-dim: rgb(233 236 251 / 0.72);
   --ch-tab: rgb(255 255 255 / 0.16); --ch-url: rgb(255 255 255 / 0.12); --ch-url-ink: rgb(255 255 255 / 0.85);
@@ -15,7 +15,7 @@ html.one {
 }
 html.one[data-tod='day'] {
   --scr-a: rgb(16 30 70 / 0.06); --scr-b: rgb(10 16 44 / 0.46);
-  --hd-bg: rgb(255 255 255 / 0.08); --gl-f: rgb(246 248 253 / 0.56); --gl-b: rgb(255 255 255 / 0.6);
+  --hd-bg: rgb(255 255 255 / 0.08); --hd-sc: rgb(20 34 78 / 0.74); --gl-f: rgb(246 248 253 / 0.56); --gl-b: rgb(255 255 255 / 0.6);
   --ch-bar: rgb(246 248 253 / 0.62); --ch-nt: rgb(246 248 253 / 0.4); --ch-solid: rgb(236 236 242 / 0.88);
   --ch-ink: #141830; --ch-mute: #555b7a; --ch-dim: rgb(20 24 48 / 0.66);
   --ch-tab: rgb(255 255 255 / 0.72); --ch-url: rgb(20 24 48 / 0.07); --ch-url-ink: #2a2f4d;
@@ -26,12 +26,15 @@ html.one[data-tod='day'] {
 /* sky: only the current mode's image is fetched */
 html.one .bg i { background-image: var(--bg-n); }
 html.one[data-tod='day'] .bg i { background-image: var(--bg-d); }
+@media (max-aspect-ratio: 608/1080) { /* night phone frames cut at fx .45 (reels/ai-fall.json): 96 of 1080 px left of centre */
+  html.one .bg i { container-type: size; }
+  html.one:not([data-tod='day']) .bg i { background-position: calc(50% + 8.889cqh) 50%; } }
 @property --nt { syntax: '<number>'; inherits: true; initial-value: 0; }
 html.one .bg::after { background: linear-gradient(var(--scr-a), var(--scr-b)); }
 html.one[data-tod='day'] .bg::after { background: linear-gradient(rgb(calc(16 - 11 * var(--nt)) calc(30 - 22 * var(--nt)) calc(70 - 44 * var(--nt)) / calc(0.06 + 0.19 * var(--nt))), rgb(calc(10 - 5 * var(--nt)) calc(16 - 8 * var(--nt)) calc(44 - 18 * var(--nt)) / calc(0.46 + 0.16 * var(--nt)))); /* day scrim at 0, night scrim at 1 */ transition: --nt 0.8s var(--ez); }
 html.one[data-tod='day'].ct .bg::after { --nt: 1; } /* day clip ends in its meteor night: night scrim by Contact */
 html.one .hd { background: var(--hd-bg); transition: background-color 0.6s var(--ez); }
-html.one[data-tod='day'].ct { --hd-bg: rgb(8 10 30 / 0.1); }
+html.one[data-tod='day'].ct { --hd-bg: rgb(8 10 30 / 0.1); --hd-sc: rgb(8 10 30 / 0.8); }
 html.one[data-tod='day'] :is(.wn-hd, .it-hd, .jh-o) :is(.meta, h2, .o-x) { text-shadow: 0 1px 14px rgb(10 16 44 / 0.45); } /* light text on the bright day sky */
 
 /* header: nav + day/night toggle; the icon shows the current mode (sun by day, crescent by night) */
@@ -434,7 +437,8 @@ html.one .jbg .fm { position: absolute; inset: 0; width: 100%; height: 100%; dis
 html.one .jbg .fm.on { opacity: 1; }
 
 /* b39 polish */
-html.one .hd { -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); } /* 30% under lab.css 10px */
+html.one .hd { -webkit-backdrop-filter: none; backdrop-filter: none; } /* b41: no frost (re-blurred the moving film every frame) */
+html.one .hd::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--hd-sc); opacity: clamp(0, calc((var(--hy, 0) - 0.75) * 5), 1); transition: background-color 0.6s var(--ez); } /* past the hero (with the name): denser tint, so content under it can't clash */
 .wn-bm .mf-steps { gap: 3px; align-content: center; }
 .wn-bm .mf-steps .t-c { margin-top: 9px; } .wn-bm .mf-steps .t-c:first-child { margin-top: 0; }
 .wn-bm .mf-steps .t-l { white-space: pre-wrap; overflow-wrap: anywhere; }
