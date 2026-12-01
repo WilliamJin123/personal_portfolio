@@ -26,8 +26,12 @@ html.one[data-tod='day'] {
 /* sky: only the current mode's image is fetched */
 html.one .bg i { background-image: var(--bg-n); }
 html.one[data-tod='day'] .bg i { background-image: var(--bg-d); }
+@property --nt { syntax: '<number>'; inherits: true; initial-value: 0; }
 html.one .bg::after { background: linear-gradient(var(--scr-a), var(--scr-b)); }
-html.one .hd { background: var(--hd-bg); }
+html.one[data-tod='day'] .bg::after { background: linear-gradient(rgb(calc(16 - 11 * var(--nt)) calc(30 - 22 * var(--nt)) calc(70 - 44 * var(--nt)) / calc(0.06 + 0.19 * var(--nt))), rgb(calc(10 - 5 * var(--nt)) calc(16 - 8 * var(--nt)) calc(44 - 18 * var(--nt)) / calc(0.46 + 0.16 * var(--nt)))); /* day scrim at 0, night scrim at 1 */ transition: --nt 0.8s var(--ez); }
+html.one[data-tod='day'].ct .bg::after { --nt: 1; } /* day clip ends in its meteor night: night scrim by Contact */
+html.one .hd { background: var(--hd-bg); transition: background-color 0.6s var(--ez); }
+html.one[data-tod='day'].ct { --hd-bg: rgb(8 10 30 / 0.1); }
 html.one[data-tod='day'] :is(.wn-hd, .it-hd, .jh-o) :is(.meta, h2, .o-x) { text-shadow: 0 1px 14px rgb(10 16 44 / 0.45); } /* light text on the bright day sky */
 
 /* header: nav + day/night toggle; the icon shows the current mode (sun by day, crescent by night) */
@@ -51,11 +55,13 @@ html[data-tod='day'] .tod-r { opacity: 1; scale: 1; rotate: 0deg; }
 .o-id { font-size: clamp(18px, 1.55vw, 23px); font-weight: 500; letter-spacing: -0.01em; line-height: 1.35; color: rgb(244 245 252 / 0.95); }
 .o-x { font-size: clamp(15px, 1.2vw, 18px); line-height: 1.45; color: rgb(230 232 250 / 0.74); }
 .o-ct { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; margin-top: 26px; }
-.o-st { display: inline-flex; align-items: center; gap: 9px; margin: 0; padding: 8px 15px; border-radius: 99px; font-size: 14px; font-weight: 500; color: var(--ink);
-  background: rgb(255 255 255 / 0.1); border: 1px solid var(--gl-b); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.o-st { flex-basis: 100%; margin: 0; font-size: clamp(15px, 1.2vw, 18px); line-height: 1.45; color: rgb(244 245 252 / 0.92); } /* plain line: a pill read as a second button */
 .o-lk { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin: 0; font-size: 15px; }
 .o-lk a:not(.o-btn) { color: rgb(230 232 250 / 0.8); transition: color 0.2s var(--ez); }
-.o-btn { padding: 9px 18px; border-radius: 99px; background: #f1f1fb; color: #10132e; font-weight: 600; transition: background-color 0.2s var(--ez), scale 0.12s var(--ez); }
+.o-btn { position: relative; display: inline-block; padding: 9px 20px; border-radius: 99px; background: #f1f1fb; color: #10132e; font-weight: 600;
+  box-shadow: 0 0 0 0 rgb(255 255 255 / 0), 0 6px 18px -8px rgb(255 255 255 / 0); transition: background-color 0.2s var(--ez), box-shadow 0.35s var(--ez), scale 0.12s var(--ez); }
+.o-btn span, .o-btn i { display: inline-block; transition: translate 0.35s var(--ez), opacity 0.25s var(--ez); }
+.o-btn i { position: absolute; right: 11px; top: 50%; margin-top: -0.62em; font-style: normal; opacity: 0; translate: -8px 0; } /* arrow slides in from under the text; width fixed, the links do not move */
 .o-btn:active { scale: 0.97; }
 .o-btn:focus-visible, .o-lk a:focus-visible { outline: 2px solid rgb(255 255 255 / 0.8); outline-offset: 3px; }
 html.js:not(.rm) .jh-o:not(.in) :is(.o-in, .o-ct) { opacity: 0; translate: 0 16px; }
@@ -88,7 +94,9 @@ html.one :is(.wn-pt, .wn-tab, .wn-x, .wn-t):focus-visible { outline-color: var(-
   html.one .wn-t:is(:hover, :focus-visible) .wn-go { opacity: 1; translate: 0 0; }
   html.one .wn-tb:not(.cur):hover { color: var(--ch-ink); }
   .o-lk a:not(.o-btn):hover { color: var(--ink); }
-  .o-btn:hover { background: #fff; }
+  .o-btn:hover { background: #fff; box-shadow: 0 0 0 4px rgb(255 255 255 / 0.14), 0 8px 26px -6px rgb(255 255 255 / 0.4); }
+  .o-btn:hover span { translate: -9px 0; }
+  .o-btn:hover i { opacity: 1; translate: 0 0; }
   .tod:hover { background: rgb(255 255 255 / 0.16); }
 }
 html.one.tapv .wn-t.hv { border-color: var(--tile-rim-h); background-color: var(--tile-h); }
