@@ -461,7 +461,7 @@ if (tb) {
 // ---- reveals: once, on first entry
 const reveal = (el: Element) => requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('in')));
 const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { reveal(e.target); io.unobserve(e.target); } }), { rootMargin: '0px 0px -14% 0px' });
-$$('.rv').forEach((el) => (el.id === 'top' ? reveal(el) : io.observe(el)));
+$$('.rv').forEach((el) => (el.id === 'top' ? (fm ? fm.cue.then(() => reveal(el)) : reveal(el)) : io.observe(el))); // hero: after the sky starts to move
 // b39: the day clip ends in night; by Contact the scrim and header take the night tint (one.css html.ct)
 const ct = $('#contact'); if (ct) new IntersectionObserver(([e]) => root.classList.toggle('ct', e.isIntersecting), { rootMargin: '0px 0px -40% 0px' }).observe(ct);
 
