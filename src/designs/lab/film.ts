@@ -2,6 +2,7 @@
 //   night = ai-fall (Kling clip off split.jpg), whole page; day = open (sunrise into meteor night), first 60% of the page; last frame holds
 //   frames: JPEG (AVIF decode cost ~17% dropped frames at CPU 4x, no GPU); fetched coarse to fine (any scroll point gets a near frame early), decoded on demand, small LRU; same scheme as b6/still.ts, no WebGL
 //   fetch + decode in a worker (film-worker.ts): WebKit blocks the main thread per decode; main thread only draws
+//   decodes run ahead in the scroll direction; in-betweens: night = top canvas opacity (compositor), day = warp + crossfade on one canvas
 type Seq = { base: string; n: number; span: number; v: number; aff?: true }; // frames 1280x720, m/ 608x1080 phone crop (night: every 2nd frame of ai-fall; day: every frame of open, 12 fps source)
 const SEQ: Record<'night' | 'day', Seq> = {
   night: { base: '/seq/fall/', n: 84, span: 1, v: 1 },
@@ -53,14 +54,15 @@ function workerIO(): IO {
 }
 
 // decode crops to cover and resizes to the canvas, so a draw is a 1:1 copy
-function player(io: IO, base: string, n: number, v: number, pair: boolean, box: () => Box, ready: () => void) {
+function player(io: IO, base: string, n: number, v: number, box: () => Box, ready: () => void) {
   const url = (k: number) => `${base}${String(k).padStart(3, '0')}.jpg?v=${v}`;
   const have: boolean[] = [], bmp = new Map<number, { b: ImageBitmap; g: number }>(), busy = new Set<number>(), req = new Set<number>();
   const order = [0, n - 1], seen = new Set(order);
   for (let s = 1 << Math.ceil(Math.log2(n)); s >= 1; s >>= 1) for (let i = 0; i < n; i += s) if (!seen.has(i)) { seen.add(i); order.push(i); }
-  let next = 0, flight = 0, want = 0, dead = false, gen = 0; // gen: canvas size; older bitmaps still draw (scaled) until re-decoded
+  let next = 0, flight = 0, want = 0, dir = 1, dead = false, gen = 0; // gen: canvas size; older bitmaps still draw (scaled) until re-decoded
+  const win = () => (dir > 0 ? [want, want + 1, want + 2, want + 3, want - 1] : [want, want + 1, want - 1, want - 2, want + 2]); // in-between pair, then ahead in scroll direction
   const pick = () => {
-    for (const k of [want, want + 1, want - 1, want + 2]) if (k >= 0 && k < n && !req.has(k)) return k; // scroll point first
+    for (const k of win()) if (k >= 0 && k < n && !req.has(k)) return k; // scroll point first
     while (next < order.length && req.has(order[next])) next++;
     return next < order.length ? order[next++] : -1;
   };
@@ -68,31 +70,30 @@ function player(io: IO, base: string, n: number, v: number, pair: boolean, box: 
     while (!dead && flight < 6) {
       const k = pick(); if (k < 0) return;
       req.add(k); flight++;
-      io.get(url(k)).then((ok) => { if (ok) { have[k] = true; if (Math.abs(k - want) < 4) ready(); } }).finally(() => { flight--; pump(); });
+      io.get(url(k)).then((ok) => { if (ok) { have[k] = true; if (Math.abs(k - want) < 4) { fill(); ready(); } } }).finally(() => { flight--; pump(); });
     }
   };
-  const decode = (i: number) => {
-    if (dead || !have[i] || bmp.get(i)?.g === gen || busy.size) return; // one decode at a time: fast scrolls show the nearest frame on hand
+  const fill = () => { // one decode at a time, nearest need first: the frame, its partner, then ahead (a new frame is ready before the scroll reaches it)
+    if (dead || busy.size) return;
+    const i = win().find((k) => k >= 0 && k < n && have[k] && bmp.get(k)?.g !== gen);
+    if (i === undefined) return;
     busy.add(i);
     const g = gen;
     io.dec(url(i), box()).then((x) => {
       busy.delete(i);
-      if (!x) return;
-      if (dead) { x.close(); return; }
-      bmp.get(i)?.b.close(); bmp.set(i, { b: x, g });
-      if (want !== i) decode(want); // catch up to where the scroll is now, then its in-between partner
-      if (pair && want + 1 < n && i !== want + 1) decode(want + 1);
+      if (dead) { x?.close(); return; }
+      if (x) { bmp.get(i)?.b.close(); bmp.set(i, { b: x, g }); }
       if (bmp.size > 14) for (const [k, v] of bmp) if (k < want - 4 || k > want + 5) { v.b.close(); bmp.delete(k); if (bmp.size <= 12) break; } // evict by distance
-      ready();
+      if (x) ready();
+      fill();
     });
   };
   return {
     near(i: number) { // frame i (else the nearest on hand) and i+1 when decoded, for the in-between
-      want = i; pump();
-      decode(i);
+      if (i !== want) dir = i > want ? 1 : -1;
+      want = i; pump(); fill();
       let j = -1, d = 1e9;
       for (const k of bmp.keys()) if (Math.abs(k - i) < d) { d = Math.abs(k - i); j = k; }
-      if (pair && j === i && i + 1 < n && bmp.get(i)!.g === gen) decode(i + 1);
       return j < 0 ? null : { j, a: bmp.get(j)!.b, b: j === i ? bmp.get(i + 1)?.b : undefined };
     },
     resize() { gen++; },
@@ -100,8 +101,11 @@ function player(io: IO, base: string, n: number, v: number, pair: boolean, box: 
   };
 }
 
-export function film(cv: HTMLCanvasElement, root: HTMLElement) {
-  const x = cv.getContext('2d')!, io = workerIO();
+export function film(el: HTMLElement, root: HTMLElement) { // el: wrapper (fade in) over two canvases
+  const io = workerIO(), [cv, c2] = [...el.querySelectorAll('canvas')];
+  // L[0] base (frame k), L[1] on top (k+1, opacity t): night blends in the compositor, one draw per frame step; day warps on L[0] only
+  let L = [cv, c2].map((c) => ({ c, x: c.getContext('2d')!, b: null as ImageBitmap | null, o: '' }));
+  const op = (l: (typeof L)[0], o: string) => { if (l.o !== o) { l.o = o; l.c.style.opacity = o; } };
   const tall = () => innerWidth * 1080 <= innerHeight * 608; // phone frames only while height-limited, else they zoom past the still
   let tod = '', s = SEQ.night, m = false, p: ReturnType<typeof player> | null = null, shown = '', y = 0, max = 1, W = 0, H = 0, aff: Mat[] | null = null;
   const src = () => (m ? [608, 1080] : [1280, 720]);
@@ -112,24 +116,27 @@ export function film(cv: HTMLCanvasElement, root: HTMLElement) {
   const size = () => { // canvas no bigger than the source crop: more pixels only cost decode, draw and memory (CSS scales up)
     const [iw, ih] = src(), cw = Math.max(1, cv.clientWidth), ch = Math.max(1, cv.clientHeight);
     const d = Math.min(devicePixelRatio || 1, 2, iw / cw, ih / ch), w = Math.round(cw * d), h = Math.round(ch * d);
-    if (w !== W || h !== H) { W = cv.width = w; H = cv.height = h; shown = ''; p?.resize(); }
+    if (w !== W || h !== H) { W = w; H = h; for (const l of L) { l.c.width = w; l.c.height = h; l.b = null; } shown = ''; p?.resize(); }
   };
   const paint = () => {
     if (!p) return;
     const f = Math.min(1, Math.max(0, y / (max * s.span))) * (s.n - 1), k = Math.min(Math.floor(f), s.n - 2), t = f - k;
-    const r = p.near(aff ? k : Math.round(f));
+    const r = p.near(k);
     if (!r) return;
-    if (!aff) { // night: static camera, whole frames
-      if (shown === String(r.j)) return;
-      shown = String(r.j); x.drawImage(r.a, 0, 0, W, H); cv.classList.add('on'); return; // 1:1 once decoded at this size
+    if (!s.aff) { // night: static camera, whole frames 1:1; the top layer's opacity is the in-between
+      if (L[0].b !== r.a && (L[1].b === r.a || (r.b && L[0].b === r.b))) { L = [L[1], L[0]]; L[0].c.style.zIndex = '0'; L[1].c.style.zIndex = '1'; op(L[0], '1'); } // stepped: the layer that already holds a needed frame keeps it
+      for (const [l, b] of [[L[0], r.a], [L[1], r.b]] as const) if (b && l.b !== b) { l.x.drawImage(b, 0, 0, W, H); l.b = b; }
+      op(L[1], r.b ? t.toFixed(3) : '0');
+      el.classList.add('on'); return;
     }
-    const key = `${r.j}|${!!r.b}|${t.toFixed(3)}|${W}`;
+    const key = `${r.j}|${!!r.b}|${t.toFixed(2)}|${W}|${!!aff}`;
     if (key === shown) return;
     shown = key;
-    // in-between: frame j moved along the camera path to f (frame px), mapped into canvas px by the cover crop
+    const x = L[0].x; L[0].b = null; op(L[0], '1'); op(L[1], '0');
+    // in-between of k and k+1 at t: crossfade; day also moves frame j along the camera path to f (frame px), mapped into canvas px by the cover crop
     const c = cover(), z = W / c.sw, S: Mat = [z, 0, 0, z, -c.sx * z, -c.sy * z], Si = inv(S);
-    const at = (j: number) => { // frame j px -> frame k px at time t
-      if (Math.abs(j - k) > 6) return I;
+    const at = (j: number) => { // frame j px -> frame k px at time t; night (no table): static camera, 1:1
+      if (!aff || Math.abs(j - k) > 6) return I;
       let g = I;
       for (let q = j; q < k; q++) g = mul(aff![q], g);
       for (let q = j - 1; q >= k; q--) g = mul(inv(aff![q]), g);
@@ -140,16 +147,16 @@ export function film(cv: HTMLCanvasElement, root: HTMLElement) {
     draw(r.a, ma, 1);
     if (r.b && t > 0.01) draw(r.b, at(k + 1), t); // crossfade; the thin edge j leaves uncovered blends with the last paint
     x.globalAlpha = 1; x.setTransform(1, 0, 0, 1, 0, 0);
-    cv.classList.add('on');
+    el.classList.add('on');
   };
   const load = (force = false) => {
     const t = root.dataset.tod === 'day' ? 'day' : 'night';
     if (t === tod && !force) return;
-    tod = t; s = SEQ[t]; m = tall(); p?.stop(); shown = ''; aff = null; cv.classList.remove('on'); // the still shows until the new clip's frame lands
+    tod = t; s = SEQ[t]; m = tall(); p?.stop(); shown = ''; aff = null; for (const l of L) l.b = null; el.classList.remove('on'); // the still shows until the new clip's frame lands
     const base = s.base + (m ? 'm/' : '');
     if (s.aff) fetch(`${base}aff.json?v=${s.v}`).then((r) => (r.ok ? r.json() : null)).then((a) => { if (base === s.base + (m ? 'm/' : '')) { aff = a; shown = ''; paint(); } }).catch(() => {});
     size();
-    p = player(io, base, s.n, s.v, !!s.aff, cover, paint);
+    p = player(io, base, s.n, s.v, cover, paint);
     paint();
   };
   new MutationObserver(() => load()).observe(root, { attributes: true, attributeFilter: ['data-tod'] });

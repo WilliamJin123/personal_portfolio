@@ -42,7 +42,8 @@ const tod = one ? `/*! suncalc (c) 2014 Vladimir Agafonkin, BSD-2-Clause */${sc}
   if (!t) { try { t = sessionStorage.getItem('tod'); src = 'toggle'; } catch (e) {} }
   if (!t) { const Z = ${JSON.stringify(tz)}, now = new Date(); let z = ''; try { z = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
     const c = Z[z]; if (c) { t = SunCalc.getPosition(now, c[0], c[1]).altitude > -0.0145 ? 'day' : 'night'; src = 'sun'; } else { const h = now.getHours(); t = h >= 7 && h < 19 ? 'day' : 'night'; src = 'clock'; } }
-  d.dataset.tod = t; d.dataset.todSrc = src; }` : '';
+  d.dataset.tod = t; d.dataset.todSrc = src;
+  if (t === 'day') { const l = document.querySelector('link[rel=icon]'); if (l) l.href = '/favicon-day.svg'; } }` : '';
 ---
 <html lang="en" class:list={['js j f', { full, one }]} data-v={v}>
 <head>
@@ -63,7 +64,7 @@ const tod = one ? `/*! suncalc (c) 2014 Vladimir Agafonkin, BSD-2-Clause */${sc}
 </head>
 <body>
   {one
-    ? <div class="bg jbg" aria-hidden="true"><i style={`--bg-n:url(${bg.src});--bg-d:url(${bgd!.src})`}><canvas class="fm"></canvas></i></div>
+    ? <div class="bg jbg" aria-hidden="true"><i style={`--bg-n:url(${bg.src});--bg-d:url(${bgd!.src})`}><b class="fm"><canvas></canvas><canvas></canvas></b></i></div>
     : <div class="bg jbg" aria-hidden="true"><i style={`background-image:url(${bg.src})`}></i></div>}
   <header class="hd">
     {full ? <a class="hd-n hd-nf" href="#top">{site.name}</a> : <span class="hd-n"><i class="b" style="width:92px"></i></span>}
