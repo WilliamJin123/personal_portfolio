@@ -1,10 +1,13 @@
 // film frames: fetch + crop/resize decode off the main thread (WebKit decodes createImageBitmap(blob) on the calling thread: iPhone scroll stalls)
 // in: { t: 'get', u } | { t: 'dec', id, u, o: Box } | { t: 'drop', base }   out: { t: 'got', u, ok } | { t: 'dec', id, b: ImageBitmap | null }
 const blobs = new Map<string, ArrayBuffer>(); // bytes, not Blob: held Blobs stalled one WebKit decode ~1 s (cause unproven)
+const img = (r: Response) => r.ok && /^image\//.test(r.headers.get('content-type') || '');
 const post = (m: unknown, tr: Transferable[] = []) => (self as unknown as Worker).postMessage(m, tr);
 self.onmessage = async ({ data: d }: MessageEvent) => {
   if (d.t === 'get') {
-    try { const r = await fetch(d.u); if (!r.ok) throw r.status; blobs.set(d.u, await r.arrayBuffer()); post({ t: 'got', u: d.u, ok: true }); }
+    try { // an HTML fallback is not a frame: one retry past a bad edge copy
+      let r = await fetch(d.u); if (!img(r)) r = await fetch(`${d.u}&n=1`, { cache: 'no-store' }); if (!img(r)) throw r.status;
+      blobs.set(d.u, await r.arrayBuffer()); post({ t: 'got', u: d.u, ok: true }); }
     catch { post({ t: 'got', u: d.u, ok: false }); }
   } else if (d.t === 'dec') {
     const b = blobs.get(d.u), o = d.o;
