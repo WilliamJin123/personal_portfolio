@@ -6,9 +6,11 @@
 type Seq = { base: string; n: number; span: number; v: number; aff?: true }; // frames 1280x720, m/ 608x1080 phone crop (night: every 2nd frame of ai-fall; day: every frame of open, 12 fps source)
 const SEQ: Record<'night' | 'day', Seq> = {
   night: { base: '/seq/fall/', n: 84, span: 1, v: 1 },
-  day: { base: '/seq/dawn/', n: 140, span: 0.6, v: 2, aff: true }, // every frame: half rate jumped too far per scroll step; aff: tilt in-betweens (tools/aff.py)
+  day: { base: '/seq/dawn/', n: 140, span: 0.6, v: 3, aff: true }, // every frame: half rate jumped too far per scroll step; aff: tilt in-betweens (tools/aff.py)
 };
-// ?v: new cache key per frame-set change (the edge kept a pre-deploy fallback page for a week)
+// ?v: new cache key per frame-set change (the edge kept a pre-deploy fallback page for a week; day v3: 22 phone frames were cached as HTML)
+const img = (r: Response) => r.ok && /^image\//.test(r.headers.get('content-type') || ''); // an HTML fallback is not a frame
+const grab = (u: string) => fetch(u).then((r) => (img(r) ? r : fetch(`${u}&n=1`, { cache: 'no-store' }))).then((r) => (img(r) ? r : Promise.reject(r.status))); // one retry past a bad edge copy
 
 type Box = { sx: number; sy: number; sw: number; sh: number; w: number; h: number }; // cover crop in source px -> canvas px
 
@@ -23,7 +25,7 @@ type IO = { get(u: string): Promise<boolean>; dec(u: string, o: Box): Promise<Im
 function mainIO(): IO { // fallback: no worker
   const blobs = new Map<string, Blob>();
   return {
-    get: (u) => fetch(u).then((r) => (r.ok ? r.blob() : Promise.reject(r.status))).then((b) => { blobs.set(u, b); return true; }, () => false),
+    get: (u) => grab(u).then((r) => r.blob()).then((b) => { blobs.set(u, b); return true; }, () => false),
     dec: (u, o) => { const b = blobs.get(u); return b ? createImageBitmap(b, o.sx, o.sy, o.sw, o.sh, { resizeWidth: o.w, resizeHeight: o.h, resizeQuality: 'medium' }).catch(() => null) : Promise.resolve(null); },
     drop: (base) => { for (const u of [...blobs.keys()]) if (u.startsWith(base)) blobs.delete(u); },
   };
@@ -57,7 +59,7 @@ function workerIO(): IO {
 const BUDGET = 64 << 20, IDLE = 150; // decoded bytes held (iOS kills tabs over its image memory); ms without a frame change = idle
 function player(io: IO, base: string, n: number, v: number, box: () => Box, ready: () => void) {
   const url = (k: number) => `${base}${String(k).padStart(3, '0')}.jpg?v=${v}`;
-  const have: boolean[] = [], bmp = new Map<number, { b: ImageBitmap; g: number }>(), busy = new Set<number>(), req = new Set<number>();
+  const have: boolean[] = [], bad = new Set<number>(), bmp = new Map<number, { b: ImageBitmap; g: number }>(), busy = new Set<number>(), req = new Set<number>();
   const order = [0, n - 1], seen = new Set(order);
   for (let s = 1 << Math.ceil(Math.log2(n)); s >= 1; s >>= 1) for (let i = 0; i < n; i += s) if (!seen.has(i)) { seen.add(i); order.push(i); }
   let next = 0, flight = 0, want = 0, dir = 1, dead = false, gen = 0, moved = 0, nap = 0; // gen: canvas size; older bitmaps still draw (scaled) until re-decoded
@@ -85,14 +87,14 @@ function player(io: IO, base: string, n: number, v: number, box: () => Box, read
   };
   const fill = () => { // one decode at a time, nearest need first: the frame, its partner, then ahead (a new frame is ready before the scroll reaches it)
     if (dead || busy.size) return;
-    const i = win().find((k) => k >= 0 && k < n && have[k] && bmp.get(k)?.g !== gen);
+    const i = win().find((k) => k >= 0 && k < n && have[k] && !bad.has(k) && bmp.get(k)?.g !== gen);
     if (i === undefined) { if (!idle()) { clearTimeout(nap); nap = window.setTimeout(fill, IDLE + 10); } return; } // widen once the scroll rests
     busy.add(i);
     const g = gen;
     io.dec(url(i), box()).then((x) => {
       busy.delete(i);
       if (dead) { x?.close(); return; }
-      if (x) { bmp.get(i)?.b.close(); bmp.set(i, { b: x, g }); }
+      if (x) { bmp.get(i)?.b.close(); bmp.set(i, { b: x, g }); } else bad.add(i); // undecodable: never retry (a retry loop spun ~2000 decodes/s)
       const c = cap();
       if (bmp.size > c) { // evict outside the idle window, farthest first (never what the window wants back: no decode/evict loop)
         const keep = new Set(wide());
@@ -110,7 +112,7 @@ function player(io: IO, base: string, n: number, v: number, box: () => Box, read
       for (const k of bmp.keys()) if (Math.abs(k - i) < d) { d = Math.abs(k - i); j = k; }
       return j < 0 ? null : { j, a: bmp.get(j)!.b, b: j === i ? bmp.get(i + 1)?.b : undefined };
     },
-    resize() { gen++; },
+    resize() { gen++; bad.clear(); }, // one fresh try per layout
     stop() { dead = true; clearTimeout(nap); for (const v of bmp.values()) v.b.close(); bmp.clear(); io.drop(base); },
   };
 }
