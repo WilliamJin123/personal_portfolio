@@ -52,12 +52,14 @@ function arc(p: PP, e: number) {
 
 const hooks: ((y: number) => void)[] = [];
 const fits: (() => void)[] = []; // per-module measure, run after the shared one
+const hyEls = $$('.jh, .hd'); let hyk = ''; // --hy readers: journey.css .jh > *, flat.css .hd-nf and one.css .hd::before (inherit from .hd)
 
 function frame() {
   const y = scrollY;
   if (bgi) bgi.style.transform = `scale(${(1.02 + 0.14 * clamp(y / max)).toFixed(4)})`;
   fm?.draw(y, max);
-  root.style.setProperty('--hy', clamp(y / vh).toFixed(3));
+  const hy = clamp(y / vh).toFixed(3);
+  if (hy !== hyk) { hyk = hy; for (const e of hyEls) e.style.setProperty('--hy', hy); } // only its readers: on <html> it restyled the whole page each frame
   for (const p of par) {
     if (Math.abs(y - p.rest) > 2 * vh) continue;
     const k = ((y - p.rest) * (1 - p.r)).toFixed(1); if (k === p.key) continue; p.key = k;
