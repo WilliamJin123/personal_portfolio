@@ -1,0 +1,23 @@
+---
+// real 404: without it Pages answers a missing /_astro/* file with index.html, and the edge kept that HTML under a CSS URL as immutable
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Not found · William Jin</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <style>
+      html { background: #070a1f; color: #f1f1fb; font: 16px/1.5 system-ui, sans-serif; }
+      body { min-height: 100svh; margin: 0; display: grid; place-content: center; gap: 12px; padding: 24px; text-align: center; }
+      h1 { margin: 0; font-size: 22px; font-weight: 600; }
+      a { color: #7fe0ff; }
+    </style>
+  </head>
+  <body>
+    <h1>This page isn't here.</h1>
+    <a href="/">Back to williamjin.dev</a>
+  </body>
+</html>
