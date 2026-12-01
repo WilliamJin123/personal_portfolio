@@ -148,7 +148,7 @@ export function film(el: HTMLElement, root: HTMLElement) { // el: wrapper (fade 
     for (let i = 0; i <= s.in; i++) if (!p.has(i)) return;
     ph = 1; setTimeout(cued, D * 0.85); // in-out ease: 99% of the move done
     const t0 = performance.now(), tick = (now: number) => {
-      const u = Math.min(1, (now - t0) / D);
+      const u = Math.max(0, Math.min(1, (now - t0) / D)); // rAF time can precede t0 (frame start): u < 0 gave frame -1
       e = u < 0.5 ? 4 * u ** 3 : 1 - (2 - 2 * u) ** 3 / 2; // in-out: the still starts to move, then settles
       paint();
       if (u < 1) requestAnimationFrame(tick); else ph = 2;
@@ -158,7 +158,7 @@ export function film(el: HTMLElement, root: HTMLElement) { // el: wrapper (fade 
   const paint = () => {
     if (!p) return;
     go();
-    const k0 = e * s.in, f = k0 + Math.min(1, Math.max(0, y / (max * s.span))) * (s.n - 1 - k0), k = Math.min(Math.floor(f), s.n - 2), t = f - k;
+    const k0 = e * s.in, f = k0 + Math.min(1, Math.max(0, y / (max * s.span))) * (s.n - 1 - k0), k = Math.max(0, Math.min(Math.floor(f), s.n - 2)), t = Math.max(0, f - k);
     const r = p.near(k);
     if (!r) return;
     if (!s.aff) { // night: static camera, whole frames 1:1; the top layer's opacity is the in-between
