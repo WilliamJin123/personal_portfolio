@@ -451,24 +451,10 @@ html.one .ct-f .ct-l a { color: rgb(233 236 251 / 0.78); }
 html.one .ct-f .ct-m { text-decoration-color: rgb(241 241 251 / 0.35); }
 html.one[data-tod='day'] :is(#contact .meta, .ct-f) { text-shadow: 0 1px 14px rgb(10 16 44 / 0.45); }
 
-/* b44 entrance lab (?en=<name>, enter.ts): the sky's own entrance; hidden until its still is decoded, hero text after */
-html.one.en { --fx: 0.4; --fy: 0.56; --hz: 0.78; } /* night: comet head, grass line */
-html.one.en[data-tod='day'] { --fx: 0.4; --fy: 0.28; --hz: 0.32; } /* day: sun, cloud horizon */
-@media (orientation: portrait) {
-  html.one.en { --fx: 0.33; --fy: 0.58; --hz: 0.8; }
-  html.one.en[data-tod='day'] { --fx: 0.12; --fy: 0.33; --hz: 0.33; }
-}
+/* hero entrance (b44 develop, enter.ts): sky hidden until its still decodes; blurred copy fades in from black, the sharp sky develops over it; hero text after */
 html.one.en:not(.en-go) .jbg i { visibility: hidden; }
-@property --ir { syntax: '<number>'; inherits: false; initial-value: 0; }
-html.one.en-iris.en-go:not(.en-done) .jbg i { -webkit-mask: radial-gradient(circle at calc(var(--fx) * 100%) calc(var(--fy) * 100%), #000 calc(var(--ir) * 160vmax - 30vmax), transparent calc(var(--ir) * 160vmax)); mask: radial-gradient(circle at calc(var(--fx) * 100%) calc(var(--fy) * 100%), #000 calc(var(--ir) * 160vmax - 30vmax), transparent calc(var(--ir) * 160vmax)); animation: en-iris 1.7s cubic-bezier(0.55, 0, 0.25, 1) both; }
-@keyframes en-iris { from { --ir: 0.02; } to { --ir: 1; } }
-html.one.en-develop.en-go:not(.en-done) .jbg i { animation: en-develop 2s cubic-bezier(0.3, 0, 0.2, 1) both; }
-@keyframes en-develop { from { opacity: 0; filter: brightness(0.25) saturate(0.4) blur(18px); scale: 1.08; } 55% { opacity: 1; filter: brightness(1.12) saturate(1.05) blur(2px); } to { opacity: 1; filter: none; scale: 1; } }
-html.one.en-horizon.en-go:not(.en-done) .jbg i { animation: en-horizon 1.5s cubic-bezier(0.6, 0, 0.2, 1) 0.55s both; }
-@keyframes en-horizon { from { clip-path: inset(calc(var(--hz) * 100%) 0 calc(100% - var(--hz) * 100%) 0); } to { clip-path: inset(0); } }
-html.one.en-horizon .en-l { position: absolute; left: 0; right: 0; top: calc(var(--hz) * 100%); height: 2px; margin-top: -1px; background: linear-gradient(90deg, transparent, rgb(255 244 226 / 0.95) 30%, #fff 50%, rgb(255 244 226 / 0.95) 70%, transparent); box-shadow: 0 0 18px 2px rgb(255 226 190 / 0.6); scale: 0 1; opacity: 0; }
-html.one.en-horizon.en-go .en-l { animation: en-line 1.9s cubic-bezier(0.5, 0, 0.2, 1) both; }
-@keyframes en-line { 0% { scale: 0 1; opacity: 1; } 30% { scale: 1 1; opacity: 1; } 60% { opacity: 0.8; } 100% { scale: 1 1; opacity: 0; } }
-html.one .en-m { position: absolute; inset: 0; }
-html.one .en-m svg { display: block; }
-html.one .en-r { position: absolute; }
+html.one .en-b { position: absolute; inset: 0; background: center / cover no-repeat; opacity: 0; }
+html.one.en-go:not(.en-done) .en-b { animation: en-blur 1.95s cubic-bezier(0.3, 0, 0.2, 1) both; }
+@keyframes en-blur { from { opacity: 0; scale: 1.08; } 35% { opacity: 1; } to { opacity: 1; scale: 1; } }
+html.one.en-go:not(.en-done) .jbg i { animation: en-sharp 1.5s cubic-bezier(0.3, 0, 0.2, 1) 0.45s both; }
+@keyframes en-sharp { from { opacity: 0; scale: 1.06; } to { opacity: 1; scale: 1; } }
