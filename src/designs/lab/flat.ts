@@ -22,7 +22,7 @@ type PP = { el: HTMLElement; m: string; span: number; latch: boolean; top: numbe
 const pps: PP[] = $$('[data-pp]').map((el) => ({ el, m: el.dataset.pp!, span: +(el.dataset.span || 1), latch: 'latch' in el.dataset, top: 0, h: 0, p: -1, arc: 'arc' in el.dataset, done: false }));
 const par = $$('[data-r]').map((el) => ({ el, r: +el.dataset.r!, rest: 0, key: '' }));
 const bgi = $('.jbg i');
-const fcv = $<HTMLCanvasElement>('.jbg canvas');
+const fcv = $('.jbg .fm');
 const fm = fcv && !rm && !(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData ? film(fcv, root) : null; // b39: scroll-scrubbed film over the still
 
 // pickers: index of the item whose centre is nearest the viewport centre
@@ -452,7 +452,7 @@ if (tb) {
   tb.addEventListener('click', () => {
     const n = root.dataset.tod === 'day' ? 'night' : 'day';
     try { sessionStorage.setItem('tod', n); } catch { /* private mode: holds until reload */ }
-    const f = () => { root.dataset.tod = n; root.dataset.todSrc = 'toggle'; lab(); };
+    const f = () => { root.dataset.tod = n; root.dataset.todSrc = 'toggle'; lab(); $<HTMLLinkElement>('link[rel=icon]')?.setAttribute('href', n === 'day' ? '/favicon-day.svg' : '/favicon.svg'); }; // tab icon follows the sky
     const d = document as Document & { startViewTransition?: (cb: () => void) => unknown };
     if (!rm && d.startViewTransition) d.startViewTransition(f); else f();
   });
