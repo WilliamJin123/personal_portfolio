@@ -54,13 +54,23 @@ function workerIO(): IO {
 }
 
 // decode crops to cover and resizes to the canvas, so a draw is a 1:1 copy
+const BUDGET = 64 << 20, IDLE = 150; // decoded bytes held (iOS kills tabs over its image memory); ms without a frame change = idle
 function player(io: IO, base: string, n: number, v: number, box: () => Box, ready: () => void) {
   const url = (k: number) => `${base}${String(k).padStart(3, '0')}.jpg?v=${v}`;
   const have: boolean[] = [], bmp = new Map<number, { b: ImageBitmap; g: number }>(), busy = new Set<number>(), req = new Set<number>();
   const order = [0, n - 1], seen = new Set(order);
   for (let s = 1 << Math.ceil(Math.log2(n)); s >= 1; s >>= 1) for (let i = 0; i < n; i += s) if (!seen.has(i)) { seen.add(i); order.push(i); }
-  let next = 0, flight = 0, want = 0, dir = 1, dead = false, gen = 0; // gen: canvas size; older bitmaps still draw (scaled) until re-decoded
-  const win = () => (dir > 0 ? [want, want + 1, want + 2, want + 3, want - 1] : [want, want + 1, want - 1, want - 2, want + 2]); // in-between pair, then ahead in scroll direction
+  let next = 0, flight = 0, want = 0, dir = 1, dead = false, gen = 0, moved = 0, nap = 0; // gen: canvas size; older bitmaps still draw (scaled) until re-decoded
+  const cap = () => { const o = box(); return Math.max(8, Math.min(n, Math.floor(BUDGET / (o.w * o.h * 4)))); };
+  const near = () => (dir > 0 ? [want, want + 1, want + 2, want + 3, want - 1] : [want, want + 1, want - 1, want - 2, want + 2]); // in-between pair, then ahead in scroll direction
+  const wide = () => { // near, then out to the budget: 2 ahead per 1 behind
+    const w = near(), c = cap();
+    let a = want + (dir > 0 ? 4 : -3), b = want + (dir > 0 ? -2 : 3);
+    while (w.length < c) { w.push(a); a += dir; if (w.length % 3 === 0 && w.length < c) { w.push(b); b -= dir; } }
+    return w;
+  };
+  const idle = () => performance.now() - moved > IDLE;
+  const win = () => (idle() ? wide() : near()); // scrolling: only what the next frames need; idle: fill the budget
   const pick = () => {
     for (const k of win()) if (k >= 0 && k < n && !req.has(k)) return k; // scroll point first
     while (next < order.length && req.has(order[next])) next++;
@@ -70,34 +80,38 @@ function player(io: IO, base: string, n: number, v: number, box: () => Box, read
     while (!dead && flight < 6) {
       const k = pick(); if (k < 0) return;
       req.add(k); flight++;
-      io.get(url(k)).then((ok) => { if (ok) { have[k] = true; if (Math.abs(k - want) < 4) { fill(); ready(); } } }).finally(() => { flight--; pump(); });
+      io.get(url(k)).then((ok) => { if (ok) { have[k] = true; if (Math.abs(k - want) < 4) ready(); fill(); } }).finally(() => { flight--; pump(); });
     }
   };
   const fill = () => { // one decode at a time, nearest need first: the frame, its partner, then ahead (a new frame is ready before the scroll reaches it)
     if (dead || busy.size) return;
     const i = win().find((k) => k >= 0 && k < n && have[k] && bmp.get(k)?.g !== gen);
-    if (i === undefined) return;
+    if (i === undefined) { if (!idle()) { clearTimeout(nap); nap = window.setTimeout(fill, IDLE + 10); } return; } // widen once the scroll rests
     busy.add(i);
     const g = gen;
     io.dec(url(i), box()).then((x) => {
       busy.delete(i);
       if (dead) { x?.close(); return; }
       if (x) { bmp.get(i)?.b.close(); bmp.set(i, { b: x, g }); }
-      if (bmp.size > 14) for (const [k, v] of bmp) if (k < want - 4 || k > want + 5) { v.b.close(); bmp.delete(k); if (bmp.size <= 12) break; } // evict by distance
+      const c = cap();
+      if (bmp.size > c) { // evict outside the idle window, farthest first (never what the window wants back: no decode/evict loop)
+        const keep = new Set(wide());
+        for (const k of [...bmp.keys()].filter((k) => !keep.has(k)).sort((p, q) => Math.abs(q - want) - Math.abs(p - want))) { bmp.get(k)!.b.close(); bmp.delete(k); if (bmp.size <= c) break; }
+      }
       if (x) ready();
       fill();
     });
   };
   return {
     near(i: number) { // frame i (else the nearest on hand) and i+1 when decoded, for the in-between
-      if (i !== want) dir = i > want ? 1 : -1;
+      if (i !== want) { dir = i > want ? 1 : -1; moved = performance.now(); }
       want = i; pump(); fill();
       let j = -1, d = 1e9;
       for (const k of bmp.keys()) if (Math.abs(k - i) < d) { d = Math.abs(k - i); j = k; }
       return j < 0 ? null : { j, a: bmp.get(j)!.b, b: j === i ? bmp.get(i + 1)?.b : undefined };
     },
     resize() { gen++; },
-    stop() { dead = true; for (const v of bmp.values()) v.b.close(); bmp.clear(); io.drop(base); },
+    stop() { dead = true; clearTimeout(nap); for (const v of bmp.values()) v.b.close(); bmp.clear(); io.drop(base); },
   };
 }
 
@@ -106,7 +120,7 @@ export function film(el: HTMLElement, root: HTMLElement) { // el: wrapper (fade 
   // L[0] base (frame k), L[1] on top (k+1, opacity t): night blends in the compositor, one draw per frame step; day warps on L[0] only
   let L = [cv, c2].map((c) => ({ c, x: c.getContext('2d')!, b: null as ImageBitmap | null, o: '' }));
   const op = (l: (typeof L)[0], o: string) => { if (l.o !== o) { l.o = o; l.c.style.opacity = o; } };
-  const tall = () => innerWidth * 1080 <= innerHeight * 608; // phone frames only while height-limited, else they zoom past the still
+  const tall = () => el.clientWidth * 1080 <= el.clientHeight * 608; // phone frames only while height-limited, else they zoom past the still
   let tod = '', s = SEQ.night, m = false, p: ReturnType<typeof player> | null = null, shown = '', y = 0, max = 1, W = 0, H = 0, aff: Mat[] | null = null;
   const src = () => (m ? [608, 1080] : [1280, 720]);
   const cover = (): Box => { // cover crop, centred like the still under it
