@@ -5,8 +5,8 @@
 //   decodes run ahead in the scroll direction; in-betweens: night = top canvas opacity (compositor), day = warp + crossfade on one canvas
 type Seq = { base: string; n: number; span: number; v: number; in: number; aff?: true }; // in: entrance frames (rest frame at the top once it plays) // frames 1280x720, m/ 608x1080 phone crop (night: every 2nd frame of ai-fall; day: every frame of open, 12 fps source)
 const SEQ: Record<'night' | 'day', Seq> = {
-  night: { base: '/seq/fall/', n: 84, span: 1, v: 1, in: 24 }, // 0-24: the red fireball crosses, then calm
-  day: { base: '/seq/dawn/', n: 140, span: 0.6, v: 3, in: 24, aff: true }, // 0-24: tilt up into the cloud sea // every frame: half rate jumped too far per scroll step; aff: tilt in-betweens (tools/aff.py)
+  night: { base: '/seq/fall/', n: 84, span: 1, v: 1, in: 2 }, // a drift of the sparks; the fireball enters at frame 3 (it would freeze at rest)
+  day: { base: '/seq/dawn/', n: 140, span: 0.6, v: 3, in: 12, aff: true }, // every frame: half rate jumped too far per scroll step; aff: tilt in-betweens (tools/aff.py)
 };
 // ?v: new cache key per frame-set change (the edge kept a pre-deploy fallback page for a week; day v3: 22 phone frames were cached as HTML)
 const img = (r: Response) => r.ok && /^image\//.test(r.headers.get('content-type') || ''); // an HTML fallback is not a frame
@@ -137,18 +137,21 @@ export function film(el: HTMLElement, root: HTMLElement) { // el: wrapper (fade 
   };
   // entrance: a load at the top plays frames 0..s.in (frame 0 = the still) and rests there; scroll maps the rest of the clip
   //   frames late or a scroll first: no entrance, e stays 0 (no jump off the still)
-  const T0 = performance.now(), D = 2000, G = 10, WAIT = 1400; // G: decoded frames before start
-  let ph = scrollY < 4 ? 0 : 2, e = 0; // ph 0 wait, 1 run, 2 done
+  const T0 = performance.now(), D = 1600, WAIT = 900; // ms
+  let ph = scrollY < 4 ? 0 : 2, e = 0, cued: () => void = () => {}; // ph 0 wait, 1 run, 2 done
+  const cue = new Promise<void>((r) => { cued = r; if (ph) r(); }); // hero text goes once the sky has settled (or at once: no entrance)
+  const skip = () => { if (!ph) { ph = 2; cued(); } };
+  setTimeout(() => { skip(); }, WAIT);
   const go = () => {
     if (ph || !p) return;
-    if (y > 4 || performance.now() - T0 > WAIT) { ph = 2; return; }
-    for (let i = 0; i <= G; i++) if (!p.has(i)) return;
-    ph = 1;
+    if (y > 4 || performance.now() - T0 > WAIT) { skip(); return; }
+    for (let i = 0; i <= s.in; i++) if (!p.has(i)) return;
+    ph = 1; setTimeout(cued, D * 0.85); // in-out ease: 99% of the move done
     const t0 = performance.now(), tick = (now: number) => {
       const u = Math.min(1, (now - t0) / D);
       e = u < 0.5 ? 4 * u ** 3 : 1 - (2 - 2 * u) ** 3 / 2; // in-out: the still starts to move, then settles
       paint();
-      if (u < 1) requestAnimationFrame(tick); else { ph = 2; shown = ''; paint(); } // day: the warp takes over on the same frame
+      if (u < 1) requestAnimationFrame(tick); else ph = 2;
     };
     requestAnimationFrame(tick);
   };
@@ -158,7 +161,7 @@ export function film(el: HTMLElement, root: HTMLElement) { // el: wrapper (fade 
     const k0 = e * s.in, f = k0 + Math.min(1, Math.max(0, y / (max * s.span))) * (s.n - 1 - k0), k = Math.min(Math.floor(f), s.n - 2), t = f - k;
     const r = p.near(k);
     if (!r) return;
-    if (!s.aff || ph === 1) { // night (and day's entrance: a fast tilt reads as motion, and two warped draws per rAF cost CPU raster): whole frames 1:1, the top layer's opacity is the in-between
+    if (!s.aff) { // night: static camera, whole frames 1:1; the top layer's opacity is the in-between
       if (L[0].b !== r.a && (L[1].b === r.a || (r.b && L[0].b === r.b))) { L = [L[1], L[0]]; L[0].c.style.zIndex = '0'; L[1].c.style.zIndex = '1'; op(L[0], '1'); } // stepped: the layer that already holds a needed frame keeps it
       for (const [l, b] of [[L[0], r.a], [L[1], r.b]] as const) if (b && l.b !== b) { l.x.drawImage(b, 0, 0, W, H); l.b = b; }
       op(L[1], r.b ? t.toFixed(3) : '0');
@@ -197,6 +200,7 @@ export function film(el: HTMLElement, root: HTMLElement) { // el: wrapper (fade 
   new MutationObserver(() => load()).observe(root, { attributes: true, attributeFilter: ['data-tod'] });
   load();
   return {
+    cue,
     draw(sy: number, mx: number) { y = sy; max = Math.max(1, mx); paint(); },
     fit() { if (tall() !== m) load(true); else { size(); paint(); } }, // rotation: swap phone/wide frames
   };
