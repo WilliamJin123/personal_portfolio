@@ -1,4 +1,5 @@
-import type { ResumeLibrary, Selection } from './types';
+import type { ResumeLibrary, Selection, SkillGroup } from './types';
+import { skillSets } from './data/skills';
 
 // The classic (W25-layout) variant carries its own content calls, applied as
 // selection overrides so entries.ts — and with it the modern one-pager and
@@ -73,35 +74,76 @@ export function classicSelection(lib: ResumeLibrary): Selection {
     bulletIds: Object.fromEntries(
       entries.map((e) => [e.id, e.bullets.filter((b) => b.default !== false).map((b) => b.id)]),
     ),
+    skills: skillSets.general,
   };
   return sel;
 }
 
 // ---------------------------------------------------------------------------
-// 2026-10-19: role variants for the apply pipeline (scripts/internships).
-// enrich.mjs tags each backlog row classic | ios | blockchain | fintech |
-// ml-data; apply uploads out/variants/<variant>.pdf. Each is the classic page
-// with ONE project swap for Stitch, the slot that costs least to lose. The page
-// has no spare line, so a swap must not be longer than Stitch.
-//   ios         SolShare (a Swift iOS app)
-//   blockchain  SolShare (Solana, two track wins)
-//   fintech     SolShare (consumer payments on-chain)
-//   ml-data     none yet: apply falls back to the classic page
-// Measured: Hiya (for ios) and Swarm RAG (for ml-data) push the page to two:
-// their bullets are the old multi-line style, and Hiya's say "shipping" (the
-// Hiya audit rules that word out). Rewrite them to one line each, then swap
-// them in here.
-export const ROLE_VARIANTS = { ios: 'solshare', blockchain: 'solshare', fintech: 'solshare' } as const;
+// 2026-10-20: role and company variants for the apply pipeline
+// (scripts/internships). enrich.mjs tags each backlog row with a role; apply
+// uploads out/variants/<role>.pdf, or out/companies/<company>.pdf when the
+// company has its own cut. A variant is the classic page with its Projects
+// replaced (in order) and, optionally, its bullets chosen per entry. It must
+// still fit ONE page: the build checks the page count and fails otherwise.
+// Pool bullets are one line each, or the page overflows.
+export interface VariantSpec {
+  projects: string[];                    // Projects section, in order
+  bullets?: Record<string, string[]>;    // entryId -> bulletIds, overrides the defaults (drop or add bullets)
+  skills?: SkillGroup[];                 // short skills set; default skillSets.general
+}
+
+export const ROLE_VARIANTS: Record<string, VariantSpec> = {
+  fullstack: { projects: ['stitch', 'volleyclip'], skills: skillSets.fullstack },
+  frontend: { projects: ['stitch', 'volleyclip'], bullets: { 'food-for-good': ['system', 'grocery', 'app'] }, skills: skillSets.frontend },
+  mobile: { projects: ['backtrack', 'solshare'], skills: skillSets.mobile },
+  ml: { projects: ['swarm-rag', 'kan-cppn', 'email-llm'], skills: skillSets.ml },
+  backend: { projects: ['autobrowse', 'tract'], bullets: { 'food-for-good': ['system', 'grocery', 'security'] }, skills: skillSets.backend },
+  blockchain: { projects: ['solshare', 'autobrowse'], skills: skillSets.fintech },
+  fintech: { projects: ['solshare', 'autobrowse'], skills: skillSets.fintech },
+  // data: UAlberta's map line in, FFG cron line out; email-llm (Pandas, NumPy) beside autobrowse's scraping API
+  data: {
+    projects: ['email-llm', 'autobrowse'],
+    bullets: { 'food-for-good': ['system', 'grocery'], ualberta: ['scraper', 'map', 'db'], autobrowse: ['runtime', 'engine'] },
+    skills: skillSets.data,
+  },
+  // systems: on-device Rust/C (Backtrack), the credential vault, the legacy API security fixes
+  systems: {
+    projects: ['backtrack', 'autobrowse'],
+    bullets: { 'food-for-good': ['system', 'grocery', 'security'], autobrowse: ['vault', 'runtime'] },
+    skills: skillSets.systems,
+  },
+};
+
+// Per-company cuts: the project that matches what the company builds.
+export const COMPANY_VARIANTS: Record<string, VariantSpec> = {
+  cloudflare: { projects: ['volleyclip', 'autobrowse'] },
+  // Shopify: product, UI and architecture (William 2026-11-25: "don't want to do infra / security")
+  shopify: {
+    projects: ['autobrowse', 'stitch'],
+    bullets: {
+      'food-for-good': ['system', 'grocery', 'app'],
+      autobrowse: ['runtime', 'engine'],
+      stitch: ['agent', 'ui'],
+    },
+    skills: skillSets.shopify,
+  },
+};
 export type RoleVariant = keyof typeof ROLE_VARIANTS;
 
-export function roleSelection(lib: ResumeLibrary, variant: RoleVariant): Selection {
+export function variantSelection(lib: ResumeLibrary, spec: VariantSpec): Selection {
   const base = classicSelection(lib);
-  const swapIn = ROLE_VARIANTS[variant];
-  const entry = lib.entries.find((e) => e.id === swapIn);
-  if (!entry) throw new Error(`role variant ${variant}: no entry ${swapIn}`);
-  const { stitch: _drop, ...bulletIds } = base.bulletIds;
-  return {
-    entryIds: base.entryIds.map((id) => (id === 'stitch' ? swapIn : id)),
-    bulletIds: { ...bulletIds, [swapIn]: entry.bullets.filter((b) => b.default !== false).map((b) => b.id) },
-  };
+  const section = (id: string) => lib.entries.find((e) => e.id === id)?.section;
+  const first = base.entryIds.findIndex((id) => section(id) === 'projects');
+  const rest = base.entryIds.filter((id) => section(id) !== 'projects');
+  const entryIds = [...rest.slice(0, first), ...spec.projects, ...rest.slice(first)];
+  const bulletIds: Record<string, string[]> = {};
+  for (const id of entryIds) {
+    const entry = lib.entries.find((e) => e.id === id);
+    if (!entry) throw new Error(`variant: no entry ${id}`);
+    bulletIds[id] = spec.bullets?.[id] ?? base.bulletIds[id] ?? entry.bullets.filter((b) => b.default !== false).map((b) => b.id);
+  }
+  return { entryIds, bulletIds, skills: spec.skills ?? base.skills };
 }
+
+export const roleSelection = (lib: ResumeLibrary, role: RoleVariant) => variantSelection(lib, ROLE_VARIANTS[role]);

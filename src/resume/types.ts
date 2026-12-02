@@ -49,4 +49,5 @@ export interface ResumeLibrary {
 export interface Selection {
   entryIds: string[];                  // order matters
   bulletIds: Record<string, string[]>; // entryId -> ordered bulletIds
+  skills?: SkillGroup[];               // short set for this page; default lib.skills
 }

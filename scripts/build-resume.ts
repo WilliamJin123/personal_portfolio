@@ -4,7 +4,8 @@ import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import { library } from '../src/resume/data/index';
 import { defaultSelection, generateResume, type ResumeVariant } from '../src/resume/generate';
-import { classicSelection, roleSelection, ROLE_VARIANTS, type RoleVariant } from '../src/resume/selections';
+import { classicSelection, variantSelection, ROLE_VARIANTS, COMPANY_VARIANTS } from '../src/resume/selections';
+import { skillSets } from '../src/resume/data/skills';
 import { assertValid, formatIssues } from '../src/resume/validate';
 import type { ResumeLibrary, Selection } from '../src/resume/types';
 
@@ -18,13 +19,16 @@ const { phone: _phone, ...webProfile } = library.profile;
 const webLibrary: ResumeLibrary = { ...library, profile: webProfile };
 
 const variants: { variant: ResumeVariant; lib: ResumeLibrary; shell: string; out: string; selection: Selection }[] = [
-  { variant: 'modern', lib: library, shell: 'src/resume/shell.tex', out: 'out/resume.tex', selection: defaultSelection(library) },
+  { variant: 'modern', lib: library, shell: 'src/resume/shell.tex', out: 'out/resume.tex', selection: { ...defaultSelection(library), skills: skillSets.general } },
   { variant: 'classic', lib: library, shell: 'src/resume/shell-classic.tex', out: 'out/resume-classic.tex', selection: classicSelection(library) },
   // Same modern layout, phone-free header; compiled + published below.
-  { variant: 'modern', lib: webLibrary, shell: 'src/resume/shell.tex', out: 'out/resume-web.tex', selection: defaultSelection(webLibrary) },
-  // Role variants for the apply pipeline: classic page, one project swapped (selections.ts).
-  ...(Object.keys(ROLE_VARIANTS) as RoleVariant[]).map((r) => ({
-    variant: 'classic' as const, lib: library, shell: 'src/resume/shell-classic.tex', out: `out/variants/${r}.tex`, selection: roleSelection(library, r),
+  { variant: 'modern', lib: webLibrary, shell: 'src/resume/shell.tex', out: 'out/resume-web.tex', selection: { ...defaultSelection(webLibrary), skills: skillSets.general } },
+  // Role and company variants for the apply pipeline: classic page, Projects swapped (selections.ts).
+  ...Object.entries(ROLE_VARIANTS).map(([r, spec]) => ({
+    variant: 'classic' as const, lib: library, shell: 'src/resume/shell-classic.tex', out: `out/variants/${r}.tex`, selection: variantSelection(library, spec),
+  })),
+  ...Object.entries(COMPANY_VARIANTS).map(([c, spec]) => ({
+    variant: 'classic' as const, lib: library, shell: 'src/resume/shell-classic.tex', out: `out/companies/${c}.tex`, selection: variantSelection(library, spec),
   })),
 ];
 
@@ -33,6 +37,7 @@ const variants: { variant: ResumeVariant; lib: ResumeLibrary; shell: string; out
 // email, a JD, prep notes) lives in `applications/<company>/` — gitignored,
 // one folder per company. Never write per-application files into `out/`.
 mkdirSync(resolve(root, 'out/variants'), { recursive: true });
+mkdirSync(resolve(root, 'out/companies'), { recursive: true });
 
 for (const v of variants) {
   const shell = readFileSync(resolve(root, v.shell), 'utf8');
@@ -75,9 +80,15 @@ try {
 copyFileSync(resolve(root, 'out/resume-web.pdf'), resolve(root, 'public/resume.pdf'));
 console.log('Published public/resume.pdf (web variant — no phone in the header)');
 
-// The applied-with PDFs: classic plus the role variants. The apply pipeline
-// uploads these, so they are compiled on every build and can never go stale.
-for (const tex of ['out/resume.tex', 'out/resume-classic.tex', ...Object.keys(ROLE_VARIANTS).map((r) => `out/variants/${r}.tex`)]) {
+// The applied-with PDFs: classic plus the role and company variants. The apply
+// pipeline uploads these, so they are compiled on every build and can never go
+// stale. Each must stay one page.
+const applied = ['out/resume.tex', 'out/resume-classic.tex', ...Object.keys(ROLE_VARIANTS).map((r) => `out/variants/${r}.tex`), ...Object.keys(COMPANY_VARIANTS).map((c) => `out/companies/${c}.tex`)];
+const overflow: string[] = [];
+for (const tex of applied) {
   execFileSync('tectonic', [resolve(root, tex), '--outdir', resolve(root, dirname(tex))], { stdio: ['ignore', 'ignore', 'inherit'] });
+  const pages = Number(/Pages:\s+(\d+)/.exec(execFileSync('pdfinfo', [resolve(root, tex.replace(/\.tex$/, '.pdf'))], { encoding: 'utf8' }))?.[1]);
+  if (pages !== 1) overflow.push(`${tex} (${pages} pages)`);
 }
-console.log(`Compiled out/resume.pdf, out/resume-classic.pdf and out/variants/{${Object.keys(ROLE_VARIANTS).join(',')}}.pdf`);
+console.log(`Compiled ${applied.length} applied-with PDFs`);
+if (overflow.length) { console.error(`Over one page: ${overflow.join(', ')}`); process.exit(1); }

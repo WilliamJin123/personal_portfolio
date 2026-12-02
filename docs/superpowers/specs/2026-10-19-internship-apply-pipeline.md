@@ -31,14 +31,21 @@ Decisions (William, 2026-10-19):
 | Review | enrich | `A` (William edits) or `B` (send directly) |
 | Variant | enrich | `classic`, `ios`, `fintech`, `blockchain`, `ml-data`. PDFs: `out/variants/<v>.pdf` (classic page, SolShare swapped in for Stitch); `ml-data` has none yet and uploads classic |
 | Applied at, Confirmation, Next action, Due | apply + inbox | timestamps, screenshot path, follow-up and deadline |
+| Pay, Pay/hr | poll (`pay.mjs`) | posted pay; Pay/hr = top of range in hours (a year = 2,080 h). ≥ $50/hr makes a row tier A |
 
-Tab `New postings`: dated appends from poll. Tab `Answers`: the answer bank.
+Tab `New postings`: dated appends from poll. Tab `Summer 2027`: a snapshot of
+every open row by tier, pay and path (scratch build, not a job). Tab `Drafts`:
+Claude's answers per posting (Link, Question, Draft, Use, Why); William edits
+them, Use = `no` drops one. Tab `Answers`: the answer bank.
 Columns Pattern (regex against the field label, case-insensitive), Answer,
 Approved (`seed` until William reviews, `yes`, or `no` = always ask William),
 Notes. Rules apply top to bottom; the first rule that matches decides. For a
 field with options, the first matching rule whose answer fits an option wins.
 A `no` rule that matches an option (sponsorship inside a work-authorization
-list) also stops the field. `FILE:resume` and `FILE:transcript` mean an upload.
+list) also stops the field. `FILE:resume` and `FILE:transcript` mean an upload. `SECRET:<name>` takes the
+value from the sealed profile (`profile.mjs`: credvault AES-GCM file
+`~/.config/internships/profile.sealed`, key in the Keychain; launchd can open
+it). Phone, street, postal code, student number and legal name live only there.
 `node scripts/internships/setup.mjs` reseeds the tab and the Status dropdown from
 `answers.seed.mjs` (gitignored: personal facts, public repo). Reseeding
 overwrites the tab, so make lasting edits in the seed file.
@@ -67,8 +74,20 @@ repo as `applications/_runtime`: `resumes/<variant>/William_Jin_Resume.pdf`,
    All required fields matched → `ready`. A required field unmatched →
    `needs-answer`, each question in Notes; optional unmatched fields stay
    blank. Under 3 fields matched → `needs-human` (form unreadable). A term
-   conflict (8 or 12 months, January start, Winter/Fall 2027, "Fall semester")
-   → `needs-human`. Done.
+   conflict (January start, Winter/Fall 2027, "Fall semester"; a graduation
+   window or a posting that also offers summer is not one; 8 and 12 month
+   terms are fine) → `needs-human`. Done.
+3b. **draft** (hourly, job `work`, after prepare): for `needs-answer` rows,
+   Claude (`claude -p`, Sonnet, the subscription) answers the open questions
+   from the résumé text, the work term record and fixed facts. Rules: never
+   invent; no outcome claims beyond the résumé; options copied exactly; null
+   when the facts cannot answer (GPA, salary). All answered → `ready`; else the
+   row keeps only the unanswered questions. A question that requires US
+   citizenship or clearance → `skip`. Salary: the posting's own pay (row Pay),
+   William's call. GPA: 3.5–4.0 on a 4.0 scale (a single value takes 3.5). No
+   scholarships. Done.
+   Poll runs `prepare.mjs --recheck` after each fetch: `needs-answer` rows are
+   read again with the bank and drafts, so a new rule frees them.
 4. **apply** (hourly after prepare, 9:00–21:00 Toronto, 5 per run, 40 per day):
    picks `ready` rows with Review B and `go` rows on any tier. Runs the ATS's
    autobrowse flow (`flows/greenhouse.mjs`; human-pace input, captcha solver,
@@ -82,6 +101,26 @@ repo as `applications/_runtime`: `resumes/<variant>/William_Jin_Resume.pdf`,
    `node apply.mjs --dry <url>` fills a live form and never submits. Greenhouse
    done (dry-tested on Brave, DRW, DoorDash; no live submit yet). Ashby, Lever,
    Workday: not built; their `ready` rows wait.
+   Ashby and Lever: `flows/form.mjs`, one flow for both (each question in its
+   own container; reads values back and re-fills what the résumé parse
+   overwrote). Ashby sends. Lever puts hCaptcha on submit, so Lever runs only
+   by hand (`--row`). The runner has captcha eyes (autobrowse `claude-code`
+   provider), but autobrowse's `findCaptcha` misses Lever's enterprise hCaptcha
+   (secure-api, challenge inside an outer frame). Reported to the autobrowse
+   session 2026-10-20; fixed in autobrowse 0.5.1. Lever sends automatically now:
+   it runs in a headed browser (enterprise hCaptcha rejects a headless token even
+   when solved), and Lever's own callback posts the form. Its EEO disability
+   signature and date are filled (name, today), and the browser's form validity
+   is checked before submit.
+   **Send gate (William, 2026-10-20):** tier B sends. Tier A sends when no draft
+   for it is `review` in the Drafts tab. Factual drafts (option picks, short facts)
+   are `yes`; personal free text ("why us", "tell us") stays `review` for William.
+   Order: tier A first, by pay. One sender at a time (`$STATE/apply.lock`).
+   Disability: always "No". Greenhouse required data-consent boxes are ticked. `--row <n> [--dry]`
+   runs one Backlog row now. First live sends 2026-10-20: Viam (Greenhouse),
+   Clay (Ashby). A posting linked twice (zapply wraps the ATS link) shares one
+   `jobKey`; enrich marks the later row `skip`, and apply never sends a key
+   already applied.
 5. **inbox** (hourly): autobrowse Outlook (Graph) on w3jin@uwaterloo.ca.
    Classifies confirmation, rejection, online assessment, interview, and
    deadlines. Moves Status, sets Next action and Due. Also reads Greenhouse

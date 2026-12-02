@@ -129,3 +129,66 @@ export const skills: SkillGroup[] = [
     ],
   },
 ];
+
+// Short sets, one per page (William 2026-11-25: "lean down on skills heavily ...
+// skills needs to be specialized"). `skills` above stays the full library.
+// Each item has bullet or repo evidence; nothing is added for a JD alone.
+export const skillSets: Record<string, SkillGroup[]> = {
+  general: [
+    { category: 'Languages', items: ['TypeScript', 'Python', 'Java', 'Swift', 'SQL'] },
+    { category: 'Frameworks', items: ['React', 'Next.js', 'Node.js', 'Express.js', 'PyTorch'] },
+    { category: 'Data & Infra', items: ['PostgreSQL', 'MySQL', 'AWS', 'Azure', 'Docker', 'GitHub Actions'] },
+  ],
+  // Shopify: product, UI and architecture (William 2026-11-25; infra/security lean dropped).
+  // AWS evidence (Terraform + @aws-sdk, all commits William's): wren/deploy/terraform
+  // (74 commits: S3, SSM, Lambda, IAM, CloudWatch, CloudFront, EC2), autobrowse/deploy/terraform (18).
+  shopify: [
+    { category: 'Languages', items: ['TypeScript', 'JavaScript', 'Python', 'Java', 'SQL'] },
+    { category: 'Web', items: ['React', 'Next.js', 'Tailwind CSS', 'Node.js', 'Express.js', 'REST APIs'] },
+    { category: 'Data & Cloud', items: ['MySQL', 'PostgreSQL', 'AWS', 'Docker', 'GitHub Actions'] },
+  ],
+  // Role sets (2026-11-30): each leads with what that lane's postings screen on. Same rule: every item has bullet or repo evidence.
+  backend: [
+    { category: 'Languages', items: ['TypeScript', 'Python', 'Java', 'SQL'] },
+    { category: 'Backend', items: ['Node.js', 'Express.js', 'Hono', 'REST APIs', 'Distributed Systems'] },
+    { category: 'Data & Infra', items: ['PostgreSQL', 'MySQL', 'AWS', 'Terraform', 'Docker', 'GitHub Actions', 'Restate'] },
+  ],
+  fullstack: [
+    { category: 'Languages', items: ['TypeScript', 'JavaScript', 'Python', 'Java', 'SQL'] },
+    { category: 'Web', items: ['React', 'Next.js', 'Tailwind CSS', 'Node.js', 'Express.js', 'Supabase'] },
+    { category: 'Data & Cloud', items: ['PostgreSQL', 'MySQL', 'AWS', 'Docker', 'GitHub Actions'] },
+  ],
+  frontend: [
+    { category: 'Languages', items: ['TypeScript', 'JavaScript', 'Swift', 'Python', 'SQL'] },
+    { category: 'Web', items: ['React', 'Next.js', 'Tailwind CSS', 'SwiftUI', 'Node.js', 'REST APIs'] },
+    { category: 'Data & Cloud', items: ['PostgreSQL', 'Supabase', 'AWS', 'Cloudflare Workers', 'GitHub Actions'] },
+  ],
+  mobile: [
+    { category: 'Languages', items: ['Swift', 'TypeScript', 'Python', 'C++', 'SQL'] },
+    { category: 'Mobile & Web', items: ['SwiftUI', 'React', 'Next.js', 'Node.js', 'REST APIs'] },
+    { category: 'Data & Cloud', items: ['Supabase', 'PostgreSQL', 'AWS', 'Docker', 'GitHub Actions'] },
+  ],
+  ml: [
+    { category: 'Languages', items: ['Python', 'TypeScript', 'Java', 'SQL'] },
+    { category: 'AI/ML', items: ['PyTorch', 'Hugging Face', 'Unsloth', 'LangChain', 'Agno', 'NumPy', 'Pandas'] },
+    { category: 'Data & Infra', items: ['PostgreSQL', 'AWS', 'Docker', 'GitHub Actions', 'RAG', 'AI Agents'] },
+  ],
+  fintech: [
+    { category: 'Languages', items: ['TypeScript', 'Python', 'Java', 'SQL'] },
+    { category: 'Backend', items: ['Node.js', 'Express.js', 'REST APIs', 'Distributed Systems'] },
+    { category: 'Data & Infra', items: ['PostgreSQL', 'MySQL', 'AWS', 'Terraform', 'Docker', 'GitHub Actions'] },
+  ],
+  // 2026-12-01: data (analyst, BI, data eng/science) and systems (embedded, firmware, robotics, security, compiler) replace the classic catch-all.
+  // data evidence: Jindon Oracle SQL, UAlberta SQL Server + Folium + Selenium, email-llm Pandas/NumPy
+  data: [
+    { category: 'Languages', items: ['Python', 'SQL', 'TypeScript', 'Java'] },
+    { category: 'Data & ML', items: ['Pandas', 'NumPy', 'PyTorch', 'Selenium', 'Folium', 'Hugging Face'] },
+    { category: 'Data Stores', items: ['PostgreSQL', 'MySQL', 'Oracle', 'SQL Server', 'Azure', 'AWS'] },
+  ],
+  // systems evidence: Backtrack Rust C library + memory caps, autobrowse vault (AES-256-GCM, KMS), FFG security fixes
+  systems: [
+    { category: 'Languages', items: ['C++', 'Rust', 'Swift', 'Python', 'TypeScript', 'SQL'] },
+    { category: 'Systems', items: ['Node.js', 'Playwright', 'SwiftUI', 'PyTorch', 'REST APIs'] },
+    { category: 'Security & Infra', items: ['AWS KMS', 'AES-256-GCM', 'Terraform', 'Docker', 'GitHub Actions'] },
+  ],
+};

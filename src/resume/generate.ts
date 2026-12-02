@@ -193,19 +193,16 @@ function renderSection(
 
 function header(p: Profile, variant: ResumeVariant): string {
   // Contact line: no icon glyphs (they extract as private-use garbage in ATS
-  // parsers). Links render as short labels ("linkedin", "github") with the full
-  // URL underneath as the hyperlink target — per William's preference over
-  // printing raw URLs.
+  // parsers). Link labels print the URL itself (profile.ts, William 2026-11-25):
+  // parsers drop hyperlink targets.
+  // two rows: who/where, then links (full URLs overflow one row)
+  const row = (xs: (string | undefined)[]) => xs.filter((x): x is string => Boolean(x)).join(' | \n    ');
   const contacts = [
-    p.location,
-    p.phone,
-    p.email ? `\\reslink{mailto:${escapeLatexUrl(p.email)}}{${escapeLatex(p.email)}}` : undefined,
-    ...p.links.map(
-      (l) => `\\reslink{${escapeLatexUrl(l.href)}}{${escapeLatex(l.label)}}`,
-    ),
+    row([p.location, p.phone, p.email ? `\\reslink{mailto:${escapeLatexUrl(p.email)}}{${escapeLatex(p.email)}}` : undefined]),
+    row(p.links.map((l) => `\\reslink{${escapeLatexUrl(l.href)}}{${escapeLatex(l.label)}}`)),
   ]
-    .filter((x): x is string => Boolean(x))
-    .join(' | \n    ');
+    .filter(Boolean)
+    .join(' \\\\\n    ');
   return [
     '\\begin{center}',
     `    {\\Huge\\textbf{${escapeLatex(p.name)}}}`,
@@ -305,7 +302,7 @@ export function generateBody(
   const edu = renderSection(lib, sel, 'education', variant);
   const exp = renderSection(lib, sel, 'experience', variant);
   const proj = renderSection(lib, sel, 'projects', variant);
-  const skills = variant === 'classic' ? skillsBlockClassic(lib.skills) : skillsBlock(lib.skills);
+  const skills = variant === 'classic' ? skillsBlockClassic(sel.skills ?? lib.skills) : skillsBlock(sel.skills ?? lib.skills);
 
   if (edu.trim()) parts.push(sectionBlock('Education', edu));
   if (exp.trim()) parts.push(sectionBlock('Experience', exp));
