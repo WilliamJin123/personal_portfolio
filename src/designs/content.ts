@@ -5,8 +5,8 @@ export const site = {
   last: 'Jin',
   role: 'Software engineer',
   school: 'University of Waterloo',
-  program: 'Software Engineering, 2nd year',
-  grad: 'May 2028',
+  program: 'Software Engineering, 3rd year',
+  grad: 'Apr 2028',
   city: 'Waterloo, ON',
   tz: 'America/Toronto',
   status: 'Open to Summer 2027 internships', // William, 2026-11-28

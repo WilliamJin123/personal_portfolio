@@ -218,7 +218,7 @@ const authored: ResumeEntry[] = [
       {
         id: 'matching',
         default: false,
-        text: 'Wrote an assignment engine that fills delivery shifts from weighted, explained scores, with a Gini fairness report on the results',
+        text: 'Built a shift assignment engine using Node.js and MySQL, from weighted, explained scores with a Gini fairness report',
         tags: ['algorithms', 'backend'],
       },
       {
@@ -720,7 +720,7 @@ const authored: ResumeEntry[] = [
       },
       {
         id: 'compare',
-        text: 'Trained a CPPN on it to **9e-4** MSE and compared SGD, particle-swarm and evolution-strategy training',
+        text: 'Trained a KAN-based CPPN to **9e-4** MSE, comparing SGD, particle-swarm and evolution-strategy training',
         tags: ['ml', 'optimization'],
       },
       {
@@ -828,7 +828,7 @@ const authored: ResumeEntry[] = [
         // journaled as a recording) -> src/compiler (structure, polish,
         // render to a typed TS module). 27 workflows in src/workflows.
         // 2026-11-25 rewrite (William: "X using Y, outcome", 1-3 bullets per entry). Was: Turned one-off agent runs into deterministic workflows that self-repair and replay with human-like mouse and typing
-        text: 'Turned one-off agent runs into self-repairing, replayable workflows on a durable Restate engine',
+        text: 'Built self-repairing, replayable browser workflows from one-off agent runs using TypeScript and Restate',
         tags: ['distributed', 'restate', 'architecture'],
       },
       {
@@ -1185,7 +1185,7 @@ const authored: ResumeEntry[] = [
       },
       {
         id: 'eval',
-        text: 'Outperformed Qwen3-14B thinking mode in human preference tests (**72%** pref. rate)',
+        text: 'Evaluated the LoRA in human preference tests against Qwen3-14B thinking mode, winning **72%**',
         tags: ['ml', 'eval'],
       },
     ],
@@ -1202,7 +1202,7 @@ const authored: ResumeEntry[] = [
     // the transcript. Watch this row if the degree line ever grows again —
     // tectonic reports it as "Overfull \hbox ... in alignment".
     role: 'Bachelor of Software Engineering, Honours',
-    dateLabel: 'Sep 2024 – May 2028',
+    dateLabel: 'Sep 2024 – Apr 2028',
     bullets: [
       // GPA off the page 2026-07-26 (reviewer: "remove gpa"). 3.7/4.0 is a
       // perfectly good Waterloo SE average, but printing it invites a
