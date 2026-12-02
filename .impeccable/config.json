@@ -1,0 +1,28 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "geist",
+        "createdAt": "2026-10-14T19:46:54.119Z",
+        "reason": "agent: Geist is the existing house font in src/pages/index.astro"
+      },
+      {
+        "rule": "overused-font",
+        "value": "geist mono",
+        "createdAt": "2026-10-14T19:46:54.149Z",
+        "reason": "agent: Geist Mono is the existing house mono in src/pages/index.astro"
+      },
+      {
+        "rule": "tiny-text",
+        "value": "*",
+        "files": [
+          "playground/**"
+        ],
+        "createdAt": "2026-10-14T19:53:22.812Z"
+      }
+    ]
+  }
+}

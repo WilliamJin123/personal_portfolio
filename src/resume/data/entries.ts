@@ -34,6 +34,43 @@ import { byDateDesc } from './order';
 // ---------------------------------------------------------------------------
 const authored: ResumeEntry[] = [
   {
+    id: 'backtrack',
+    section: 'projects',
+    include: false, // pool: the mobile variant selects it (selections.ts). Audited 2026-10-20 against ~/Documents/backtrack; no release verified, so no "shipped".
+    title: 'Backtrack',
+    subtitle: 'Personal Project',
+    dateLabel: 'Sep 2026 – Oct 2026',
+    bullets: [
+      {
+        id: 'ring',
+        text: 'Built an iOS app in SwiftUI that clips the last 5 min of room and phone audio from a rolling on-disk AAC buffer',
+        tags: ['ios', 'swift', 'audio'],
+      },
+      {
+        id: 'filter',
+        text: 'Wrapped the DeepFilterNet denoiser in a Rust C library, built as an xcframework, so voices are cleaned on-device',
+        tags: ['rust', 'ml', 'audio'],
+      },
+      {
+        id: 'memory',
+        text: 'Held background memory low: disk-backed audio buffer, chunked export, 3 screen frames under a 50 MB cap',
+        tags: ['systems', 'ios', 'performance'],
+      },
+      {
+        id: 'pipeline',
+        text: 'Planned and rendered clips in a tested Swift package (141 test files), aligning mic and phone tracks by wall clock',
+        default: false,
+        tags: ['swift', 'testing'],
+      },
+      {
+        id: 'intents',
+        text: 'Added one-tap capture from Live Activities, Control Center, the Action Button and Siri with App Intents',
+        default: false,
+        tags: ['ios', 'swift'],
+      },
+    ],
+  },
+  {
     id: 'hiya',
     section: 'projects',
     include: false, // raw new side project — site timeline only, off the résumé for now
@@ -130,8 +167,19 @@ const authored: ResumeEntry[] = [
         // claim: the module is not in production.
         // 2026-10-19 (William's pick): "Designed and built" over "Solely built";
         // permissions fold in as the #4 opener (William, later 2026-10-19).
-        text: 'Designed and built a volunteer scheduler for a food charity, with role-scoped SQL access and an append-only audit log',
+        // 2026-11-25 rewrite (William: "X using Y, outcome", 1-3 bullets per entry). Was: Designed and built a volunteer scheduler for a food charity, with role-scoped SQL access and an append-only audit log
+        text: 'Designed a volunteer scheduler using React, TypeScript and Node.js, with role-scoped MySQL access and an audit log',
         tags: ['backend', 'fullstack', 'node'],
+      },
+      {
+        id: 'grocery',
+        // 2026-11-25 rewrite (William: "X using Y, outcome", 1-3 bullets per entry). From ffg API branches (git log, 2026-10..11): VEN-951 cutoff
+        // and invoicing, VEN-1047 wallet ledger with balance check under a
+        // wallet row lock, refund as a savepoint in the cancel transaction.
+        // Stack: API Express + Knex + MySQL (JS); AmbassadorPanel React + TS + Vite (GitHub). Not merged to develop/main
+        // in the local clone, so no "production".
+        text: 'Built weekly grocery ordering for school stores using Node.js and React, with row-locked MySQL wallet payments',
+        tags: ['backend', 'fullstack', 'sql'],
       },
       {
         id: 'crons',
@@ -142,7 +190,8 @@ const authored: ResumeEntry[] = [
         // recorded instead of sent. "Every email is a catalog template,
         // editable on the Email Templates page" (95dc855b). 50+ = the 51
         // cron.schedule calls counted in ffg_docs/10-13/cron_plan.md.
-        text: 'Made **50+** cron jobs and their emails editable by ops, with a simulator that fires any job in a rolled-back transaction',
+        // 2026-11-25 rewrite (William: "X using Y, outcome", 1-3 bullets per entry). Was: Made 50+ cron jobs and their emails editable by ops, with a simulator that fires any job in a rolled-back transaction
+        text: 'Wrote a cron simulator that replays **50** scheduled jobs and their emails in rolled-back MySQL transactions',
         tags: ['backend', 'tooling'],
       },
       {
@@ -153,11 +202,12 @@ const authored: ResumeEntry[] = [
         // 1,500+ = the 1,522 probes in William's own handoff note
         // (test/permissions.js, every capability x role x scope over HTTP).
         // A test-suite size, not a pass rate; no CI runs it.
-        text: 'Designed role-based permissions with SQL row scoping and an append-only audit log, verified by 1,500+ HTTP probes',
+        text: 'Designed role-based permissions with SQL row scoping and an append-only audit log, verified by 1,500 HTTP probes',
         tags: ['security', 'backend', 'sql'],
       },
       {
         id: 'security',
+        default: false, // 2026-11-25 rewrite (William: "X using Y, outcome", 1-3 bullets per entry)
         // ffg_docs/10-14/grocery_security_release.md: API #1170 (bound queries,
         // one-time-code caps + reset token, account scoping, auth bypasses).
         // "Fixed" per William 2026-10-19; the PRs are open, not merged.
@@ -174,7 +224,8 @@ const authored: ResumeEntry[] = [
       {
         id: 'app',
         default: false,
-        text: 'Built an installable student app with offline reads, push and live SSE updates in English and French, plus TOTP and Google/Microsoft sign-in',
+        // 2026-11-25 one line (William: product lean). Was: Built an installable student app with offline reads, push and live SSE updates in English and French, plus TOTP and Google/Microsoft sign-in
+        text: 'Built a bilingual student PWA using React and TypeScript, with offline reads, push and live SSE updates',
         tags: ['frontend', 'react', 'pwa'],
       },
     ],
@@ -228,7 +279,8 @@ const authored: ResumeEntry[] = [
         // staff" and not "officers" alone — correctional officers are a subset
         // of that headcount, and claiming 17,000 of them would be false. The
         // phrasing also keeps "officer" live for the feedback bullet below.
-        text: 'Built a chatbot on Azure OpenAI and AI Search, letting **17,000+** officers and staff query **220+** policy directives',
+        // 2026-11-25 rewrite (William: "X using Y, outcome", 1-3 bullets per entry). Was: Built a chatbot on Azure OpenAI and AI Search, letting 17,000+ officers and staff query 220+ policy directives
+        text: 'Built a policy chatbot using Azure OpenAI and AI Search, letting **17,000** staff query **220** long-form documents',
         tags: ['ai', 'rag', 'azure'],
       },
       {
@@ -249,7 +301,8 @@ const authored: ResumeEntry[] = [
         // capacity and orphaned "Azure" onto a row of its own. Of the two,
         // "answer" earns more — "structured" is implied by parsing a PDF to
         // HTML at all, whereas bare "grounding" leaves a reader guessing.
-        text: 'Raised search accuracy **15%** and answer grounding **10%** on 300 prompts by re-parsing PDFs to HTML on Azure',
+        // 2026-11-25 rewrite (William: "X using Y, outcome", 1-3 bullets per entry). Was: Raised search accuracy 15% and answer grounding 10% on 300 prompts by re-parsing PDFs to HTML on Azure
+        text: 'Created a hierarchical PDF-to-HTML chunking pipeline, raising search accuracy **15%** and grounding **10%** on a test set',
         tags: ['ai', 'rag', 'azure'],
       },
       {
@@ -294,7 +347,8 @@ const authored: ResumeEntry[] = [
         // their own) while the hours are the thing that was actually saved.
         // 2,000+ journal sites dropped on the same note; 7,000+ stays, plain,
         // as the scale the number rests on.
-        text: 'Cut **200+ hours** of manual author lookups by automating citation tracking for 7,000+ papers with a Selenium scraper',
+        // 2026-11-25 rewrite (William: "X using Y, outcome", 1-3 bullets per entry). Was: Cut 200+ hours of manual author lookups by automating citation tracking for 7,000+ papers with a Selenium scraper
+        text: 'Automated citation tracking for 7,000 papers using a Python Selenium scraper, saving **200 hours** of manual lookups',
         tags: ['python', 'scraping'],
       },
       {
@@ -331,7 +385,8 @@ const authored: ResumeEntry[] = [
         // described the last step of the job; "Consolidated" describes the
         // job. "manual file search" → "manual folder search", which is what
         // the researchers were actually doing.
-        text: 'Consolidated **5,000+** fuel cell experiment files into a SQL Server database, replacing manual folder search',
+        // 2026-11-25 rewrite (William: "X using Y, outcome", 1-3 bullets per entry). Was: Consolidated 5,000+ fuel cell experiment files into a SQL Server database, replacing manual folder search
+        text: 'Moved **5,000** fuel cell experiment files into a SQL Server database, replacing manual folder search',
         tags: ['sql', 'data'],
       },
     ],
@@ -389,7 +444,8 @@ const authored: ResumeEntry[] = [
         // Diction pass 2026-07-26: "search features" is a placeholder phrase —
         // it says a feature existed, not what it searched. "case search" names
         // it and matches the case-management system the third bullet cites.
-        text: 'Built case search and intake forms in Java for a government benefits platform serving **~1M** users',
+        // 2026-11-25 rewrite (William: "X using Y, outcome", 1-3 bullets per entry). Was: Built case search and intake forms in Java for a government benefits platform serving ~1M users
+        text: 'Developed case search and intake forms using Java for a government benefits platform serving **~1M** users',
         tags: ['java', 'fullstack'],
       },
       {
@@ -397,7 +453,8 @@ const authored: ResumeEntry[] = [
         // "performance", not "latency" — reviewer correction (2026-07-18):
         // the 10x was measured on overall query performance, latency is
         // not the accurate word for what was optimized.
-        text: 'Optimized Oracle SQL query performance **10x** by eliminating redundant joins and adding targeted indexes',
+        // 2026-11-25 rewrite (William: "X using Y, outcome", 1-3 bullets per entry). Was: Optimized Oracle SQL query performance 10x by eliminating redundant joins and adding targeted indexes
+        text: 'Sped up Oracle SQL queries **10x** by removing redundant joins and adding targeted indexes',
         tags: ['sql', 'performance'],
       },
       {
@@ -606,30 +663,43 @@ const authored: ResumeEntry[] = [
     links: [{ label: 'repo', href: 'https://github.com/WilliamJin123/swarm_rag' }],
     bullets: [
       {
+        id: 'retriever',
+        text: 'Built a GraphRAG retriever in PyTorch where an ant-colony swarm searches the **129K-node** STaRK Prime graph',
+        tags: ['ml', 'graph', 'retrieval'],
+      },
+      {
+        id: 'evolve',
+        text: "Evolved the swarm's scoring rules with MAP-Elites and symbolic regression, running on GPU at ~**50 ms** per query",
+        tags: ['ml', 'evolutionary', 'systems'],
+      },
+      {
         id: 'aco',
-        text: 'Built a **GraphRAG** retriever (**PyTorch**) in which an **ant-colony** swarm of agents traverses the **129K-node STaRK Prime** knowledge graph, composing per-step **movement, pheromone-deposit, and ranking** heuristics to converge on the subgraph most relevant to each query',
+        default: false,
+        text: 'Built a GraphRAG retriever (PyTorch) in which an ant-colony swarm of agents traverses the **129K-node STaRK Prime** knowledge graph, composing per-step movement, pheromone-deposit, and ranking heuristics to converge on the subgraph most relevant to each query',
         tags: ['ai', 'rag', 'python'],
       },
       {
         id: 'symbolic',
-        text: "Made the swarm's heuristics themselves the search target: each genome encodes its scoring rules as either a **weighted sum** of primitive graph signals or a free-form **expression tree** discovered by **symbolic regression**, so the optimizer discovers traversal logic rather than hand-tuning weights",
+        default: false,
+        text: "Made the swarm's heuristics themselves the search target: each genome encodes its scoring rules as either a weighted sum of primitive graph signals or a free-form expression tree discovered by symbolic regression, so the optimizer discovers traversal logic rather than hand-tuning weights",
         tags: ['ml', 'optimization', 'symbolic-regression'],
       },
       {
         id: 'mapelites',
-        text: 'Drove the outer search with **MAP-Elites** quality-diversity — an archive of elite genomes spread across behavioral descriptors (complexity, recall, latency) — explored by a **registry** of composable **genetic operators** (tournament/Boltzmann selection, subtree crossover, focused & guided mutation) and a **three-tier LLM** loop that diagnoses genomes and prescribes targeted mutations',
+        default: false,
+        text: 'Drove the outer search with MAP-Elites quality-diversity — an archive of elite genomes spread across behavioral descriptors (complexity, recall, latency) — explored by a registry of composable genetic operators (tournament/Boltzmann selection, subtree crossover, focused & guided mutation) and a three-tier LLM loop that diagnoses genomes and prescribes targeted mutations',
         tags: ['ml', 'optimization', 'llm'],
       },
       {
         id: 'systems',
         default: false,
-        text: 'Implemented it **GPU-native** in **PyTorch**, stepping the entire swarm in parallel as batched tensor ops over a compact **CSR** graph (~**16M** edges) at ~**50 ms**/query, with fitness caching, a cross-generation embedding cache, and convergence detection keeping multi-hundred-generation runs fast and VRAM-bounded',
+        text: 'Implemented it GPU-native in PyTorch, stepping the entire swarm in parallel as batched tensor ops over a compact CSR graph (~**16M** edges) at ~**50 ms**/query, with fitness caching, a cross-generation embedding cache, and convergence detection keeping multi-hundred-generation runs fast and VRAM-bounded',
         tags: ['systems', 'pytorch', 'gpu'],
       },
       {
         id: 'arch',
         default: false,
-        text: 'Designed a pluggable architecture with swappable **vector-store**, **graph-store**, and **embedding-provider** adapters (Cohere, Gemini, OpenAI)',
+        text: 'Designed a pluggable architecture with swappable vector-store, graph-store, and embedding-provider adapters (Cohere, Gemini, OpenAI)',
         tags: ['architecture', 'python'],
       },
     ],
@@ -644,23 +714,37 @@ const authored: ResumeEntry[] = [
     links: [{ label: 'repo', href: 'https://github.com/WilliamJin123/KAN_picbreedr' }],
     bullets: [
       {
+        id: 'layer',
+        text: 'Implemented a B-spline Kolmogorov-Arnold Network layer from scratch in PyTorch, checked against SciPy',
+        tags: ['ml', 'pytorch'],
+      },
+      {
+        id: 'compare',
+        text: 'Trained a CPPN on it to **9e-4** MSE and compared SGD, particle-swarm and evolution-strategy training',
+        tags: ['ml', 'optimization'],
+      },
+      {
         id: 'kan',
-        text: 'Implemented from scratch a vectorized B-spline **Kolmogorov-Arnold Network** layer in **PyTorch** (spline degrees 1-4, autograd-safe), verified against **SciPy** as a partition of unity',
+        default: false,
+        text: 'Implemented from scratch a vectorized B-spline Kolmogorov-Arnold Network layer in PyTorch (spline degrees 1-4, autograd-safe), verified against SciPy as a partition of unity',
         tags: ['ml', 'pytorch'],
       },
       {
         id: 'cppn',
-        text: 'Used the KAN as the substrate for a **CPPN** that synthesizes images from pixel coordinates, reproducing a target genome to **9e-4** MSE over a 2,000-step run',
+        default: false,
+        text: 'Used the KAN as the substrate for a CPPN that synthesizes images from pixel coordinates, reproducing a target genome to **9e-4** MSE over a 2,000-step run',
         tags: ['ml', 'generative'],
       },
       {
         id: 'optim',
-        text: 'Built a unified harness comparing three optimizers on the same network: **SGD**, **particle-swarm** optimization over spline coefficients, and a **natural-evolution-strategy** loop with antithetic sampling plus SGD refinement',
+        default: false,
+        text: 'Built a unified harness comparing three optimizers on the same network: SGD, particle-swarm optimization over spline coefficients, and a natural-evolution-strategy loop with antithetic sampling plus SGD refinement',
         tags: ['ml', 'optimization'],
       },
       {
         id: 'interp',
-        text: 'Hypothesized that learnable **KAN** spline activations would be more interpretable than an MLP-based **CPPN**, built curve-fitting and weight-reset probes to test it, and measured no clear interpretability gain',
+        default: false,
+        text: 'Hypothesized that learnable KAN spline activations would be more interpretable than an MLP-based CPPN, built curve-fitting and weight-reset probes to test it, and measured no clear interpretability gain',
         tags: ['ml', 'interpretability'],
       },
     ],
@@ -679,24 +763,23 @@ const authored: ResumeEntry[] = [
     bullets: [
       {
         id: 'app',
-        text: 'Built **VolleyClip**, a full-stack app (**Next.js** + **TypeScript** + **FastAPI**) that turns a volleyball VOD into per-play clips of a chosen player from a natural-language query',
+        text: 'Built a Next.js and FastAPI app that cuts a volleyball VOD into clips of one player from a plain-English query',
         tags: ['fullstack', 'ai'],
       },
       {
         id: 'ai',
-        text: 'Used the **Twelve Labs** video-AI API (Marengo, Pegasus) with schema-constrained prompts to extract exact start/end timestamps for the queried plays',
+        text: 'Used the Twelve Labs video API to return exact start and end timestamps for each matching play',
         tags: ['ai', 'video'],
       },
       {
         id: 'ffmpeg',
-        default: false,
-        text: 'Engineered an **FFmpeg** pipeline that stream-copies clips straight from **Cloudflare R2** presigned URLs for near-instant lossless cuts, auto-generating thumbnails',
+        text: 'Stream-copied clips with FFmpeg straight from **Cloudflare R2** presigned URLs, so cuts are near-instant and lossless',
         tags: ['video', 'backend'],
       },
       {
         id: 'infra',
         default: false,
-        text: 'Deployed the frontend on **Vercel** and the **Docker**-containerized backend on **Google Cloud Run**, backed by **Supabase** Postgres, auth, and row-level security',
+        text: 'Deployed the frontend on Vercel and the Docker-containerized backend on Google Cloud Run, backed by Supabase Postgres, auth, and row-level security',
         tags: ['infra', 'devops'],
       },
     ],
@@ -729,7 +812,8 @@ const authored: ResumeEntry[] = [
         // it stays on the skills row. Later 2026-10-19: William picked the
         // "one REST client" wording; 200+ routes dropped (an input count, not
         // impact), 20 sites bold as scope.
-        text: 'Built a REST facade over **20** sites that uses each site\'s own API when it has a token, else drives a Playwright browser',
+        // 2026-11-25 rewrite (William: "X using Y, outcome", 1-3 bullets per entry). Was: Built a REST facade over 20 sites that uses each site's own API when it has a token, else drives a Playwright browser
+        text: 'Created a REST API over **20** sites using TypeScript and Playwright, calling each site\'s own API when it has a token',
         tags: ['typescript', 'automation', 'playwright'],
       },
       {
@@ -743,11 +827,31 @@ const authored: ResumeEntry[] = [
         // src/explore/server.ts (a model or a person maps a flow, every act
         // journaled as a recording) -> src/compiler (structure, polish,
         // render to a typed TS module). 27 workflows in src/workflows.
-        text: 'Turned one-off agent runs into deterministic workflows that self-repair and replay with human-like mouse and typing',
+        // 2026-11-25 rewrite (William: "X using Y, outcome", 1-3 bullets per entry). Was: Turned one-off agent runs into deterministic workflows that self-repair and replay with human-like mouse and typing
+        text: 'Turned one-off agent runs into self-repairing, replayable workflows on a durable Restate engine',
         tags: ['distributed', 'restate', 'architecture'],
       },
       {
+        id: 'vault',
+        // 2026-11-25 (William: add credentials from credvault). credvault =
+        // autobrowse's credential store (dep 0.16.2), github WilliamJin123/credvault,
+        // 37/38 commits his. src/cipher.ts aes-256-gcm; src/env-store.ts SSM
+        // SecureString (KMS decrypt per read); gate/addon.py mitmproxy addon swaps
+        // wsk_ sentinels for real keys on the key's hosts only, else 403.
+        text: 'Built a credential vault using AES-256-GCM and AWS KMS, where a mitmproxy gate keeps real API keys out of agents',
+        tags: ['security', 'aws', 'infra'],
+      },
+      {
+        id: 'audit',
+        default: false,
+        // credvault src/audit.ts + src/chain.ts (sha256 chain, verifyChain);
+        // src/canary.ts (read records, alerts a person, throws)
+        text: 'Logged each credential use in a hash-chained audit log, with canary credentials that alert on any read',
+        tags: ['security'],
+      },
+      {
         id: 'durable',
+        default: false, // 2026-11-25 rewrite (William: "X using Y, outcome", 1-3 bullets per entry)
         // William's pick 2026-10-19 (variation #5). src/engine/object.ts: one
         // Restate Virtual Object per workflow; `step` runs one step and sends
         // itself the next, so pause/reset/approve never queue behind a run; a
@@ -793,14 +897,16 @@ const authored: ResumeEntry[] = [
         // parenthetical inventory — "(cut, trim, transitions, voiceover, audio
         // mixing)" reads like a feature list off a Devpost page. Named the
         // mechanism instead: 14 tool calls against a live timeline.
-        text: 'Built an agentic video editor in Next.js where a Gemini agent drives a live timeline through **14** custom editing tools',
+        // 2026-11-25 rewrite (William: "X using Y, outcome", 1-3 bullets per entry). Was: Built an agentic video editor in Next.js where a Gemini agent drives a live timeline through 14 custom editing tools
+        text: 'Built an agentic video editor using Next.js and Gemini, where the agent edits a live timeline through 14 tools',
         tags: ['ai', 'agents'],
       },
       {
         id: 'search',
         // One line, and says what it resolves TO (timestamps) rather than the
         // vaguer "surface the exact matching segment".
-        text: 'Implemented natural-language clip retrieval with Twelve Labs, resolving each query to exact in-clip timestamps',
+        // 2026-11-25 rewrite (William: "X using Y, outcome", 1-3 bullets per entry). Was: Implemented natural-language clip retrieval with Twelve Labs, resolving each query to exact in-clip timestamps
+        text: 'Added natural-language clip search using Twelve Labs, resolving each query to exact timestamps',
         tags: ['ai', 'video'],
       },
       {
@@ -817,6 +923,7 @@ const authored: ResumeEntry[] = [
       },
       {
         id: 'ui',
+        default: false, // 2026-11-25 rewrite (William: "X using Y, outcome", 1-3 bullets per entry)
         // Promoted 2026-07-26. The reviewer's note on Stitch was "be more
         // technical, don't just describe the product (how the backend works, how
         // its hosted)" — of the three bench bullets this is the only one that
@@ -831,6 +938,7 @@ const authored: ResumeEntry[] = [
       },
       {
         id: 'infra',
+        default: false, // 2026-11-25 rewrite (William: "X using Y, outcome", 1-3 bullets per entry)
         // Added 2026-07-26 for the reviewer's "how the backend works, how its
         // hosted". Written from a repo audit, NOT from memory: William thought
         // Stitch used Cloudflare buckets, but package.json has no Cloudflare or
@@ -896,7 +1004,7 @@ const authored: ResumeEntry[] = [
     bullets: [
       {
         id: 'graph',
-        text: 'Built a **GraphRAG** assistant over the Solana SDK, indexing **600+** Swift symbols into a **FalkorDB** code graph with typed relationships (inherits, conforms-to, member-of)',
+        text: 'Built a **GraphRAG** assistant over the Solana SDK, indexing **600** Swift symbols into a **FalkorDB** code graph with typed relationships (inherits, conforms-to, member-of)',
         tags: ['ai', 'graphrag', 'python'],
       },
       {
@@ -929,8 +1037,9 @@ const authored: ResumeEntry[] = [
     // Attribution on record, unchanged: core SDK 5 of 57 commits, GraphRAG
     // agent and demo agent 100% his. See [[solshare-sdk-true-story]].
     section: 'experience',
-    role: 'Software Developer',
-    title: 'SolShare (Solana Foundation Grant)',
+    // 2026-11-25 rewrite (William: "X using Y, outcome", 1-3 bullets per entry): "Blockchain Developer" (William: can be a blockchain dev role); the SDK, not SolShare, leads.
+    role: 'Blockchain Developer',
+    title: 'Solana Swift SDK (Solana Foundation Grant)',
     grants: ['$40K USD Solana Foundation grant'],
     dateLabel: 'Oct 2025 – Dec 2025',
     links: [{ label: 'repo', href: 'https://github.com/The-SolShare-Team' }],
@@ -942,7 +1051,8 @@ const authored: ResumeEntry[] = [
         // "leading" is a claim the résumé cannot support, and the three wallet
         // names mean nothing to a screener outside crypto while eating most of
         // the line. What replaced it says what the SDK actually gives you.
-        text: "Built Solana's first official native Swift SDK on a **$40K** grant: a typed iOS client for wallet connection and signing",
+        // 2026-11-25 rewrite (William: "X using Y, outcome", 1-3 bullets per entry). Was: Built Solana's first official native Swift SDK on a $40K grant: a typed iOS client for wallet connection and signing
+        text: "Built Solana's first official native Swift SDK on a **$40K** grant, giving iOS apps typed wallet connection and signing",
         tags: ['swift', 'sdk'],
       },
       {
@@ -973,7 +1083,8 @@ const authored: ResumeEntry[] = [
         // real unit the handshake operates on (SaltBox.before() derives one
         // shared secret per session), so the fix buys precision, not just
         // variety.
-        text: "Secured each wallet session with an X25519 deeplink handshake in TweetNaCl, so the app never sees a wallet key",
+        // 2026-11-25 rewrite (William: "X using Y, outcome", 1-3 bullets per entry). Was: Secured each wallet session with an X25519 deeplink handshake in TweetNaCl, so the app never sees a wallet key
+        text: "Secured each wallet session using an X25519 deeplink handshake (TweetNaCl), so the app never holds a wallet key",
         tags: ['swift', 'crypto'],
       },
       {
@@ -990,12 +1101,13 @@ const authored: ResumeEntry[] = [
       },
       {
         id: 'graphrag',
+        default: false, // 2026-11-25 rewrite (William: "X using Y, outcome", 1-3 bullets per entry)
         // Replaces `arch` on the page. This IS his: Docs_GraphRAG is 18 commits
         // out of 18 and demo_app_agent is 5 out of 5, both solo. It is also the
         // most technically interesting thing he did on the grant, and it keeps
         // the entry's third bullet at implementation depth without borrowing
         // anyone else's work to get there.
-        text: 'Layered a GraphRAG documentation agent over the SDK, indexing **600+** Swift symbols into a FalkorDB code graph',
+        text: 'Layered a GraphRAG documentation agent over the SDK, indexing **600** Swift symbols into a FalkorDB code graph',
         tags: ['ai', 'graphrag', 'python'],
       },
       {
@@ -1027,7 +1139,7 @@ const authored: ResumeEntry[] = [
         // "and settles payment" cut 2026-07-26: the third bullet now says how
         // settlement works (on-chain, Solana transfer), so this was the vague
         // version of a claim made properly twelve words later.
-        text: 'Shipped a bill-splitting iOS app in Swift that turns a receipt photo into per-person totals',
+        text: 'Built a bill-splitting iOS app in Swift that turns a receipt photo into per-person totals',
         tags: ['ios', 'swift'],
       },
       {
@@ -1063,12 +1175,12 @@ const authored: ResumeEntry[] = [
     bullets: [
       {
         id: 'lora',
-        text: 'Created an email LoRA by fine-tuning Qwen3-14B using **Unsloth** and **Huggingface**',
+        text: 'Created an email LoRA by fine-tuning Qwen3-14B using Unsloth and Huggingface',
         tags: ['ml', 'llm'],
       },
       {
         id: 'data',
-        text: 'Trained model on 5,000+ synthetic email datasets preprocessed with **Pandas** and **NumPy**',
+        text: 'Trained model on 5,000 synthetic email datasets preprocessed with Pandas and NumPy',
         tags: ['ml', 'data'],
       },
       {
@@ -1123,6 +1235,7 @@ const authored: ResumeEntry[] = [
       // Implementation, Sequential Programs. MATH 239 (combinatorics) left off.
       {
         id: 'courses',
+        default: false, // 2026-11-25 rewrite (William): "remove relevant coursework, it doesn't help"
         text: 'Relevant Coursework: Data Structures, Software Design (ADTs), Databases, Digital Computers, Statistics',
       },
     ],
