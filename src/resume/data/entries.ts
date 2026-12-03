@@ -813,7 +813,8 @@ const authored: ResumeEntry[] = [
         // "one REST client" wording; 200+ routes dropped (an input count, not
         // impact), 20 sites bold as scope.
         // 2026-11-25 rewrite (William: "X using Y, outcome", 1-3 bullets per entry). Was: Built a REST facade over 20 sites that uses each site's own API when it has a token, else drives a Playwright browser
-        text: 'Created a REST API over **20** sites using TypeScript and Playwright, calling each site\'s own API when it has a token',
+        // 2026-12-03 (William: "20 sites" undersold it). autobrowse src/sites/index.ts SITES: 18 own read/write facades + 24 hand-ported read adapters (src/sites/open) = 42; src/desktop = desktop sessions (agent-desktop engine).
+        text: 'Built a browser and desktop automation platform for agents on real Chrome, with one REST API over **40** sites',
         tags: ['typescript', 'automation', 'playwright'],
       },
       {
@@ -829,7 +830,8 @@ const authored: ResumeEntry[] = [
         // render to a typed TS module). 27 workflows in src/workflows.
         // 2026-11-25 rewrite (William: "X using Y, outcome", 1-3 bullets per entry). Was: Turned one-off agent runs into deterministic workflows that self-repair and replay with human-like mouse and typing
         // 2026-12-02 (William): Restate gone since 2026-11-16 (autobrowse 8104c4c); runtime is node:sqlite
-        text: 'Built self-repairing, replayable browser workflows from one-off agent runs using TypeScript and SQLite',
+        // 2026-12-03: compile (src/compiler) → typed TS module, replay needs no model; src/browser/repair.ts fixes a broken locator when a model key is set (full AUTO_HEAL off by default)
+        text: 'Compiled one-off agent runs into typed TypeScript workflows that replay with no model and repair a broken step in place',
         tags: ['distributed', 'durable', 'architecture'],
       },
       {

@@ -21,7 +21,7 @@ export const lsDate = (w: Work) => {
 
 // size column: one number each, quoted from the entry
 export const size: Record<string, string> = {
-  autobrowse: '20 sites',
+  autobrowse: '40 sites',
   'food-for-good': '50+ crons',
   backtrack: '5 min',
   'solana-sdk': '$40K',

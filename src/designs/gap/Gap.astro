@@ -12,7 +12,7 @@ const F = { base: '', type: 't', open: 'o', frame: 'f', sig: 's', all: 't o f s'
 const bg = await getImage({ src: split, width: 1920, format: 'webp', quality: 72 });
 const L = [['base', 'Now'], ['type', 'Type'], ['open', 'Open'], ['frame', 'Frame'], ['sig', 'Signature'], ['all', 'All four']];
 // stat tiles stand in for missing demo video (f flag)
-const STAT: Record<string, [string, string]> = { 'solana-sdk': ['$40K', 'Solana Foundation grant'], autobrowse: ['20 sites', 'one REST facade'] };
+const STAT: Record<string, [string, string]> = { 'solana-sdk': ['$40K', 'Solana Foundation grant'], autobrowse: ['40 sites', 'one REST API'] };
 const tiles = await Promise.all(reals.map(async (r) => {
   const p = r.plate;
   const imgs = p.kind === 'posters' ? await Promise.all(p.shots.map((s) => getImage({ src: s.img, width: 520, format: 'webp' })))

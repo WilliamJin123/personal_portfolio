@@ -45,7 +45,7 @@ export const work: Work[] = [
     id: 'autobrowse', title: 'autobrowse', kind: 'project', year: '2026', date: 'Sep 2026 – now',
     line: 'Automates websites that have no API, then replays the steps with no AI model.',
     about: 'Automates websites that have no API. Explore a site once, by hand or with an agent, and autobrowse turns what worked into a script that replays with no AI model.',
-    facts: ['When a step breaks, the agent finishes it on the live page and rewrites the step', 'Signs in by itself: stored credentials, its own 2FA codes, one-time codes from your inbox', 'One REST API over 40+ sites: the site’s own API when there’s a token, else the browser'],
+    facts: ['When a step breaks, the agent finishes it on the live page and rewrites the step', 'Signs in by itself: stored credentials, its own 2FA codes, one-time codes from your inbox', 'One REST API over 40 sites: the site’s own API when there’s a token, else the browser'],
     stack: ['TypeScript', 'Playwright', 'patchright', 'Hono', 'Zod', 'Commander', 'pino', 'AWS SDK', 'React', 'Vite'],
     links: [{ label: 'GitHub', href: 'https://github.com/WilliamJin123/autobrowse' }, { label: 'npm', href: 'https://www.npmjs.com/package/@william_jin/autobrowse' }],
     motif: 'a cursor path replayed across page frames; recorded clicks compiling to code',
