@@ -828,8 +828,9 @@ const authored: ResumeEntry[] = [
         // journaled as a recording) -> src/compiler (structure, polish,
         // render to a typed TS module). 27 workflows in src/workflows.
         // 2026-11-25 rewrite (William: "X using Y, outcome", 1-3 bullets per entry). Was: Turned one-off agent runs into deterministic workflows that self-repair and replay with human-like mouse and typing
-        text: 'Built self-repairing, replayable browser workflows from one-off agent runs using TypeScript and Restate',
-        tags: ['distributed', 'restate', 'architecture'],
+        // 2026-12-02 (William): Restate gone since 2026-11-16 (autobrowse 8104c4c); runtime is node:sqlite
+        text: 'Built self-repairing, replayable browser workflows from one-off agent runs using TypeScript and SQLite',
+        tags: ['distributed', 'durable', 'architecture'],
       },
       {
         id: 'vault',
@@ -852,12 +853,13 @@ const authored: ResumeEntry[] = [
       {
         id: 'durable',
         default: false, // 2026-11-25 rewrite (William: "X using Y, outcome", 1-3 bullets per entry)
-        // William's pick 2026-10-19 (variation #5). src/engine/object.ts: one
-        // Restate Virtual Object per workflow; `step` runs one step and sends
-        // itself the next, so pause/reset/approve never queue behind a run; a
-        // generation number fences stale messages (interview detail).
-        text: 'Designed a durable Restate engine where each step chains the next, so pauses and approvals never block a run',
-        tags: ['distributed', 'restate', 'architecture'],
+        // 2026-12-02 rewrite (William: moved off Restate, kept the ctx object).
+        // autobrowse 8104c4c: src/runtime/core/turn.ts = wren's pg turn code on
+        // node:sqlite; handlers keep Restate SDK types (ctx.run, ctx.sleep), no
+        // server. Journal replay, leases fenced by attempt, pid-row dispatcher.
+        // Was: Designed a durable Restate engine where each step chains the next, so pauses and approvals never block a run
+        text: 'Replaced the Restate server with a journaled runtime on SQLite that kept its ctx API, so no handler changed',
+        tags: ['distributed', 'durable', 'architecture'],
       },
       {
         id: 'auth',
