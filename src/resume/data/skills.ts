@@ -97,13 +97,13 @@ export const skills: SkillGroup[] = [
     // IAM, CloudWatch) + @aws-sdk clients for EC2/Route 53/CloudFront;
     // Cloudflare Workers = wren apps (llm-gateway, phone) on wrangler;
     // Terraform = same folder; GitHub Actions = ci/release/deploy workflows
-    // in wren, autobrowse, credvault, mailifier; Restate = autobrowse + wren
+    // in wren, autobrowse, credvault, mailifier; Restate retired 2026-11-16 (own runtime: wren Postgres, autobrowse SQLite)
     // durable workflows. Playwright is off the row for width; it is in the
     // autobrowse bullet text, where an ATS still matches it.
     // OFF: GCP (never evidenced), Vercel, OpenTelemetry (only Tract had it,
     // and Tract is off the page), Git and Linux (assumed of every engineer;
     // the row must fit one line), SSM (cut from the AWS list on width).
-    items: ['AWS (Lambda, EC2, S3)', 'Cloudflare Workers', 'Azure', 'Terraform', 'Docker', 'GitHub Actions', 'Restate'],
+    items: ['AWS (Lambda, EC2, S3)', 'Cloudflare Workers', 'Azure', 'Terraform', 'Docker', 'GitHub Actions'],
   },
   {
     category: 'Concepts',
@@ -151,7 +151,7 @@ export const skillSets: Record<string, SkillGroup[]> = {
   backend: [
     { category: 'Languages', items: ['TypeScript', 'Python', 'Java', 'SQL'] },
     { category: 'Backend', items: ['Node.js', 'Express.js', 'Hono', 'REST APIs', 'Distributed Systems'] },
-    { category: 'Data & Infra', items: ['PostgreSQL', 'MySQL', 'AWS', 'Terraform', 'Docker', 'GitHub Actions', 'Restate'] },
+    { category: 'Data & Infra', items: ['PostgreSQL', 'MySQL', 'AWS', 'Terraform', 'Docker', 'GitHub Actions'] },
   ],
   fullstack: [
     { category: 'Languages', items: ['TypeScript', 'JavaScript', 'Python', 'Java', 'SQL'] },
