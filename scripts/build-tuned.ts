@@ -27,6 +27,7 @@ const slugs = args.length ? args : readdirSync(dir).filter((f) => f.endsWith('.j
 
 const bad: string[] = [];
 for (const s of slugs) {
+  try {
   const spec: Spec = JSON.parse(readFileSync(`${dir}/${s}.json`, 'utf8'));
   const base = ROLE_VARIANTS[spec.base ?? 'fullstack'];
   if (!base) throw new Error(`${s}: no base variant ${spec.base}`);
@@ -41,5 +42,6 @@ for (const s of slugs) {
   const pages = Number(/Pages:\s+(\d+)/.exec(execFileSync('pdfinfo', [`${dir}/${s}.pdf`], { encoding: 'utf8' }))?.[1]);
   if (pages !== 1) { bad.push(`${s} (${pages} pages)`); unlinkSync(`${dir}/${s}.pdf`); } // never let a 2-page cut reach copy-files
   console.log(`${s}: ${pages} page${pages === 1 ? '' : 's'}`);
+  } catch (e) { bad.push(`${s} (${(e as Error).message.split('\n').slice(0, 2).join(' ')})`); } // one bad spec never stops the rest
 }
-if (bad.length) { console.error(`Over one page: ${bad.join(', ')}`); process.exit(1); }
+if (bad.length) { console.error(`Not built:\n${bad.join('\n')}`); process.exit(1); }
