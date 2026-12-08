@@ -53,12 +53,12 @@ const authored: ResumeEntry[] = [
       },
       {
         id: 'memory',
-        text: 'Held background memory low: disk-backed audio buffer, chunked export, 3 screen frames under a 50 MB cap',
+        text: 'Held background memory low: disk-backed audio buffer, chunked export, at most 3 screen frames held',
         tags: ['systems', 'ios', 'performance'],
       },
       {
         id: 'pipeline',
-        text: 'Planned and rendered clips in a tested Swift package (141 test files), aligning mic and phone tracks by wall clock',
+        text: 'Planned and rendered clips in a Swift package with 440 tests, aligning mic and app-audio tracks by wall clock',
         default: false,
         tags: ['swift', 'testing'],
       },
