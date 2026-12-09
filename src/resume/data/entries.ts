@@ -814,7 +814,8 @@ const authored: ResumeEntry[] = [
         // impact), 20 sites bold as scope.
         // 2026-11-25 rewrite (William: "X using Y, outcome", 1-3 bullets per entry). Was: Built a REST facade over 20 sites that uses each site's own API when it has a token, else drives a Playwright browser
         // 2026-12-03 (William: "20 sites" undersold it). autobrowse src/sites/index.ts SITES: 18 own read/write facades + 24 hand-ported read adapters (src/sites/open) = 42; src/desktop = desktop sessions (agent-desktop engine).
-        text: 'Built a browser and desktop automation platform for agents on real Chrome, with one REST API over **40** sites',
+        // 2026-12-09 (William, reel instagram-DgsfeMSBR_-: name the artifact and its scale). 373 routes (274 settled + 99 waiting) over 41 sites, `autobrowse site paths` 12-09
+        text: 'Built a TypeScript automation platform for agents on real Chrome, with one REST API of **370+** routes over **40** sites',
         tags: ['typescript', 'automation', 'playwright'],
       },
       {
@@ -902,7 +903,7 @@ const authored: ResumeEntry[] = [
         // mixing)" reads like a feature list off a Devpost page. Named the
         // mechanism instead: 14 tool calls against a live timeline.
         // 2026-11-25 rewrite (William: "X using Y, outcome", 1-3 bullets per entry). Was: Built an agentic video editor in Next.js where a Gemini agent drives a live timeline through 14 custom editing tools
-        text: 'Built an agentic video editor using Next.js and Gemini, where the agent edits a live timeline through 14 tools',
+        text: 'Built an agentic video editor using Next.js and Gemini, where the agent edits a live timeline through 15 tools',
         tags: ['ai', 'agents'],
       },
       {
@@ -1184,7 +1185,8 @@ const authored: ResumeEntry[] = [
       },
       {
         id: 'data',
-        text: 'Trained model on 5,000 synthetic email datasets preprocessed with Pandas and NumPy',
+        // 2026-12-09 (William: "make it accurate"): data/hf_parser.py samples 5,000 threads of argilla/FinePersonas-Synthetic-Email-Conversations, joins their summaries, builds next-email prompts
+        text: 'Built **5,000** next-email training prompts from synthetic email threads using Pandas and NumPy',
         tags: ['ml', 'data'],
       },
       {
