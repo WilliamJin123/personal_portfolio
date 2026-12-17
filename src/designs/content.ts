@@ -51,7 +51,7 @@ export const work: Work[] = [
     motif: 'a cursor path replayed across page frames; recorded clicks compiling to code',
   },
   {
-    id: 'food-for-good', title: 'Food For Good', kind: 'work', org: 'Food For Good', role: 'Software Engineer', year: '2026', date: 'Sep 2026 – now',
+    id: 'food-for-good', title: 'Food For Good', kind: 'work', org: 'Food For Good', role: 'Software Engineer', year: '2026', date: 'Sep – Dec 2026',
     line: 'A volunteer scheduler for a food charity, with role-scoped SQL access and an append-only audit log.',
     facts: ['50+ cron jobs made editable by ops, with a rollback simulator', 'Assignment engine with a Gini fairness report', 'Fixed SQL injection and account takeover in the legacy API'],
     stack: ['TypeScript', 'PostgreSQL', 'MySQL', 'SSE', 'PWA'],
@@ -167,7 +167,7 @@ export const more: Work[] = [
 ];
 
 export const jobs = [
-  { org: 'Food For Good', role: 'Software Engineer', date: 'Sep 2026 – now' },
+  { org: 'Food For Good', role: 'Software Engineer', date: 'Sep – Dec 2026' },
   { org: 'Correctional Service of Canada', role: 'AI Engineer', date: 'Jan – May 2026' },
   { org: 'Solana Swift SDK · Solana Foundation grant', role: 'Blockchain Developer', date: 'Oct – Dec 2025' },
   { org: 'UAlberta Energy Mechatronics Lab', role: 'Software Engineer', date: 'Jul – Sep 2025' },
