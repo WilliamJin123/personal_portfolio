@@ -155,7 +155,7 @@ const authored: ResumeEntry[] = [
     // NOT on the page, by rule: "deployed", "in production", user counts —
     // the module is an open draft PR and the security fixes are open PRs.
     role: 'Software Engineer',
-    dateLabel: 'Sep 2026 – Present',
+    dateLabel: 'Sep 2026 – Dec 2026', // ended Dec 3, 2026
     bullets: [
       {
         id: 'system',
