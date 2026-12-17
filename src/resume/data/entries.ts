@@ -43,7 +43,7 @@ const authored: ResumeEntry[] = [
     bullets: [
       {
         id: 'ring',
-        text: 'Built an iOS app in SwiftUI that clips the last 5 min of room and phone audio from a rolling on-disk AAC buffer',
+        text: 'Built an iOS app in SwiftUI that clips the last 5 min of room and app audio from a rolling on-disk AAC buffer',
         tags: ['ios', 'swift', 'audio'],
       },
       {
@@ -747,6 +747,12 @@ const authored: ResumeEntry[] = [
         text: 'Hypothesized that learnable KAN spline activations would be more interpretable than an MLP-based CPPN, built curve-fitting and weight-reset probes to test it, and measured no clear interpretability gain',
         tags: ['ml', 'interpretability'],
       },
+      {
+        id: 'probe',
+        default: false, // one-line cut of interp for tuned pages; repo: analysis/spline_inspector.py (SciPy curve_fit per edge), sweep_all_edges
+        text: 'Probed the learned splines using SciPy curve fits and weight sweeps, finding no clear interpretability gain over an MLP',
+        tags: ['ml', 'interpretability'],
+      },
     ],
   },
   {
@@ -1180,7 +1186,7 @@ const authored: ResumeEntry[] = [
     bullets: [
       {
         id: 'lora',
-        text: 'Created an email LoRA by fine-tuning Qwen3-14B using Unsloth and Huggingface',
+        text: 'Created an email LoRA by fine-tuning Qwen3-14B using Unsloth and Hugging Face',
         tags: ['ml', 'llm'],
       },
       {
