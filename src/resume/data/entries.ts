@@ -1246,6 +1246,11 @@ const authored: ResumeEntry[] = [
       // Dropped as subsumed by the upper-year courses: Data Abstraction and
       // Implementation, Sequential Programs. MATH 239 (combinatorics) left off.
       {
+        id: 'summer27',
+        default: false, // tuned cuts only: postings that ask for dates on the page (TikTok, ByteDance)
+        text: 'Available for a 12-week internship, May to August 2027',
+      },
+      {
         id: 'courses',
         default: false, // 2026-11-25 rewrite (William): "remove relevant coursework, it doesn't help"
         text: 'Relevant Coursework: Data Structures, Software Design (ADTs), Databases, Digital Computers, Statistics',
