@@ -16,5 +16,7 @@ const lab = {
 
 export default defineConfig({
   output: 'static',
+  compressHTML: true, // Astro 7's default drops the spaces between inline tags
   integrations: [lab],
+  vite: { build: { cssTarget: ['chrome111', 'edge111', 'firefox114', 'safari16.4'] } }, // keeps -webkit-backdrop-filter for Safari 17 and older
 });
