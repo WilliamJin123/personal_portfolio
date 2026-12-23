@@ -251,9 +251,6 @@ Thumbs.db
 # Per-application material (résumé cuts, letters, emails, prep, JDs)
 /applications/
 
-# Answer-bank seed: phone, demographics, work authorization (public repo)
-/scripts/internships/answers.seed.mjs
-
 # redesign: film frame sequences (90 MB, lab only); the live page's two clips are tracked (fall, dawn: half-rate JPEG, 19 MB)
 /public/seq/*
 !/public/seq/fall/

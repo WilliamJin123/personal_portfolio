@@ -81,7 +81,7 @@ export function classicSelection(lib: ResumeLibrary): Selection {
 
 // ---------------------------------------------------------------------------
 // 2026-10-20: role and company variants for the apply pipeline
-// (scripts/internships). enrich.mjs tags each backlog row with a role; apply
+// (the private careers repo). enrich.mjs tags each backlog row with a role; apply
 // uploads out/variants/<role>.pdf, or out/companies/<company>.pdf when the
 // company has its own cut. A variant is the classic page with its Projects
 // replaced (in order) and, optionally, its bullets chosen per entry. It must
