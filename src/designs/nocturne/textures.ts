@@ -187,7 +187,7 @@ const P_: Record<string, (p: P) => void> = {
       let i = Math.floor(r() * nodes.length);
       x.strokeStyle = rgba(L.hi, 1 - t * 0.03); x.lineWidth = (3 - t * 0.08) * s; x.lineJoin = 'round'; x.beginPath(); x.moveTo(nodes[i][0], nodes[i][1]);
       const ang = r() * 6.283, ux = Math.cos(ang), uy = Math.sin(ang) * 0.5; // trails head one way, like a laid scent
-      for (let k = 0; k < 60; k++) { const j = nb[i].reduce((bj, c) => { const sc = (nodes[c][0] - nodes[i][0]) * ux + (nodes[c][1] - nodes[i][1]) * uy + r() * 20 * s; return sc > bj[1] ? [c, sc] : bj; }, [nb[i][0], -1e9] as [number, number])[0]; if (Math.abs(nodes[j][0] - nodes[i][0]) > W / 2) { x.moveTo(nodes[j][0], nodes[j][1]); } else x.lineTo(nodes[j][0], nodes[j][1]); i = j; }
+      for (let k = 0; k < 60; k++) { const j = nb[i].reduce<[number, number]>((bj, c) => { const sc = (nodes[c][0] - nodes[i][0]) * ux + (nodes[c][1] - nodes[i][1]) * uy + r() * 20 * s; return sc > bj[1] ? [c, sc] : bj; }, [nb[i][0], -1e9])[0]; if (Math.abs(nodes[j][0] - nodes[i][0]) > W / 2) { x.moveTo(nodes[j][0], nodes[j][1]); } else x.lineTo(nodes[j][0], nodes[j][1]); i = j; }
       x.stroke();
     }
     nodes.forEach(([a, b], i) => { x.fillStyle = rgba(L.ink, 0.75); x.beginPath(); x.arc(a, b, (i % 17 ? 1.5 : 3.2) * s, 0, 6.283); x.fill(); });

@@ -205,9 +205,10 @@ return 105.*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));}`;
   const ON = oa.clone().cross(ob).normalize(), OU = oa.clone().normalize(), OV = ON.clone().cross(OU).normalize();
   const OR = mobile ? 1.55 : 1.8;
   const orbitAt = (a: number, out = V()) => out.copy(OU).multiplyScalar(Math.cos(a) * OR).addScaledVector(OV, Math.sin(a) * OR);
-  const ring = new (class extends THREE.Curve<THREE.Vector3> { getPoint(u: number, o = V()) { return orbitAt(u * Math.PI * 2, o); } })();
-  const dash = dashes(ring, 160, 0.0032, C.plum, 0.5);
-  dash.material = new THREE.MeshBasicMaterial({ color: 0x8c7a9e, transparent: true, opacity: 0.5, depthWrite: false });
+  const ring = new (class extends THREE.Curve<THREE.Vector3> { constructor() { super(); } getPoint(u: number, o = V()) { return orbitAt(u * Math.PI * 2, o); } })();
+  const dash: THREE.InstancedMesh<THREE.BufferGeometry, THREE.Material> = dashes(ring, 160, 0.0032, C.plum, 0.5);
+  const dashMat = new THREE.MeshBasicMaterial({ color: 0x8c7a9e, transparent: true, opacity: 0.5, depthWrite: false });
+  dash.material = dashMat;
   orbit.add(dash);
   const rk = rocket(); rk.scale.setScalar(0.0125); orbit.add(rk);
 
@@ -349,7 +350,7 @@ return 105.*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));}`;
     const ahead = orbitAt(ang + 0.02, V());
     rk.quaternion.setFromUnitVectors(POLE, ahead.sub(rk.position).normalize());
     rk.rotateY(t * 0.6);
-    (dash.material as THREE.MeshBasicMaterial).opacity = 0.5 * open;
+    dashMat.opacity = 0.5 * open;
 
     // clouds: drift, shrink away from the camera's path
     for (const c of clouds) {

@@ -83,6 +83,7 @@ html.one .wn-tb.cur { background: var(--ch-tab); color: var(--ch-ink); }
 html.one .wn-ct { color: var(--ch-mute); } html.one .wn-ct b { color: var(--ch-ink); }
 html.one .wn-url { background: var(--ch-url); color: var(--ch-url-ink); }
 html.one .wn-nt .meta, html.one .wn-tk { color: var(--ch-mute); }
+html.one[data-tod='day'] .wn-nt .meta { color: var(--ch-ink); } /* muted ink vanished on the day glass over the dark sky */
 html.one .wn-t { background: var(--tile); border-color: var(--tile-rim); }
 html.one .wn-t::after { background: linear-gradient(180deg, var(--tile-glow), transparent 45%); }
 html.one .wn-tm .mf-hold { border-color: var(--hold-rim); background: transparent; }

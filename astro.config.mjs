@@ -3,6 +3,7 @@ import { defineConfig } from 'astro/config';
 import { readdirSync } from 'node:fs';
 
 // prod: src/pages only (/ = the redesign). LAB=1 adds every src/lab/<name>.astro at /<name> (design variants, old landing).
+/** @type {import('astro').AstroIntegration} */
 const lab = {
   name: 'lab-pages',
   hooks: {

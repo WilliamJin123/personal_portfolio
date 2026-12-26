@@ -16,11 +16,14 @@ export interface PortfolioMedia {
 
 export const portfolioMedia: Record<string, PortfolioMedia> = {
   // experience
+  'food-for-good': { stack: ['react', 'typescript', { label: 'Node', icon: 'nodedotjs' }, 'mysql'], images: [] },
   csc: { stack: ['python', 'typescript', 'microsoftazure', 'openai', 'docker'], images: [] },
   ualberta: { stack: ['python', 'selenium', 'microsoftsqlserver'], images: [] },
   jindon: { stack: ['openjdk', 'oracle', { label: 'Cúram', icon: 'ibm' }], images: [] },
   weaccel: { stack: ['microsoftazure', 'python'], images: [] },
   // projects
+  autobrowse: { stack: ['typescript', { label: 'Playwright' }, 'sqlite', { label: 'AWS KMS' }], images: [] },
+  backtrack: { stack: ['swift', { label: 'SwiftUI', icon: 'swift' }, 'rust'], images: [] },
   hiya: {
     stack: ['swift', 'supabase', 'postgresql', { label: 'AVFoundation', icon: 'apple' }],
     images: [],
